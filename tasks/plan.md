@@ -1,5 +1,27 @@
 # Delivery plan
 
+## Active: buyer-view UAT readability correction
+
+Owner feedback, 2026-11-29: “everything else looks good”; the owner subsequently
+located “Insight status: review required”. This is informal owner feedback, not
+metric certification, hash verification or an independent timed analyst study.
+#245 is merged at `b6d4880`, with final reviewed `9105def` tree; all three jobs
+passed, downloaded hosted proof: 5,553 cases / 95.60%. BV1–BV4 are delivered.
+
+Extend the existing view specification in place. First add focused tests for
+lossless, escaped readable selected-record fields and display fallback. Then wire
+those inert templates into the existing original panel, retain expandable exact
+source and byte downloads, and repeat the current status near the cohort heading.
+No new query, dependency, source request, metric, policy or schema. Parse each
+unique source page once with numeric tokens preserved as text; use provider pointers
+only. Bound nested display depth, fall back visibly to exact source, retain the
+16-MiB final export cap, and never use browser HTML evaluation on source strings.
+
+Verify unit/native/browser precision, pointer selection, nested/hostile text,
+fallback, keyboard/mobile/CSP and unchanged original downloads; regenerate private
+retained exports, then run full gates/audit and open one reviewed PR. No automatic
+merge. Existing certification, independent investigator and operations gates remain.
+
 ## Active: private buyer-to-evidence view — implementation authorized
 
 The owner's “go with implementation” on 2026-11-28 authorizes the existing

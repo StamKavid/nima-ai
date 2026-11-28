@@ -54,8 +54,30 @@ failures disclose no source values, paths, credentials or driver details.
   witnesses. Run/page/version/hash and JSON pointer are inspectable. Exact parent,
   assessment and insight files retain the other observations and policy metadata.
 - **Original page:** bytes are embedded once per digest and downloaded unchanged.
-  Text display uses UTF-8 decoding; browser JSON number parsing never touches
-  original identifiers or money. Keep the HTML private: it contains original responses.
+  **View original page** opens readable fields for the selected record, using the
+  observation's JSON pointer. Source keys and Greek text remain unchanged; numbers
+  retain their source precision, and nested sections can be expanded. Formatting
+  adds no analytical interpretation or certification. Expand **Exact source
+  response (JSON)** for the complete unmodified page. An unsupported/deep record
+  has a visible readable-view limitation; exact evidence remains accessible.
+  **All archived response pages** opens a complete page without selecting a record.
+  Browser JSON number parsing never touches original identifiers or money. Keep
+  the HTML private: it contains original responses. Original downloads use `.body`
+  for raw HTTP response bytes; generated reports use `.json`.
+
+The insight label is **Insight status: review required** (spaces, not underscores),
+repeated beside the cohort's trust badges. Limited cases say **insufficient
+evidence**. Machine-readable statuses remain `review_required` and
+`insufficient_evidence`. Presentation does not promote a metric.
+
+For local UAT: save the generated HTML, open it directly in Chrome/Firefox and
+confirm `file://` in the address bar. Follow supplier → publication → **View
+original page**; inspect field/value sections and expand nested values. Expand
+**Exact source response (JSON)**, download the original and compare its SHA-256
+with the displayed hash. Confirm another publication replaces the readable fields.
+Reload offline and repeat. Check keyboard/mobile use, the visible draft status
+and the limited case's refusal. Record browser/OS and each actual result; an
+informal owner check does not replace metric review or an independent analyst study.
 
 Entries retain independent snapshots; their numbers are not added and no shared
 transaction or comparable time series is claimed. Source freshness stays what

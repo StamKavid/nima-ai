@@ -22,16 +22,21 @@
   <div class="export-notice"><strong>Verified during export</strong><span>Opening this file performs no fresh database, archive or source verification. Each cohort is an independent snapshot.</span></div>
   ${entries}
   <section id="original-view" class="panel original-view" hidden aria-labelledby="original-heading">
-    <div class="panel-header"><div><p class="eyebrow">ORIGINAL EVIDENCE</p><h2 id="original-heading" tabindex="-1">Archived response</h2></div><button id="close-original" type="button">Close original</button></div>
+    <div class="panel-header"><div><p class="eyebrow">ORIGINAL EVIDENCE</p><h2 id="original-heading" tabindex="-1">Source record</h2></div><button id="close-original" type="button">Close original</button></div>
     <p id="original-pointer" class="mono"></p><p id="original-hash" class="mono muted"></p>
-    <p class="muted">Exact response text. Numeric values are displayed as originally recorded.</p>
+    <p class="muted">Readable fields from the selected source record. Original field names and numeric precision are preserved. This formatting is not a new analytical interpretation.</p>
+    <div id="record-fields"></div>
+    <details id="exact-source"><summary>Exact source response (JSON)</summary>
+    <p class="muted">Complete archived page, unchanged. Original downloads retain these exact bytes.</p>
     <pre id="original-text" tabindex="0" aria-label="Exact original response text"></pre>
+    </details>
   </section>
   <footer>nima · Captured publication evidence · Reported identifiers do not establish company identity.</footer>
 </main>
 </div>
 <noscript>This private view needs JavaScript for cohort selection, original text and exact-byte downloads. It makes no source or network requests.</noscript>
 <script id="view-data" type="application/json">${data}</script>
+${records}
 <script id="view-script">${script}</script>
 </body>
 </html>

@@ -28,6 +28,10 @@ def test_offline_document_preserves_exact_sources_ties_and_independent_trust_sta
     assert body == render_view(prepared)
     text = body.decode()
     assert "Draft descriptive readout" in text and "review_required" in text
+    assert '<span class="badge draft-badge">Insight status: review required</span>' in text
+    assert 'id="record-fields"' in text and 'id="exact-source"' in text
+    assert "Exact source response (JSON)" in text
+    assert 'class="source-fields"' in text and "numeric precision are preserved" in text
     assert "insufficient_evidence" in text and "unresolved_suppliers" in text
     assert "GR:111111111" in text and "GR:222222222" in text
     assert text.count('class="draft-share">2/3') == 4

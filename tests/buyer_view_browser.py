@@ -95,6 +95,7 @@ def run(manifest_path: Path, output: Path) -> None:
         assert page.locator("#e0").is_visible() and not page.locator("#e1").is_visible()
         assert page.locator("#e0 td.draft-share").all_text_contents() == ["2/3", "2/3"]
         assert page.locator("#e0 .tie-note").count() == 2
+        assert "Insight status: review required" in page.locator("#e0 .trust-row").inner_text()
         page.locator("h1").scroll_into_view_if_needed()
         page.screenshot(path=str(output / "desktop.png"), full_page=False)
         page.locator("#cohort-select").select_option("e1")
@@ -116,9 +117,30 @@ def run(manifest_path: Path, output: Path) -> None:
         original.click()
         exact = base64.b64decode(payload["downloads"][digest]["base64"])
         assert page.locator("#original-text").evaluate("(e) => e.textContent") == exact.decode()
+        fields = page.locator("#record-fields").inner_text()
+        assert large in fields and "123456789012345678901234567890" in fields
+        assert 'Σύμβαση </script><img src=x onerror="alert(1)">' in fields
+        assert "900719925474099300000" not in fields
+        assert not page.locator("#exact-source").evaluate("(e) => e.open")
+        page.locator("#original-heading").scroll_into_view_if_needed()
+        page.screenshot(path=str(output / "readable-record.png"), full_page=False)
+        page.locator("#exact-source > summary").click()
+        assert page.locator("#original-text").is_visible()
         assert "123456789012345678901234567890" in page.locator("#original-text").inner_text()
         assert page.locator("img").count() == 0
         _download(page, "#e0-r0 button[data-download]", payload, output)
+        page.locator("#close-original").click()
+        page.locator("#e0-r1 > summary").click()
+        page.locator("#e0-r1 button[data-original]").first.click()
+        assert large not in page.locator("#record-fields").inner_text()
+        assert "Readable fields unavailable" not in page.locator("#record-fields").inner_text()
+        page.locator("#close-original").click()
+        page.locator("#e0 details").filter(
+            has=page.get_by_text("All archived response pages", exact=True)
+        ).locator("summary").first.click()
+        page.locator('#e0 button[data-original][data-pointer=""]').first.click()
+        assert "No individual record selected" in page.locator("#record-fields").inner_text()
+        assert page.locator("#original-text").is_visible()
         page.locator("#close-original").click()
         for button in ("Exact readout", "Data assessment", "Insight decision"):
             selector = f'#e0 button[data-download]:text-is("{button}")'
@@ -159,6 +181,7 @@ def run(manifest_path: Path, output: Path) -> None:
             "runtime_method": "set_content of exact verified artifact",
             "keyboard_mobile_flow": True,
             "exact_downloads": 4,
+            "readable_selected_record_and_exact_source": True,
             "all_ties": True,
             "empty_limited_hostile_states": True,
             "csp_asset_tamper_blocked": True,

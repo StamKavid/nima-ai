@@ -23,6 +23,16 @@ definition compatibility and metric promotion are separately reviewed work.
 
 ## Flow and states
 
+UAT refinement authorized by the owner, 2026-11-29: the status was found as
+“Insight status: review required”; keep that wording and repeat it near the
+cohort heading. Default original inspection to readable field/value sections for
+the selected source record, preserving nested objects/arrays and original field
+names. Keep an explicitly labelled expandable exact source response and unchanged
+byte downloads. This is presentation only, not extraction, translation, metric
+review or certification. Preserve numeric lexemes as text, Greek and source order;
+never route original numbers through floating point. Unsupported/deep/unreadable
+records must show a visible display limitation and retain the exact source.
+
 1. Select one of at most two configured saved buyer/cohort entries. Display its
    explicit captured scope, source, cutoff and reported-identifier meaning.
 2. Inspect the existing U3 readout: supplier rows in provider order, all tied
@@ -112,8 +122,10 @@ class BuyerViewExport:
 Use Python 3.12+, strict typing, Ruff and existing byte/hash helpers. Browser code
 only navigates/presents prepared data; it performs no metric arithmetic or joins.
 Preserve Greek UTF-8. Display long identifiers as exact text, never JS `Number`.
-Original response bytes are downloaded/displayed verbatim; do not parse and
-re-serialize monetary numbers through browser floating point. Evidence pointers
+Original response bytes remain available verbatim. Readable record fields are
+prepared on the server from the exact page at the provider's pointer, with JSON
+integer/decimal tokens decoded as text. Label formatting separately from original
+bytes; do not re-serialize monetary numbers through browser floating point. Evidence pointers
 remain the provider's pointers, not inferred source locations.
 
 Use text nodes/escaped templates for untrusted content; no `innerHTML`, `eval`,
