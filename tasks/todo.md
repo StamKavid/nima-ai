@@ -2,10 +2,10 @@
 
 ## Active — buyer-view readability from owner UAT
 
-- [ ] UR1: source-record field presentation with lossless numbers, source keys,
+- [x] UR1: source-record field presentation with lossless numbers, source keys,
   nested sections, safe pointers/text, and visible fallback to exact response.
   Verify focused unit tests before wiring presentation. Owns readable module/test.
-- [ ] UR2: default readable original panel, expandable exact response, prominent
+- [x] UR2: default readable original panel, expandable exact response, prominent
   unchanged status wording; browser keyboard/mobile/precision/download regression.
   Owns existing view renderer/assets and HTML/browser tests. No new semantics.
 - [ ] UR3: fresh retained private exports, updated UAT instructions, full gates,

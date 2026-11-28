@@ -46,9 +46,9 @@ def _fields(value: Any, depth: int = 0) -> str:
             + "</dl>"
         )
         return (
-            '<details class="source-list" open><summary>'
+            '<details class="source-list" open><summary>Fields: '
             + str(len(value))
-            + " fields</summary>"
+            + "</summary>"
             + fields
             + "</details>"
             if depth
