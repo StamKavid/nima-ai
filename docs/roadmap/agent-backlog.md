@@ -274,6 +274,13 @@ validation attestation from verifying current archive bytes on every read.
 
 ## V1-11 — minimal local analysis view
 
+Owner clarification, 2026-11-29: prioritise backend functionality; current offline
+HTML is a validation surface and substantial UI/UX redesign is expected later.
+The [future relationship exploration](../product/backend-first-and-relationship-exploration.md)
+is recorded without selecting a graph library/store or starting implementation.
+Broader graph/AI extensions remain post-v1.0. Graph presentation consumes trusted
+backend projections and must not invent connections or reimplement metrics.
+
 Build only company/reported-party, buyer and CPV cohort views, metric definitions,
 trust dimensions, insight detail and evidence/export navigation. Consume V1-10;
 never reimplement metrics in browser code. Greek labels/identifiers and unknowns

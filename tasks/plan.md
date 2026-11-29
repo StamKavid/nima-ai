@@ -1,6 +1,37 @@
 # Delivery plan
 
-## Active: owner-approved U3 reviewed registration
+## Active: backend validation after the provisional U3 review
+
+Owner direction, 2026-11-29: backend functionality first, substantial UI/UX
+redesign later, including a Graphify-inspired relationship view. Record the
+[product boundary](../docs/product/backend-first-and-relationship-exploration.md)
+without adopting a graph library/service or starting UI implementation.
+#249 is verified on main `d8b47da`, identical tested `617d6c2` tree. Full local:
+5,617 / 95.65%; all three exact-head hosted jobs passed in run 46239205396;
+downloaded reports verified: 5,617 / 95.63%, no failures/errors/skips. U3 is reviewed
+provisionally, not certified; human reconciliation and analyst observation stay open.
+
+N1: reconcile current roadmap, scorecard and completed tasks with those merged
+facts; keep the substantial UI redesign and graph exploration as later consumers.
+N2: prepare the existing bounded two-source runner in a fresh private directory,
+verify retained originals and offline scope/route/approval/stop guards, and state
+one concrete new source allowance. No new collector or infrastructure. The prior
+HTTP-503 allowance stays closed. [Preparation](../docs/verification/citation-retry-readiness.md)
+is complete with zero source requests. The owner requested the official API
+reference before deciding; the earlier window proposal is on hold. Rechecked
+reference bytes match the previous review and document exact-ADA metadata lookup.
+N3: first specify/test the focused exact-ADA metadata path; current window adapters
+do not implement it. Then obtain a new exact-target/endpoint/cap/route approval.
+Only after approval, execute once, preserve every response, close the
+allowance and use existing native citation/acceptance/history/restore paths for
+any admitted data. Independently reconcile raw ADA fields and retain any failure
+or limited verdict. No widening, direct fallback, inferred identity or certification.
+
+Checkpoint: actual source result plus reproducible evidence on both sides, or an
+explicit limited/failure result. This is independent of the owner's still-open
+real-source hand tally. No new service, schema, model, UI or daily activation.
+
+## Delivered: owner-approved U3 reviewed registration — #249
 
 On 2026-11-29 the owner approved the six U3 definition points and the four-record
 example: “Yes I approve for now till testing with real examples”. Record this as

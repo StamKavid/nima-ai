@@ -1,18 +1,40 @@
 # Tasks
 
-## Active — provisional U3 reviewed registration
+## Active — backend proof and later UX direction
+
+- [x] Verify #249 on main `d8b47da`, identical tested `617d6c2` tree; actual full
+  local, hosted artifact, wheel/replay and mutation proof recorded in its PR.
+- [x] Record backend-first delivery and later graph relationship exploration;
+  current HTML is a validation surface, not a fixed product design.
+- [x] Prepare the unchanged bounded citation runner in a fresh private directory;
+  verify retained hashes, three payloads, budget/route/approval/stop guards offline.
+  Source requests and real network connections: zero.
+- [x] Recheck the official API reference at the owner's request; raw reference
+  digest matches prior review, direct metadata lookup is documented, and the
+  conditional portal notice is not treated as proof of an active outage.
+- [x] Draft the focused exact-ADA metadata contract in the existing source spec;
+  this is not implemented support or live approval.
+- [ ] Review/implement/test exact-ADA metadata retrieval before a fresh exact-target/endpoint/
+  cap/route approval. The earlier three-window proposal is on hold, not approved.
+  [Readiness and recommendation](../docs/verification/citation-retry-readiness.md).
+- [ ] Execute once after approval; preserve response/failure evidence, close the
+  allowance, reconcile any admitted exact targets and verify native readout/restore.
+- [ ] Complete actual human U3 source reconciliation and consenting analyst task;
+  provisional definition approval and owner UI feedback do not substitute for them.
+
+## Delivered — provisional U3 reviewed registration #249
 
 - [x] R1: dated owner definition review, immutable reviewed snapshot/pins and
   catalogue status/hash. Legacy bytes and global acceptance 1.0.0 stay unchanged.
 - [x] R2: closed two-profile dispatch, exact membership and isolated asset faults;
   reviewed defaults for new U3 reports, legacy reconstruction for saved reports.
-- [ ] R3: numeric/status/certificate/byte-boundary tests, current/legacy real-data
+- [x] R3: numeric/status/certificate/byte-boundary tests, current/legacy real-data
   wheel proof, meaningful mutations, full gates/audit and exact-head hosted proof.
 
 Owner approval is provisional pending real examples. No human real-data tally or
 certification is recorded or inferred; other metric statuses remain draft.
 
-## Active — historical U3 compatibility (CP1–CP4 approved)
+## Delivered — historical U3 compatibility (CP1–CP4 approved)
 
 - [x] CP1: frozen legacy metric/policy/SQL snapshots and immutable exact resolver;
   verify expected hashes, copied metadata, corrupted resources and forged tuples.
@@ -24,7 +46,7 @@ certification is recorded or inferred; other metric statuses remain draft.
 - [x] CP4: final wheel/retained native/mutation/full gate/audit/hosted proof. Only
   legacy draft admission is supported; human certification and release stay open.
 
-## Active — buyer-view readability from owner UAT
+## Delivered — buyer-view readability from owner UAT
 
 - [x] UR1: source-record field presentation with lossless numbers, source keys,
   nested sections, safe pointers/text, and visible fallback to exact response.
@@ -92,10 +114,11 @@ formal check-by-check pass, independent study, hash check or certification infer
   no definition or application behavior changed.
 - [ ] Human definition review and independent recorded hand reconciliation;
   [packet](../docs/verification/u3-owner-review-packet.md) is prepared, unsigned.
-- [ ] Review/implement compatible historical definition and acceptance profiles
-  before metric promotion; do not rewrite old reports or invent a certificate.
-- [ ] Deliver the reviewed buyer-to-original view, then observe a consenting
-  target user with a manual baseline; no observation has occurred.
+- [x] Historical definition/policy compatibility delivered in #248 and reviewed
+  profile registration in #249; no old report was rewritten or certificate invented.
+- [x] Buyer-to-original view delivered in #245, readability in #246; owner UI UAT
+  reported passed. A consenting target-user observation with a manual baseline
+  remains unchecked in the active task above.
 - [ ] Positive two-source and operations acceptance: fresh bounded source/route
   approval, observed cycles and owned off-host recovery destination remain needed.
 

@@ -1,8 +1,10 @@
 # First buyer-to-evidence task protocol
 
 Status: prepared 2026-11-28, no participants, consent or observations recorded.
-This follows the owner's instruction to make one product flow usable and observe
-its value. It does not establish that a view is implemented or that users benefit.
+The bounded view is now delivered in #245, readability in #246, and historical
+draft/reviewed compatibility in #248/#249. Owner UI UAT passed; no independent
+participant observation or measured user benefit follows. The owner prioritises
+backend validation now and substantial UI/UX redesign later.
 
 ## One task and observable outcome
 
@@ -13,11 +15,11 @@ Use the existing U3 result; the interface must not calculate another metric.
 When review/fitness prevents an approved insight, correct completion includes
 recognising that limit rather than inventing a conclusion.
 
-The proposed first interface has four stops: cohort/buyer selection, participation
+The delivered first interface has four stops: cohort/buyer selection, participation
 and trust details, contributing records, original evidence. It must preserve
 Greek text, all tied groups, exact shares, unknowns and capture scope. This is a
 single-operator flow over approved stored data; no source query or account is
-created by the study. Interface specification/approval precedes product code.
+created by the study. The current layout is not a fixed product-design commitment.
 
 ## Observation procedure
 
@@ -29,7 +31,7 @@ created by the study. Interface specification/approval precedes product code.
    and builder familiarity. Do not claim a blind or independent test when exposed.
 3. Record a manual baseline using only the same originals and definition. Record
    elapsed time, wrong counts/denominators, missing evidence and assistance.
-4. After the view is implemented and verified, give the same bounded task through
+4. With the delivered view and frozen inputs, give the same bounded task through
    it. Record completion time, mistakes, missing information, source navigation,
    aid supplied and whether the outcome was useful. Disclose learning/order bias;
    counterbalance tasks or use a matched unseen cohort when available.

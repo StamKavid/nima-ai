@@ -24,6 +24,12 @@ The [v1.0 roadmap](roadmap/v1.0.md) and
 two-source analytics, deterministic insights and a read-only product. General
 serving, national market coverage and AI are not claimed implemented.
 
+The owner's 2026-11-29 clarification keeps current work focused on backend
+functionality and validation, with substantial UI redesign later. The
+[relationship-exploration direction](product/backend-first-and-relationship-exploration.md)
+records a Graphify-inspired future view over evidence-backed projections; it
+selects no graph library/database and does not change the authoritative stores.
+
 ## Original investigation mission (historical context)
 
 Help investigators reconstruct how Greek companies relate to public spending,

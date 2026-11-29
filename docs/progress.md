@@ -1,75 +1,46 @@
 # Capability progress: 2026-11-29
 
-## Provisional U3 definition review and real-example replay
-
-The owner explicitly approved U3's question, rules and four-publication example
-on 2026-11-29, “for now till testing with real examples”. The candidate records
-U3 as provisionally **reviewed**, with unchanged calculation/SQL, a new immutable
-U3 policy 1.1.0 pair and retained draft/1.0.0 historical verification. U1/U2/U4 and
-the global acceptance 1.0.0 definition are unchanged. No metric is certified.
-
-Installed-wheel engineering replay of all three retained real cohorts passes:
-legacy HTML hashes remain identical, reviewed outputs have the same full numeric
-results/evidence and original bytes, and both paths refuse missing originals.
-Reviewed ready data still yields `review_required`; the limited case remains
-`insufficient_evidence`. Human source reconciliation has not occurred. Actual
-full-gate/hosted delivery results belong in the new registration PR; this candidate
-is not a main merge or a release-gate pass. See the
-[review record](semantics/metric-catalogue.md) and [real-example proof](verification/u3-reviewed-profile.md).
-
-## U3 compatibility implementation checkpoint: 2026-11-29
-
-#246 and approved contract #247 are now on main `d98458a`. The owner's UAT pass
-remains limited to the readable view. The compatibility candidate implements the
-registered legacy draft path through readout, acceptance, insight and view without
-changing arithmetic, SQL meaning or default exports. Active-metadata drift leaves
-all three retained views byte-identical; installed-wheel restore/retry/relocation,
-missing-original refusal and unchanged SQL/parent snapshots pass. See
-[verification](verification/u3-profile-compatibility.md) and the eventual delivery
-PR for actual full-gate/hosted results. The candidate is not yet main delivery.
-
-No reviewed/certified production pair is registered. Unknown profiles fail closed;
-all metrics remain draft. Definition review, real human reconciliation, positive
-two-source proof, independent analyst tasks and operations/release gates remain.
-
-## Owner UAT checkpoint: 2026-11-29
-
-The owner reports the readable buyer-to-original correction **passed**; the
-[record](verification/buyer-evidence-owner-uat.md) scopes the report and unmeasured
-items. #245 is on main `b6d4880`. #246 is open/ready on reviewed head `1257c42`;
-three hosted jobs passed, inspected proof: 5,569 cases / 95.62%, all view modules
-100% line/branch. #246 is not yet a main delivery.
-
-Next is the proposed [U3 profile compatibility contract](specs/SPEC-u3-profile-compatibility.md):
-keep historical definition/policy bindings verifiable before review-status
-promotion. A read-only in-memory probe confirms hypothetical status changes alter
-the definition hash and are rejected by the current profile. No runtime code,
-policy or source budget changed. All metrics remain draft. Owner UI UAT does not
-replace definition review, an independent analyst baseline, positive two-source
-proof, observed cycles, off-host recovery or release acceptance below.
-
 ## Current project and chapter position
 
-**Current position:** working backend pilot, first U3 insight delivered on main
-`0c03404` after #242 (identical reviewed `6bb7e14` tree). Full local: 5,471 /
-95.52%; all three exact-head hosted jobs: 5,471 / 95.51%, downloaded reports
-verified, new modules at 100% line/branch. Four metric families remain draft;
-R6 is Partial, not Passed. Use the [release scorecard](roadmap/release-scorecard.md)
-for the single current gate summary; older percentages below are historical.
+Main `d8b47da` includes #249 with an identical tested `617d6c2` tree. Full local
+gate: 5,617 cases / 95.65%; all three hosted jobs passed in run 46239205396,
+downloaded JUnit/coverage verified: 5,617 / 95.63%, no failures/errors/skips.
+The new profile resolver has 100% line/branch coverage. Seven rejected/restored
+mutations and final-wheel/native replay on three retained real scenarios pass.
+The locked dependency audit passes; no government requests were made for #249.
 
-**Active product checkpoint:** the owner requested U3 review, a usable buyer-to-
-evidence flow, an observed user task, then two-source/operational proof. The
-[private U3 packet](verification/u3-owner-review-packet.md) is prepared from
-16 primary records, 77 eligibility-comparison records and 32 observations of 16
-repeated records. Independent automated raw-field arithmetic agrees; no human
-review or certification is recorded. The approved
-[private buyer-to-original view](runbooks/buyer-evidence-view.md) is implemented
-in the current candidate with draft/fitness separation, exact embedded evidence
-and offline navigation. Its delivery checks are recorded in the PR. The
-[task protocol](product/buyer-evidence-task-protocol.md) has no observed user task.
-Profile compatibility, positive two-source
-reconciliation, source activation, seven daily cycles and off-host recovery remain
-open. No new government requests, metric promotion or release.
+Delivered since #242: private buyer-to-original view (#245), readable exact-source
+presentation (#246, owner UI UAT passed), historical definition/policy compatibility
+(#248), and provisional U3 reviewed definition registration (#249). The reviewed
+profile changes metadata, not SQL or arithmetic; old draft exports remain verifiable.
+Primary/repeat readouts lead at 4/16; the 77-publication case has two unresolved,
+75 resolved and a 9/75 leader. Repeated capture has 32 observations of 16 publications.
+All results remain scoped to their captures. See the [measured replay](verification/u3-reviewed-profile.md).
+
+U3 is provisionally reviewed, U1/U2/U4 remain draft, and no metric is certified.
+Ready reviewed data still yields `review_required`; the limited case remains
+`insufficient_evidence`. The owner's approval covers the definition/synthetic
+example, not a hand real-data tally. Analyst observation, positive two-source
+proof, observed daily operation, off-host recovery and release acceptance remain open.
+Use the [release scorecard](roadmap/release-scorecard.md); no gate is Passed.
+
+## Next backend checkpoint and later product direction
+
+The owner clarified that backend functionality comes first and UI/UX will change
+substantially. The [future graph relationship experience](product/backend-first-and-relationship-exploration.md)
+is recorded as inspiration, with evidence-backed typed edges and no graph-store,
+Graphify or model adoption. Existing graph export is not an interactive product.
+
+Next independent backend work: reproduce exact KIMDIS → Diavgeia citations with
+originals on both sides. The [prepared retry](verification/citation-retry-readiness.md)
+reuses existing collectors and retained KIMDIS data. Offline scope, proxy failure,
+approval, budget and stop checks pass with zero real network connections. The official documentation recheck supports a more focused exact-ADA
+lookup;
+the original window proposal is on hold. Specify/test that path before a new live
+scope/route approval. The prior HTTP-503 allowance stays closed.
+The owner's real-source U3 hand reconciliation and consenting analyst task stay
+separate. No new service, schema, source schedule or UI implementation is planned
+for this checkpoint.
 
 ## Historical delivery checkpoints (retain their original dates and scope)
 
