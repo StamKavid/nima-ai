@@ -1,5 +1,20 @@
 # Capability progress: 2026-11-28
 
+## U3 compatibility implementation checkpoint: 2026-11-29
+
+#246 and approved contract #247 are now on main `d98458a`. The owner's UAT pass
+remains limited to the readable view. The compatibility candidate implements the
+registered legacy draft path through readout, acceptance, insight and view without
+changing arithmetic, SQL meaning or default exports. Active-metadata drift leaves
+all three retained views byte-identical; installed-wheel restore/retry/relocation,
+missing-original refusal and unchanged SQL/parent snapshots pass. See
+[verification](verification/u3-profile-compatibility.md) and the eventual delivery
+PR for actual full-gate/hosted results. The candidate is not yet main delivery.
+
+No reviewed/certified production pair is registered. Unknown profiles fail closed;
+all metrics remain draft. Definition review, real human reconciliation, positive
+two-source proof, independent analyst tasks and operations/release gates remain.
+
 ## Owner UAT checkpoint: 2026-11-29
 
 The owner reports the readable buyer-to-original correction **passed**; the

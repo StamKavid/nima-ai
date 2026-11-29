@@ -196,3 +196,26 @@ def test_assessment_unknown_run_profile_and_non_object_are_refused() -> None:
     for candidate in (value, None, {}):
         with pytest.raises(U3ProfileError):
             require_assessment(legacy_profile(), candidate)
+
+
+def test_explicit_legacy_policy_matches_default_and_ignores_active_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tests.test_dataset_acceptance import facts
+
+    data = facts("U3")
+    before = acceptance.evaluate(data)
+    assert acceptance.evaluate(data, legacy_profile()) == before
+    monkeypatch.setattr(acceptance, "definition", lambda: {"version": "future"})
+    assert acceptance.evaluate(data, legacy_profile()) == before
+
+
+@pytest.mark.parametrize("use", ["U1", "U2", "U4", "citations"])
+def test_legacy_u3_profile_cannot_be_applied_to_another_use(use: str) -> None:
+    from tests.test_dataset_acceptance import facts
+
+    data = facts(use)
+    before = acceptance.evaluate(data)
+    with pytest.raises(acceptance.AcceptanceError, match="^acceptance_input$"):
+        acceptance.evaluate(data, legacy_profile())
+    assert acceptance.evaluate(data) == before

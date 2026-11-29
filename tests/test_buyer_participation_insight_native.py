@@ -151,7 +151,8 @@ def test_owner_role_and_forged_certification_are_rejected(pg_dsn: str, tmp_path:
             insight.prepare_buyer_insight(pg_dsn, request, report)
         forged = json.loads(parent.body)
         forged["metric"]["definition"]["status"] = "certified"
-        with pytest.raises(insight.InsightError, match="^insight_evidence$"):
+        # Unknown governance metadata is now rejected before reconstruction.
+        with pytest.raises(insight.InsightError, match="^insight_contract$"):
             insight.prepare_buyer_insight(
                 dsn, request, subject(tmp_path / "forged", encode(forged))
             )

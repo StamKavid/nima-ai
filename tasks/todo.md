@@ -2,11 +2,11 @@
 
 ## Active — historical U3 compatibility (CP1–CP4 approved)
 
-- [ ] CP1: frozen legacy metric/policy/SQL snapshots and immutable exact resolver;
+- [x] CP1: frozen legacy metric/policy/SQL snapshots and immutable exact resolver;
   verify expected hashes, copied metadata, corrupted resources and forged tuples.
-- [ ] CP2: resolve saved parent before reconstruction; thread registered profile
+- [x] CP2: resolve saved parent before reconstruction; thread registered profile
   through existing readout/policy checks with unchanged calculation/SQL/defaults.
-- [ ] CP3: prove active-metadata drift preserves old report/assessment/insight/view
+- [x] CP3: prove active-metadata drift preserves old report/assessment/insight/view
   bytes, two read-only connections, original checks and non-U3 policies; reject
   forged statuses, crossed policies/source versions and mismatched fresh frames.
 - [ ] CP4: final wheel/retained native/mutation/full gate/audit/hosted proof. Only

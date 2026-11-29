@@ -67,3 +67,41 @@ def test_hypothetical_certificate_cannot_enter_public_insight_path(
     monkeypatch.setattr(insights, "prepare_buyer_acceptance", lambda *_: future)
     with pytest.raises(insights.InsightError, match="^insight_contract$"):
         insights.prepare_buyer_insight("fixture", request, report)
+
+
+def test_unknown_connector_in_fresh_cohort_cannot_publish_a_legacy_assessment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from nima.analytics.metric_readout import cohort_hash
+    from nima.dataops import buyer_acceptance
+    from nima.identity.artifacts import encode
+    from tests.buyer_acceptance_samples import observation, producer
+    from tests.test_citation_acceptance import subject
+
+    request, fresh = producer((observation(),))
+    cohort = json.loads(fresh.cohort_json)
+    cohort["runs"][0]["connector_version"] = "future-connector"
+    parent = json.loads(fresh.body)
+    parent["cohort_sha256"] = cohort_hash(cohort)
+    fresh = replace(fresh, body=encode(parent), cohort_json=encode(cohort).decode())
+    monkeypatch.setattr(buyer_acceptance, "prepare_buyer_result", lambda *_: fresh)
+    with pytest.raises(buyer_acceptance.BuyerAcceptanceError, match="^acceptance_contract$"):
+        prepare_buyer_acceptance("fixture", request, subject(tmp_path / "reports", fresh.body))
+
+
+def test_fresh_metadata_difference_cannot_be_attached_to_the_saved_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from nima.dataops import buyer_acceptance
+    from nima.identity.artifacts import encode
+    from tests.buyer_acceptance_samples import observation, producer
+    from tests.test_citation_acceptance import subject
+
+    request, fresh = producer((observation(),))
+    report = subject(tmp_path / "reports", fresh.body)
+    changed = json.loads(fresh.body)
+    changed["interpretation_limits"] = ["Different verified-producer metadata"]
+    newer = replace(fresh, body=encode(changed))
+    monkeypatch.setattr(buyer_acceptance, "prepare_buyer_result", lambda *_: newer)
+    with pytest.raises(buyer_acceptance.BuyerAcceptanceError, match="^acceptance_evidence$"):
+        prepare_buyer_acceptance("fixture", request, report)

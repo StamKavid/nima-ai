@@ -86,6 +86,20 @@ remain distinct; the view does not promote the metric.
 
 ## Bounds and implementation
 
+Historical U3 reports are resolved through the compiled legacy definition/policy
+pair before reconstruction. The packaged metric, policy and SQL snapshots have
+pinned hashes; each export still rechecks SQL parity and actual original bytes.
+Changing active metadata does not relabel an old draft report or invalidate its
+registered verification path. Readout/default CLI arguments are unchanged.
+
+Only the legacy draft pair is registered. Unregistered review statuses, SQL hashes,
+source versions or crossed policy bindings return fixed contract errors; editing a
+saved report cannot certify it. Unsupported definitions no longer produce a
+`not_assessed` sidecar. No operator profile file, certification flag or policy
+override exists. Keep historical files; future registrations need separate
+review/reconciliation records and a reviewed code change. See the
+[compatibility proof](../verification/u3-profile-compatibility.md).
+
 Closed configuration is at most 16 KiB, with 1–2 distinct labels/selections and
 absolute safe request/report paths. Unknown/duplicate fields and duplicate
 subjects are refused. Aggregate source-page observations are capped at 500 and

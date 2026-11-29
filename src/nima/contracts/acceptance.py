@@ -402,6 +402,8 @@ def _validate(facts: DatasetFacts) -> None:
 
 def evaluate(facts: DatasetFacts, profile: U3Profile | None = None) -> Assessment:
     """Evaluate internal verification outcomes; this function never performs their checks."""
+    # Validation/accounting rules below are the retained version 1.0.0 engine.
+    # A new rule set needs a versioned engine, not a metadata-only profile entry.
     _validate(facts)
     b = facts.binding
     if profile is not None:
