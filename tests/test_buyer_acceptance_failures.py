@@ -170,13 +170,13 @@ def test_saved_success_and_oversize_subject_are_not_a_cache(
 
     monkeypatch.setattr(adapter, "prepare_buyer_result", reconstruct)
     report = subject(tmp_path / "reports", encode({"verified": True, "status": "ready"}))
-    with pytest.raises(BuyerAcceptanceError, match="^acceptance_evidence$"):
+    with pytest.raises(BuyerAcceptanceError, match="^acceptance_contract$"):
         adapter.prepare_buyer_acceptance("fixture", request, report)
-    assert calls == 1
+    assert calls == 0  # Unknown saved envelopes are refused before reconstruction.
     report = subject(tmp_path / "oversize", b"x" * (MAX_RESULT_BYTES + 1))
     with pytest.raises(BuyerAcceptanceError, match="^acceptance_limit$"):
         adapter.prepare_buyer_acceptance("fixture", request, report)
-    assert calls == 1
+    assert calls == 0
 
 
 @pytest.mark.parametrize(
@@ -215,12 +215,15 @@ def test_policy_drift_cannot_publish(
 ) -> None:
     request, fresh = producer((observation(),))
     if case == "policy":
-        monkeypatch.setattr(policy, "definition", lambda: {"version": "future"})
+        from nima.contracts import u3_profiles
+
+        # Active metadata may evolve; the compiled historical snapshot may not drift.
+        monkeypatch.setattr(u3_profiles, "SNAPSHOT_SHA256", "f" * 64)
     else:
         evaluate = policy.evaluate
 
-        def wrong(facts: policy.DatasetFacts) -> policy.Assessment:
-            result = evaluate(facts)
+        def wrong(facts: policy.DatasetFacts, profile: Any = None) -> policy.Assessment:
+            result = evaluate(facts, profile)
             if case == "binding":
                 return replace(result, request_sha256="f" * 64)
             if case == "limitations":
@@ -238,7 +241,7 @@ def test_policy_drift_cannot_publish(
         )
 
 
-def test_supported_unadmitted_definition_is_not_assessed(
+def test_unregistered_definition_is_refused_and_registered_output_limit_is_retained(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from nima.semantics.buyer_concentration import definition
@@ -249,8 +252,13 @@ def test_supported_unadmitted_definition_is_not_assessed(
     assert definition_hash(meta) == json.loads(fresh.body)["metric"]["definition_sha256"]
     monkeypatch.setattr(adapter, "prepare_buyer_result", lambda *_: fresh)
     report = subject(tmp_path / "reports", fresh.body)
+    with pytest.raises(BuyerAcceptanceError, match="^acceptance_contract$"):
+        adapter.prepare_buyer_acceptance("fixture", request, report)
+    request, fresh = producer((observation(),))
+    monkeypatch.setattr(adapter, "prepare_buyer_result", lambda *_: fresh)
+    report = subject(tmp_path / "registered", fresh.body)
     result = adapter.prepare_buyer_acceptance("fixture", request, report)
-    assert result.assessment.status == "not_assessed"
+    assert result.assessment.status == "ready"
     monkeypatch.setattr(adapter, "MAX_ACCEPTANCE_BYTES", len(result.body))
     assert adapter.prepare_buyer_acceptance("fixture", request, report).body == result.body
     monkeypatch.setattr(adapter, "MAX_ACCEPTANCE_BYTES", len(result.body) - 1)

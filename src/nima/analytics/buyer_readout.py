@@ -16,6 +16,7 @@ from nima.analytics.reconcile import ReconciliationError, VerifiedPage, verify_p
 from nima.analytics.request import RequestError
 from nima.analytics.result import ReadoutError
 from nima.analytics.snapshot import SnapshotError, read_cohort
+from nima.contracts.u3_profiles import U3Profile, U3ProfileError, require_profile
 from nima.graph.pilot_archive import PilotArchiveError
 from nima.identity import AssessmentError
 from nima.identity.artifacts import encode, publish
@@ -94,8 +95,9 @@ def _body(
     observations: tuple[Observation, ...],
     result: MetricResult,
     pages: tuple[VerifiedPage, ...],
+    profile: U3Profile | None = None,
 ) -> bytes:
-    policy = definition()
+    policy = definition() if profile is None else profile.metric()
     return encode_artifact(
         {
             "version": "nima-buyer-concentration-v1",
@@ -130,9 +132,13 @@ def _body(
     )
 
 
-def prepare_buyer_result(dsn: str, request: BuyerRequest) -> PreparedBuyerReadout:
+def prepare_buyer_result(
+    dsn: str, request: BuyerRequest, profile: U3Profile | None = None
+) -> PreparedBuyerReadout:
     """Reconstruct and validate without publishing or writing SQL/source evidence."""
     try:
+        if profile is not None:
+            require_profile(profile)
         cohort = read_cohort(dsn, request.run_ids)
         pages, _ = verify_pages(cohort.document, request.archive_bindings)
         result = evaluate(
@@ -140,13 +146,13 @@ def prepare_buyer_result(dsn: str, request: BuyerRequest) -> PreparedBuyerReadou
         )
         require_sql_parity(
             dsn,
-            reference_sql(),
+            reference_sql() if profile is None else profile.sql,
             sql_rows(cohort.observations),
             (request.observation_cutoff, request.buyer),
             result.payload(),
         )
         return PreparedBuyerReadout(
-            _body(request, cohort.document, cohort.observations, result, pages),
+            _body(request, cohort.document, cohort.observations, result, pages, profile),
             result,
             encode(cohort.document).decode("utf-8"),
             cohort.observations,
@@ -154,6 +160,8 @@ def prepare_buyer_result(dsn: str, request: BuyerRequest) -> PreparedBuyerReadou
         )
     except ReadoutError:
         raise
+    except U3ProfileError:
+        raise ReadoutError("analytics_metric") from None
     except (SnapshotError, ReconciliationError, RequestError) as error:
         raise ReadoutError(error.reason) from None
     except PilotArchiveError:

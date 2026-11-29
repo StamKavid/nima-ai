@@ -1,6 +1,5 @@
 """U3 fitness over one fresh buyer preparation; no source requests or journal writes."""
 
-import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -16,6 +15,7 @@ from nima.analytics.result import MAX_RESULT_BYTES, ReadoutError
 from nima.analytics.snapshot import MAX_INPUT_BYTES
 from nima.contracts import acceptance as policy
 from nima.contracts.history import valid_digest
+from nima.contracts.u3_profiles import U3Profile, require_profile, resolve_profile
 from nima.dataops.acceptance_files import AcceptanceError, read_subject, valid_path
 from nima.identity import AssessmentError
 from nima.identity.artifacts import encode, publish
@@ -413,17 +413,24 @@ def _facts(
 
 
 def _compose(
-    request: BuyerRequest, prepared: PreparedBuyerReadout, subject: str
+    request: BuyerRequest,
+    prepared: PreparedBuyerReadout,
+    subject: str,
+    profile: U3Profile,
 ) -> PreparedBuyerAcceptance:
     try:
-        metadata = policy.definition()
-        if hashlib.sha256(encode(metadata)).hexdigest() != POLICY_SHA256:
-            raise BuyerAcceptanceError("acceptance_contract")
+        require_profile(profile)
+        metadata = profile.policy()
         facts, definition = _facts(request, prepared)
-        assessment = policy.evaluate(facts)
+        if encode(definition) != encode(profile.metric()) or any(
+            (r.source, r.connector_version, r.normalizer_version) != profile.source_profile
+            for r in facts.binding.runs
+        ):
+            raise BuyerAcceptanceError("acceptance_contract")
+        assessment = policy.evaluate(facts, profile)
         if (
             not isinstance(assessment, policy.Assessment)
-            or assessment.policy_sha256 != POLICY_SHA256
+            or assessment.policy_sha256 != profile.policy_sha256
             or assessment.policy_id != metadata["id"]
             or assessment.policy_version != metadata["version"]
             or assessment.use != "U3"
@@ -480,7 +487,7 @@ def _compose(
                     "sql_sha256": facts.binding.sql_sha256,
                 },
             },
-            "policy": {"definition": metadata, "definition_sha256": POLICY_SHA256},
+            "policy": {"definition": metadata, "definition_sha256": profile.policy_sha256},
             "assessment": asdict(assessment),
             "interpretation_limits": [
                 "Data fitness for captured buyer-supplier record participation only; "
@@ -535,20 +542,23 @@ def prepare_buyer_acceptance(
         raise BuyerAcceptanceError("acceptance_input") from None
     try:
         original = read_subject(report, limit=MAX_RESULT_BYTES)
-        fresh = prepare_buyer_result(dsn, request)
+        profile = resolve_profile(_load(original))
+        fresh = prepare_buyer_result(dsn, request, profile)
     except AcceptanceError as error:
         raise BuyerAcceptanceError(str(error)) from None
     except ReadoutError as error:
         raise BuyerAcceptanceError(_ERRORS.get(error.reason, "acceptance_contract")) from None
     except psycopg.Error:
         raise BuyerAcceptanceError("acceptance_database") from None
+    except (ValueError, TypeError, KeyError, RecursionError):
+        raise BuyerAcceptanceError("acceptance_contract") from None
     if not isinstance(fresh, PreparedBuyerReadout) or not isinstance(fresh.body, bytes):
         raise BuyerAcceptanceError("acceptance_contract")
     if len(fresh.body) > MAX_RESULT_BYTES:
         raise BuyerAcceptanceError("acceptance_limit")
     if original != fresh.body:
         raise BuyerAcceptanceError("acceptance_evidence")
-    return _compose(request, fresh, report.stem)
+    return _compose(request, fresh, report.stem, profile)
 
 
 def export_buyer_acceptance(
