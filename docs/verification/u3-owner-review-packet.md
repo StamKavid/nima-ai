@@ -1,5 +1,12 @@
 # U3 owner review packet — prepared, unsigned
 
+Update 2026-11-29: the owner has provisionally approved the definition and example
+in chat; see the [dated review record](../semantics/metric-catalogue.md). The
+source-only worksheet below is still unsigned for actual hand reconciliation.
+Its historical draft hashes remain valid; [reviewed-profile replay](u3-reviewed-profile.md)
+confirms identical numbers/evidence under the new reviewed metadata. Engineering
+replay is not completion of the owner's real-record tally.
+
 Prepared 2026-11-28 against main `0c03404` after #242. This is evidence for a
 human review of `buyer_supplier_record_concentration.v1`, not a review record,
 metric promotion or release acceptance. All four catalogue entries remain draft.

@@ -1,4 +1,21 @@
-# Capability progress: 2026-11-28
+# Capability progress: 2026-11-29
+
+## Provisional U3 definition review and real-example replay
+
+The owner explicitly approved U3's question, rules and four-publication example
+on 2026-11-29, “for now till testing with real examples”. The candidate records
+U3 as provisionally **reviewed**, with unchanged calculation/SQL, a new immutable
+U3 policy 1.1.0 pair and retained draft/1.0.0 historical verification. U1/U2/U4 and
+the global acceptance 1.0.0 definition are unchanged. No metric is certified.
+
+Installed-wheel engineering replay of all three retained real cohorts passes:
+legacy HTML hashes remain identical, reviewed outputs have the same full numeric
+results/evidence and original bytes, and both paths refuse missing originals.
+Reviewed ready data still yields `review_required`; the limited case remains
+`insufficient_evidence`. Human source reconciliation has not occurred. Actual
+full-gate/hosted delivery results belong in the new registration PR; this candidate
+is not a main merge or a release-gate pass. See the
+[review record](semantics/metric-catalogue.md) and [real-example proof](verification/u3-reviewed-profile.md).
 
 ## U3 compatibility implementation checkpoint: 2026-11-29
 

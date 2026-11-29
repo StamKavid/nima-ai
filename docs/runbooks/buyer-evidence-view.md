@@ -46,8 +46,8 @@ failures disclose no source values, paths, credentials or driver details.
   denominator counts publications with an eligible reported Greek identifier.
   It establishes no money, market share, legal identity or lifecycle count.
 - **Data fitness:** independent `ready`/`limited`/other assessment state. Ready
-  data does not certify a draft metric. All insight refusal reasons remain visible.
-- **Insight decision:** current draft definitions yield `review_required` or
+  data does not certify a draft or reviewed metric. All insight refusal reasons remain visible.
+- **Insight decision:** current draft/reviewed definitions yield `review_required` or
   `insufficient_evidence`, with a null answer. Certified positive composition is
   tested only with a clearly fictional compatible profile; real admission is open.
 - **Evidence trail:** only provider-selected observations become contributing
@@ -92,7 +92,11 @@ pinned hashes; each export still rechecks SQL parity and actual original bytes.
 Changing active metadata does not relabel an old draft report or invalidate its
 registered verification path. Readout/default CLI arguments are unchanged.
 
-Only the legacy draft pair is registered. Unregistered review statuses, SQL hashes,
+The legacy draft (policy 1.0.0) and provisionally reviewed (U3 policy 1.1.0) pairs
+are registered. New U3 readouts use the reviewed definition; saved draft parents
+retain their original bytes, labels and policy. The owner's definition approval
+does not attest a real-data hand tally. Certified profiles are not registered.
+Unregistered statuses, SQL hashes,
 source versions or crossed policy bindings return fixed contract errors; editing a
 saved report cannot certify it. Unsupported definitions no longer produce a
 `not_assessed` sidecar. No operator profile file, certification flag or policy

@@ -7,6 +7,14 @@ source allowance, certification or release is approved by this instruction.
 
 ## Objective and confirmed problem
 
+Subsequent registration authorized 2026-11-29: the owner explicitly approved the
+six-point U3 definition review and synthetic example, provisionally pending real
+examples. A second immutable reviewed profile/policy 1.1.0 is authorized, with
+reviewed metadata for new U3 outputs and retained draft/1.0.0 historical outputs.
+This is the separately reviewed registration anticipated below; it changes no
+calculation, source scope, other-use policy or certification gate. The initial
+legacy-only implementation is delivered through #248 on main `71bbc04`.
+
 Keep existing buyer-participation reports, assessments, insights and view exports
 verifiable when the active metric metadata eventually changes review status.
 The owner has [passed the view correction's UAT](../verification/buyer-evidence-owner-uat.md).

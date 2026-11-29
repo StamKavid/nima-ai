@@ -45,7 +45,8 @@ uv run --frozen python -m nima insights buyer-participation \
 ```
 
 Every export freshly verifies the report, original archives and SQL parity.
-Current metrics are draft: ready data yields `review_required`; limited or empty
+U3's definition is provisionally reviewed by the owner; U1/U2/U4 remain draft.
+No metric is certified: ready U3 data yields `review_required`; limited or empty
 data yields `insufficient_evidence`. Both export an explicit null answer and exit
 3. An answered description needs human certification and a compatible reviewed
 acceptance profile. The insight preserves tied groups, exact publication shares
@@ -61,7 +62,7 @@ uv run --frozen python -m nima analytics buyer-evidence-view \
 ```
 
 The [view runbook](docs/runbooks/buyer-evidence-view.md) defines its configuration,
-limits and snapshot scope. Tables remain explicitly draft, with independent data
+limits and snapshot scope. Tables show their historical draft or reviewed status, with independent data
 fitness and exact original-byte downloads. Exit 0 means the view was generated;
 it does not certify an insight or establish source freshness.
 
