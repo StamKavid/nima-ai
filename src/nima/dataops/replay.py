@@ -10,6 +10,7 @@ from uuid import UUID
 
 import psycopg
 
+from nima.contracts.acceptance import EXACT_ADA_PROFILE
 from nima.graph.pilot_archive import (
     MAX_OBJECT_BYTES,
     MAX_OBJECTS,
@@ -22,7 +23,7 @@ from nima.graph.pilot_archive import (
 from nima.identity import AssessmentError
 from nima.identity.artifacts import encode, publish
 from nima.sources.base import SourceAdapter, SourcePageError
-from nima.sources.registry import default_adapter
+from nima.sources.registry import adapter_from_run, default_adapter
 from nima.storage.connection import connect
 from nima.storage.postgres import MigrationError, validate_schema
 
@@ -135,6 +136,14 @@ def _dataset(
     bodies: dict[str, bytes],
     adapter: SourceAdapter,
 ) -> tuple[dict[str, object], int, int]:
+    if adapter.connector_version == EXACT_ADA_PROFILE[1]:
+        saved_query = run["query"]
+        if not isinstance(saved_query, dict):
+            raise ReplayError("replay_scope")
+        try:
+            adapter = adapter_from_run(adapter.connector_version, saved_query)
+        except ValueError:
+            raise ReplayError("replay_scope") from None
     results = []
     normalized_count = quarantined_count = 0
     for stored in pages:

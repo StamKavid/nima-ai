@@ -1,12 +1,19 @@
 # Tasks
 
-## Active — exact-ADA source integration (offline)
+## Active — exact-ADA citation admission (offline)
+
+- [x] Verify #251 on main, with the tested tree unchanged.
+- [x] Verify exact lookup readout, evidence pointers, policy selection,
+  journal recording and legacy compatibility on PostgreSQL.
+- [ ] Finish local and hosted checks. Scope the single-target live proof separately.
+
+## Delivered — exact-ADA source integration (#251)
 
 - [x] DA1: known-ID query/adapter/registry, strict binding and root provenance;
   preserve search/default/discovery semantics and reuse existing normalization.
 - [x] DA2: mocked/native collect, idempotency, registry reconstruction, offline
   replay, archive relocation/loss and existing analytic-profile refusal.
-- [ ] DA3: meaningful rejected mutations, full quality/audit, wheel and exact-head
+- [x] DA3: meaningful rejected mutations, full quality/audit, wheel and exact-head
   hosted proof. This is the source-engine checkpoint, not full analytic admission.
 - [ ] Later: reviewed citation-policy evolution and native readout/acceptance proof;
   no live fetch before that contract is implemented and separately scoped.

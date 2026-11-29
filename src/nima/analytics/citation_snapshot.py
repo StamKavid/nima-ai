@@ -4,6 +4,7 @@ from typing import cast
 
 from nima.analytics.citation_request import CitationRequest
 from nima.analytics.snapshot import MAX_INPUT_BYTES, SnapshotError
+from nima.contracts.acceptance import EXACT_ADA_PROFILE
 from nima.identity import AssessmentError
 from nima.identity.artifacts import encode
 from nima.sources.base import SourceAdapter
@@ -13,6 +14,7 @@ from nima.storage.connection import Connection
 # Supported processing identities are explicit, independently of future registry additions.
 PROFILES = {
     "kimdis-contract-v1": ("kimdis", "kimdis-normalized-v1"),
+    EXACT_ADA_PROFILE[1]: (EXACT_ADA_PROFILE[0], EXACT_ADA_PROFILE[2]),
     "diavgeia-search-v1": ("diavgeia", "diavgeia-decision-v1"),
     "diavgeia-commitment-search-v1": ("diavgeia", "diavgeia-commitment-v1"),
 }

@@ -206,3 +206,21 @@ attestation. Archive response/status before interpretation and close the allowan
 after the attempt. An error, 404, incompatible shape or unsupported type stays a
 reported failed/limited lookup; it does not prove permanent absence or misconduct.
 PDFs, attachments, version history and other targets require separate scope.
+
+### Citation admission and archive replay
+
+A declared exact lookup run uses its saved target to verify the archived metadata
+object. Its record pointer is the JSON root, with decision fields beneath it.
+Mixed search and lookup cohorts use the same exact ADA matching and selection
+rules. Completeness describes the declared captures and unresolved references
+remain explicit.
+
+Citation acceptance selects policy 1.2.0 when the verified cohort includes the
+exact lookup tuple. Search-only cohorts use policy 1.0.0. The acceptance journal
+binds new attempts to the policy indicated by the hash-bound citation report and
+checks it against the independently reconstructed assessment before recording.
+Completed attempts keep their original identity and result.
+
+Archive replay with `--source diavgeia-commitment-lookup` binds the target from
+the selected run's saved query. The live single-target test remains a separate
+operation with its own approved route and request limit.

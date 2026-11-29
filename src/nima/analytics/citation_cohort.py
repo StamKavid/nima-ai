@@ -10,6 +10,7 @@ from nima.analytics.citation_snapshot import read_citation_snapshot
 from nima.analytics.metric_readout import cohort_hash
 from nima.analytics.run_facts import read_run_facts
 from nima.analytics.snapshot import SnapshotError
+from nima.contracts.acceptance import EXACT_ADA_PROFILE
 from nima.graph.pilot_archive import PilotArchiveError, RawReference, recover
 from nima.identity.artifacts import encode
 from nima.semantics.citations import ContractObservation, DecisionObservation, validate_observations
@@ -152,7 +153,12 @@ def read_verified_citation_cohort(
         prefix = "/content/" if adapter.name == "kimdis" else "/decisions/"
         observed = datetime.fromisoformat(cast(str, stored["observed_at"]))
         for parsed, member in zip(page.records, members, strict=True):
-            if parsed.evidence_pointer != prefix + str(parsed.index):
+            pointer = (
+                ""
+                if adapter.connector_version == EXACT_ADA_PROFILE[1]
+                else prefix + str(parsed.index)
+            )
+            if parsed.evidence_pointer != pointer:
                 raise SnapshotError("citation_evidence")
             observation_id = cast(int, member["observation_id"])
             normalizer = cast(str, run["normalizer_version"])

@@ -54,6 +54,8 @@ _USES = {
         "b01ac58501d4335cf073bff37b5ecf771c07f9d6d03e0190c8a7023b4c47b366",
     ),
 }
+EXACT_ADA_PROFILE = ("diavgeia", "diavgeia-commitment-lookup-v1", "diavgeia-commitment-v1")
+
 _PROFILES = (
     ("kimdis", "kimdis-contract-v1", "kimdis-normalized-v1"),
     ("diavgeia", "diavgeia-search-v1", "diavgeia-decision-v1"),
@@ -314,6 +316,17 @@ def definition() -> dict[str, object]:
     )
 
 
+def citation_definition(runs: tuple[RunBinding, ...]) -> dict[str, object]:
+    """Choose the compiled policy from the verified citation run profiles."""
+    metadata = definition()
+    if any(
+        (r.source, r.connector_version, r.normalizer_version) == EXACT_ADA_PROFILE for r in runs
+    ):
+        metadata["version"] = "1.2.0"
+        metadata["profiles"] = (*_PROFILES, EXACT_ADA_PROFILE)
+    return metadata
+
+
 def _digest(value: object) -> str:
     body = json.dumps(
         value, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")
@@ -410,7 +423,12 @@ def evaluate(facts: DatasetFacts, profile: U3Profile | None = None) -> Assessmen
         require_profile(profile)
         if b.use != "U3":
             raise AcceptanceError("acceptance_input")
-    metadata = cast(dict[str, Any], definition()) if profile is None else profile.policy()
+    if profile is not None:
+        metadata = profile.policy()
+    elif b.use == "citations":
+        metadata = cast(dict[str, Any], citation_definition(b.runs))
+    else:
+        metadata = cast(dict[str, Any], definition())
     uses = metadata["uses"]
     profiles = {tuple(p) for p in metadata["profiles"]}
     statuses = metadata["provider_statuses"]

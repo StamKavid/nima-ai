@@ -101,3 +101,18 @@ Moving archives changes only request binding roots; hashes exclude their physica
 locations. Preserve run IDs, original bytes and observation times when restoring SQL.
 The earlier four-positive real pilot remains pending its actual private originals
 and SQL snapshot; synthetic tests do not certify those joins or the metrics.
+
+## Exact ADA metadata captures
+
+The citation request can select a committed `diavgeia-commitment-lookup-v1` run
+as a Diavgeia input. Bind that run to its original private archive. An admitted
+record points to the JSON root and its ADA field points to `/ada`. A complete
+lookup covers the saved target only. Any other citations remain unresolved unless
+the selected cohort contains their original targets.
+
+Use `archive replay --source diavgeia-commitment-lookup` with the existing run
+ID, archive directory, output directory and `diavgeia-commitment-v1` normalizer
+version. Replay reads the saved target from PostgreSQL. Citation inspection,
+acceptance export and journal recording use the existing request and report
+commands. Lookup cohorts use acceptance policy 1.2.0. Search-only cohorts and
+their recorded attestations retain policy 1.0.0.

@@ -18,6 +18,7 @@ from nima.analytics.metric_readout import definition_hash
 from nima.analytics.request import RequestError, constant_hook, pairs_hook, uuid_value
 from nima.analytics.result import ReadoutError
 from nima.contracts import acceptance as policy
+from nima.contracts.acceptance_history import LOOKUP_POLICY_SHA256
 from nima.contracts.history import valid_digest
 from nima.dataops.acceptance_files import AcceptanceError, read_subject, valid_path
 from nima.identity import AssessmentError
@@ -126,6 +127,7 @@ def _frame_metadata(
     pages: tuple[dict[str, object], ...],
     evidence: tuple[dict[str, object], ...],
     request: CitationRequest,
+    lookup_runs: set[object],
 ) -> None:
     for row in (*pages, *evidence):
         _run(row, request)
@@ -162,8 +164,13 @@ def _frame_metadata(
             raise CitationAcceptanceError("acceptance_contract")
         ids.add(value)
         _number(row["record_index"])
-        for name in ("source_id", "normalizer_version", "json_pointer"):
+        for name in ("source_id", "normalizer_version"):
             _text(row[name])
+        if row["run_id"] in lookup_runs:
+            if row["json_pointer"] != "" or row["record_index"] != 0:
+                raise CitationAcceptanceError("acceptance_contract")
+        else:
+            _text(row["json_pointer"])
 
 
 def _facts(
@@ -190,7 +197,17 @@ def _facts(
     captures = _rows(document["captures"], _CAPTURE)
     pages = _rows(document["verified_pages"], _PAGE)
     evidence = _rows(document["evidence"], _EVIDENCE)
-    _frame_metadata(pages, evidence, request)
+    _frame_metadata(
+        pages,
+        evidence,
+        request,
+        {
+            c["run_id"]
+            for c in captures
+            if (c["source"], c["connector_version"], c["normalizer_version"])
+            == policy.EXACT_ADA_PROFILE
+        },
+    )
     quality = _object(
         document["quality"],
         "assertion coverage legal_identity metric_eligibility normalized_records "
@@ -369,14 +386,15 @@ def _compose(
     request: CitationRequest, body: bytes, result: CitationResult, subject: str
 ) -> PreparedCitationAcceptance:
     try:
-        metadata = policy.definition()
-        if hashlib.sha256(encode(metadata)).hexdigest() != POLICY_SHA256:
-            raise CitationAcceptanceError("acceptance_contract")
         facts, model = _facts(request, body, result)
+        metadata = policy.citation_definition(facts.binding.runs)
+        policy_sha = LOOKUP_POLICY_SHA256 if metadata["version"] == "1.2.0" else POLICY_SHA256
+        if hashlib.sha256(encode(metadata)).hexdigest() != policy_sha:
+            raise CitationAcceptanceError("acceptance_contract")
         assessment = policy.evaluate(facts)
         if (
             not isinstance(assessment, policy.Assessment)
-            or assessment.policy_sha256 != POLICY_SHA256
+            or assessment.policy_sha256 != policy_sha
             or assessment.policy_id != metadata["id"]
             or assessment.policy_version != metadata["version"]
             or assessment.use != "citations"
@@ -414,7 +432,7 @@ def _compose(
                     "sql_sha256": facts.binding.sql_sha256,
                 },
             },
-            "policy": {"definition": metadata, "definition_sha256": POLICY_SHA256},
+            "policy": {"definition": metadata, "definition_sha256": policy_sha},
             "assessment": asdict(assessment),
             "interpretation_limits": [
                 "Data fitness for citation inspection only; "
@@ -484,5 +502,8 @@ def export_citation_acceptance(
     except (OSError, AssessmentError):
         raise CitationAcceptanceError("acceptance_output") from None
     return CitationAcceptanceExport(
-        digest, prepared.subject_sha256, prepared.assessment.status, POLICY_SHA256
+        digest,
+        prepared.subject_sha256,
+        prepared.assessment.status,
+        prepared.assessment.policy_sha256,
     )

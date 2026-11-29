@@ -12,6 +12,7 @@ from nima.contracts.history import valid_digest
 from nima.contracts.schema import canonical
 
 POLICY_SHA256 = "f0a50c1b405ed1a581022641f69d7fd272da85e2d5ab6c69ac4e83c46ef9ef06"
+LOOKUP_POLICY_SHA256 = "7ecf0befc3e45409e1f53647462f0691295c9a0e18911e278e8f9194fa3f5071"
 RECORDER_VERSION = "nima-citation-acceptance-record-v1"
 MAX_BODY_BYTES = 65536
 _FITNESS = {"ready", "limited", "blocked", "not_assessed"}
@@ -23,11 +24,12 @@ _LABEL = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,95}")
 # Historical compatibility is separate from defaults used to create new intents.
 _SUPPORTED = frozenset(
     {
+        (RECORDER_VERSION, "1.2.0", LOOKUP_POLICY_SHA256),
         (
             "nima-citation-acceptance-record-v1",
             "1.0.0",
             "f0a50c1b405ed1a581022641f69d7fd272da85e2d5ab6c69ac4e83c46ef9ef06",
-        )
+        ),
     }
 )
 
