@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from tempfile import mkdtemp
+from tempfile import gettempdir, mkdtemp
 from threading import Barrier
 from time import perf_counter
 from uuid import uuid4
@@ -31,6 +31,7 @@ from nima.projections.worker import drain
 from nima.sources.kimdis import KimdisAdapter
 from nima.storage.postgres import migrate
 from nima.storage.runs import RunStore
+from scripts.rehearsal_scale import measure_scale
 
 SIZE = 100
 PAGES = 1000
@@ -224,6 +225,7 @@ def measure_database(tools: dict[str, str], socket: Path, output: Path) -> dict[
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--scale", action="store_true", help="Persist and query 100,000 records.")
     args = parser.parse_args()
     if os.name != "posix" or os.geteuid() == 0:
         parser.error("Run as a regular user on Linux, macOS or WSL.")
@@ -237,9 +239,17 @@ def main() -> None:
         marker.is_file() or (marker / "HEAD").is_file() for marker in markers
     ):
         parser.error("Choose an output directory outside Git.")
+    if (
+        args.scale
+        and min(shutil.disk_usage(output.parent).free, shutil.disk_usage(gettempdir()).free)
+        < 384 * 1024 * 1024
+    ):
+        parser.error(
+            "The scale run needs at least 384 MiB free for its scratch database and archives."
+        )
     os.umask(0o077)
     output.mkdir(mode=0o700)
-    normalized = measure_normalization()
+    normalized = None if args.scale else measure_normalization()
     root = Path(mkdtemp(prefix="nima-pg-"))
     data = root / "data"
     try:
@@ -256,7 +266,18 @@ def main() -> None:
             "--encoding=UTF8",
         )
         options = shlex.join(
-            ["-c", "listen_addresses=", "-k", str(socket), "-c", "unix_socket_permissions=0700"]
+            [
+                "-c",
+                "listen_addresses=",
+                "-k",
+                str(socket),
+                "-c",
+                "unix_socket_permissions=0700",
+                "-c",
+                "max_wal_size=96MB",
+                "-c",
+                "min_wal_size=32MB",
+            ]
         )
         pg_command(
             tools["pg_ctl"],
@@ -269,7 +290,13 @@ def main() -> None:
             "-w",
             "start",
         )
-        database = measure_database(tools, socket, output)
+        if args.scale:
+            admin = make_conninfo(
+                "", host=str(socket), port=5432, user="postgres", dbname="postgres"
+            )
+            database = measure_scale(admin, output, OBSERVED)
+        else:
+            database = measure_database(tools, socket, output)
     finally:
         if (data / "postmaster.pid").exists():
             # Preserve the scratch directory if stopping PostgreSQL fails.
@@ -278,8 +305,11 @@ def main() -> None:
     result = {
         "platform": platform.system(),
         "logical_cpus": os.cpu_count(),
-        "normalization": normalized,
-        "database": database,
+        **(
+            {"scale": database}
+            if args.scale
+            else {"normalization": normalized, "database": database}
+        ),
         "source_requests": 0,
     }
     (output / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
