@@ -382,7 +382,7 @@ def test_observations_use_the_shared_validation_with_a_higher_bound() -> None:
 def test_the_definition_is_bound_to_the_sql() -> None:
     value = definition()
     assert value["metric"] == "buyer_supplier_record_concentration.v1"
-    assert value["status"] == "draft" and value["identity"] == "reported_identifier_only"
+    assert value["status"] == "reviewed" and value["identity"] == "reported_identifier_only"
     assert value["measure"] == "record_participation_counts_not_money_not_market_share"
     assert value["sql_sha256"] == hashlib.sha256(reference_sql().encode()).hexdigest()
     assert definition_sha256() == definition_sha256() and len(definition_sha256()) == 64

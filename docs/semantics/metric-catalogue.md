@@ -24,7 +24,7 @@ definition hash always keeps its meaning. Changing a status changes the definiti
 |---|---|---|---|---|
 | U1 | `captured_contract_record_count.v1` | draft | `7d8b5f8ecf6ae366482f4b06cd245f16d23408b489ad9bcb44af493282ac043f` | `85134c5d800350adfedf7dce6d995a36c48b194d919912695992f83369e11d5f` |
 | U2 | `captured_record_count_by_cpv_period.v1` | draft | `577d91161d92e5a954d773427762fc4d7060b537a0300f4f54ecdac0002f132d` | `7d9e7cb716e4184daf3601df7bd75a8064a8fe9a984880f73126cc5a714218e0` |
-| U3 | `buyer_supplier_record_concentration.v1` | draft | `756f73916ccc0bcb03e2975d5c7419e137fb9004fda72a9ed0eba717c0530e11` | `dcc0586db13667925d2d080fbaa4bb7a9defa1282009697ccb38c9938272118c` |
+| U3 | `buyer_supplier_record_concentration.v1` | reviewed | `da13c9991c0f981f376633697fcb43959d5c593677fdc23ca83e832c6ae6011a` | `dcc0586db13667925d2d080fbaa4bb7a9defa1282009697ccb38c9938272118c` |
 | U4 | `observed_change_between_captures.v1` | draft | `5ef663ebc1c297e9db184a5cfbf87afd2ea4c1231e1b2feb378cd082157cd2de` | `76cf61bd7285eea0c4834cb1439cd5a42c62903f80c7cff9e3f8017d481f259d` |
 
 All four read the same selection of captured records (the latest observed version of each source record, ties
@@ -67,11 +67,18 @@ The record is one line per metric, added by the same change that moves the statu
 
 `Review record: <metric id>: reviewed by <owner> on <date>; checklist items 1 to 6 confirmed.`
 
-No review record exists yet.
+Review record: `buyer_supplier_record_concentration.v1`: reviewed by StamKavid on
+2026-11-29; checklist items 1 to 6 confirmed through the in-chat definition review
+and four-publication example (A=S1, B=S2, C=S1+S2, D=unknown: each supplier 2/3,
+four participations, one unresolved out of four). Owner response: “Yes I approve
+for now till testing with real examples”. This is provisional business-definition
+approval. Actual human real-data reconciliation and certification remain open.
+U1, U2 and U4 have no definition-review record and remain draft.
 
 The [U3 owner review packet](../verification/u3-owner-review-packet.md) is prepared
 from retained real source records, with blank human answers and a separate
-automated key. It supplies no review record or certification. Generic instructions
+automated key. It supplies no certification. The dated U3 definition review above
+does not attest that the packet was completed. Generic instructions
 to continue development do not attest that a person inspected originals and
 performed the hand reconciliation. Status/hash/policy compatibility must be
 reviewed before any promotion; the historical draft artifacts stay unchanged.

@@ -93,7 +93,7 @@ def sql_rows(
 def definition() -> dict[str, object]:
     return {
         "metric": "buyer_supplier_record_concentration.v1",
-        "status": "draft",
+        "status": "reviewed",
         "source": "kimdis.contract",
         "normalizer": NORMALIZER,
         "buyer": "kimdis.buyer-key:reported_ascii_trimmed_exact_match",

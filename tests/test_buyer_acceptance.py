@@ -91,7 +91,7 @@ def test_native_fourteen_counters_use_one_cohort_and_preserve_private_inputs(
             "unknown_cancellations": 3,
             "cancelled_records": 0,
         }
-        assert data["subject"]["metric"]["status"] == "draft"
+        assert data["subject"]["metric"]["status"] == "reviewed"
         assert "request" not in data["subject"]
         for value in ("012345678", "kimdis:A", "kimdis.buyer-key:B1", "Synthetic", str(tmp_path)):
             assert value.encode() not in prepared.body

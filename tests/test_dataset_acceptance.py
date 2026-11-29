@@ -297,19 +297,22 @@ def test_a_provider_status_unknown_to_the_policy_is_not_echoed_or_accepted() -> 
     assert "UNTRUSTED" not in repr(result)
 
 
-def test_closed_profiles_match_the_actual_five_providers_without_promoting_them() -> None:
+def test_versioned_profiles_match_current_providers_and_preserve_legacy_pins() -> None:
     from nima.analytics.metric_readout import definition_hash
+    from nima.contracts.u3_profiles import legacy_profile, reviewed_profile
     from nima.semantics.catalogue import entries
     from nima.semantics.citations import definition as citation_definition
 
     uses = cast(dict[str, dict[str, str]], definition()["uses"])
     for e in entries():
-        assert uses[e.scenario] == {
+        selected = reviewed_profile().policy()["uses"] if e.scenario == "U3" else uses
+        assert selected[e.scenario] == {
             "metric_id": e.metric_id,
             "definition_sha256": e.definition_sha256,
             "sql_sha256": e.sql_sha256,
         }
-        assert e.status == "draft"
+        assert e.status == ("reviewed" if e.scenario == "U3" else "draft")
+    assert uses["U3"]["definition_sha256"] == legacy_profile().metric_sha256
     p = citation_definition()
     assert uses["citations"] == {
         "metric_id": p["model"],
