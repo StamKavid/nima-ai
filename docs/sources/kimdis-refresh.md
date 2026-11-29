@@ -18,6 +18,37 @@ These are operator policy choices, not a provider SLA. A national unfiltered
 schedule and historical correction sweeps need later volume/coverage review.
 Policies start paused. Approving implementation does not activate a live poller.
 
+## Finite observation pilot
+
+For the operational release checkpoint, create a new one-buyer policy with
+`refresh create kimdis --pilot`. The policy starts paused and its scope is
+immutable. Use `refresh plan POLICY_UUID --as-of YYYY-MM-DD` to inspect the
+dates offline. The first tick is the day after the coverage start. The Prefect
+schedule contains seven occurrences at 04:00 Europe/Athens and must be armed
+by the coverage start.
+
+The pilot runs the existing workflow stages serially. On day seven it can
+recheck seven daily windows, for 28 windows across the pilot. Each window
+allows two pages with one attempt per page. Before each outbound request,
+the worker reserves the attempt in PostgreSQL under the source lease and
+checks the running policy's 56-attempt ceiling. A worker restart preserves the
+reservations and cannot replay incomplete collection. Missing days and expired
+ticks cannot send catch-up requests. An incomplete child stops the rest of the
+pilot. A normal final cycle pauses the SQL gate, and the Prefect calendar ends.
+
+The worker requires `NIMA_KIMDIS_PILOT_PROXY_URL` in its private environment.
+HTTPX uses this explicit proxy and disables environment-based routing, redirects
+and transport retries. Verify the route on the selected WSL host before live
+activation. Proxy configuration is kept out of the policy and reports. A failed
+proxy is a collection failure. Direct run resume and same-child recovery are
+unavailable for this profile.
+
+Save one [refresh health report](../operations/refresh-health.md) after each
+cycle. Check the local business date, the completed windows, the newest source
+observation times and the reserved-attempt totals. Record any gaps or
+quarantines with the run evidence. A stopped or missed pilot requires a fresh
+scoped plan and authorization to collect again.
+
 ## Source and framework evidence
 
 Reviewed 2026-11-11:

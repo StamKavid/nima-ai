@@ -1,5 +1,6 @@
 """Repeat-safe domain stages with no workflow SDK dependency or public endpoint."""
 
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict
 from typing import cast
 from uuid import UUID
@@ -11,6 +12,7 @@ from nima.ingestion.collector import RunError
 from nima.ingestion.resume import resume
 from nima.ingestion.transport import Clock, SystemClock
 from nima.orchestration.events import StageEvents, workflow_stage
+from nima.orchestration.pilot_proxy import pilot_client
 from nima.projections.worker import PROJECTION_VERSION, ProjectionFailure, drain
 from nima.storage.runs import RunStore, inspect_run, load_run_options
 from nima.storage.workflows import RequestStore, WorkflowError, _db
@@ -29,16 +31,18 @@ def prepare_request(dsn: str, request: UUID) -> dict[str, object]:
     with workflow_stage("prepare", request) as events:
         store = RequestStore(dsn)
         query, limits, root = store.options(request)
-        with store.source_lease(request):
+        with store.source_lease(request) as guard:
+            pilot = guard.pilot is not None
             status = store.show(request)
             existing = status["run_id"]
             if isinstance(existing, str):
                 run = UUID(existing)
                 saved = load_run_options(dsn, run)
-                if (saved.payload, saved.limits, saved.archive_root) != (
+                if (saved.payload, saved.limits, saved.archive_root, saved.pilot) != (
                     query.payload(),
                     limits,
                     root,
+                    pilot,
                 ):
                     raise WorkflowError("request_conflict")
             else:
@@ -55,7 +59,7 @@ def prepare_request(dsn: str, request: UUID) -> dict[str, object]:
                         }
                     )
                     run = UUID(path.name)
-                    writer = RunStore(dsn, archive, run, limits)
+                    writer = RunStore(dsn, archive, run, limits, pilot=pilot)
                     with writer.lease():
                         writer.begin(query)
                     store.bind(request, run)  # Mapping is durable before any source call.
@@ -66,7 +70,7 @@ def prepare_request(dsn: str, request: UUID) -> dict[str, object]:
 
 
 def collect_request(
-    dsn: str, request: UUID, *, client: httpx.Client, clock: Clock | None = None
+    dsn: str, request: UUID, *, client: httpx.Client | None = None, clock: Clock | None = None
 ) -> dict[str, object]:
     with workflow_stage("collect", request) as events:
         store = RequestStore(dsn)
@@ -90,8 +94,18 @@ def collect_request(
                     first = False
                 guard.reserve_attempt()
 
+            route: AbstractContextManager[httpx.Client]
+            if guard.pilot is not None:
+                try:
+                    route = pilot_client()
+                except WorkflowError as exc:
+                    store.outcome(request, "deferred", exc.reason)
+                    raise
+            else:
+                route = httpx.Client() if client is None else nullcontext(client)
             try:
-                summary = resume(dsn, run, client=client, clock=clock, attempt_guard=reserve)
+                with route as selected:
+                    summary = resume(dsn, run, client=selected, clock=clock, attempt_guard=reserve)
             except RunError as exc:
                 store.outcome(request, "deferred", exc.reason)
                 raise WorkflowError(exc.reason, exc.reason in {"database", "run_busy"}) from None
@@ -100,7 +114,9 @@ def collect_request(
             store.outcome(
                 request, "deferred" if reason.startswith("workflow_") else "partial", reason
             )
-            raise WorkflowError(reason, reason in {"transport", "retry_exhausted"})
+            raise WorkflowError(
+                reason, guard.pilot is None and reason in {"transport", "retry_exhausted"}
+            )
         store.outcome(request, "collected")
         return {
             "run_id": str(run),

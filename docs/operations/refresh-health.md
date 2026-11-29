@@ -46,6 +46,12 @@ Paused/retired/pending policies remain explicit attention states; health does no
 silently interpret them as active. Threshold equality passes; strictly older
 observations/ticks and future clocks require attention.
 
+On a finite KIMDIS pilot the `pilot` field records the last scheduled business
+date, final-cycle completion, reserved attempts across all cycles and both
+request limits. Coverage stops expanding when the seven-day calendar ends.
+A pause after a completed final cycle is expected. Observation and tick ages
+still reflect when the report was sampled, so save each day's report promptly.
+
 `checks_passed` means these selected recorded checks passed. It does not prove
 worker liveness (always unknown here), current archive/projection integrity,
 country-wide coverage, old-correction capture, supplier identity, publisher truth

@@ -1,7 +1,7 @@
 """Bounded single-snapshot policy diagnostics; no execution-policy filesystem checks."""
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from uuid import UUID
 
 import psycopg
@@ -23,6 +23,7 @@ from nima.storage.connection import connect
 from nima.storage.postgres import NORMALIZER_VERSION, MigrationError, validate_schema
 from nima.storage.refresh import missing_dates
 from nima.workflows.recovery import RecoveryBudget
+from nima.workflows.refresh_pilot import PILOT_DAYS, PILOT_VERSION
 
 
 @dataclass(frozen=True)
@@ -96,12 +97,20 @@ def read_snapshot(dsn: str, policy_id: UUID) -> PolicyHealthSample:
             saved = refresh_intent(raw[0], raw[1])
             if saved.start != policy.start_date:
                 raise HealthError("refresh_health_evidence")
+            pilot = saved.format_version == PILOT_VERSION
             compatible = (
-                saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, VERSION, CRON, TIMEZONE)
+                saved.failure(
+                    CONNECTOR_VERSION,
+                    NORMALIZER_VERSION,
+                    PILOT_VERSION if pilot else VERSION,
+                    CRON,
+                    TIMEZONE,
+                )
                 is None
             )
             day = business_date(policy.sampled_at)
-            end = date.fromordinal(day.toordinal() - 1)
+            coverage_day = min(day, saved.start + timedelta(days=PILOT_DAYS)) if pilot else day
+            end = date.fromordinal(coverage_day.toordinal() - 1)
             completed = c.execute(
                 """SELECT count(DISTINCT query_date) FROM nima.refresh_windows
                 WHERE policy_id=%s AND completed_at IS NOT NULL AND query_date BETWEEN %s AND %s""",
@@ -110,7 +119,7 @@ def read_snapshot(dsn: str, policy_id: UUID) -> PolicyHealthSample:
             if completed is None or not isinstance(completed[0], int):
                 raise HealthError("refresh_health_evidence")
             gaps = missing_dates(c, policy_id, saved.start, end)
-            due = recent_dates(saved.start, day)
+            due = recent_dates(saved.start, coverage_day)
             with c.cursor(row_factory=class_row(RecentWindow)) as cursor:
                 observations = cursor.execute(
                     """SELECT DISTINCT ON(w.query_date) w.query_date,
@@ -170,6 +179,16 @@ def read_snapshot(dsn: str, policy_id: UUID) -> PolicyHealthSample:
                     children,
                 )
                 validate_cycle(cycle, saved.start)
+            pilot_attempts = None
+            if pilot:
+                budget = c.execute(
+                    "SELECT coalesce(sum(r.attempts),0) FROM nima.refresh_windows w "
+                    "JOIN nima.workflow_requests r USING(request_id) WHERE w.policy_id=%s",
+                    (policy_id,),
+                ).fetchone()
+                if budget is None or not isinstance(budget[0], int):
+                    raise HealthError("refresh_health_evidence")
+                pilot_attempts = budget[0]
             return PolicyHealthSample(
                 policy_id,
                 policy.sampled_at,
@@ -178,10 +197,11 @@ def read_snapshot(dsn: str, policy_id: UUID) -> PolicyHealthSample:
                 policy.last_tick_at,
                 policy.retired,
                 compatible,
-                max(0, (day - saved.start).days) - completed[0],
+                max(0, (coverage_day - saved.start).days) - completed[0],
                 gaps,
                 tuple(observed.get(d, RecentWindow(d, None, None)) for d in due),
                 cycle,
+                pilot_attempts,
             )
     except MigrationError:
         raise HealthError("refresh_health_schema") from None

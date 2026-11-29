@@ -8,7 +8,6 @@ from collections.abc import Callable
 from functools import partial
 from uuid import UUID
 
-import httpx
 import psycopg
 from prefect import flow, task
 from prefect.cache_policies import NO_CACHE
@@ -74,8 +73,7 @@ def prepare_task(request_id: str) -> dict[str, object]:
     log_prints=False,
 )
 def collect_task(request_id: str) -> dict[str, object]:
-    with httpx.Client() as client:
-        return _safe(partial(collect_request, local_config().dsn, _id(request_id), client=client))
+    return _safe(partial(collect_request, local_config().dsn, _id(request_id)))
 
 
 @task(

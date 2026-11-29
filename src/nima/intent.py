@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import cast
 
 from nima.ingestion.config import Limits, Query
+from nima.workflows.refresh_pilot import PILOT_VERSION
 
 REQUEST_FORMAT = "nima-kimdis-request-v1"
 REFRESH_FORMAT = "kimdis-refresh-v1"
@@ -184,7 +185,7 @@ def refresh_intent(value: object, digest: object) -> RefreshIntent:
     }:
         raise IntentError("intent_invalid")
     if (
-        data["version"] != REFRESH_FORMAT
+        data["version"] not in (REFRESH_FORMAT, PILOT_VERSION)
         or data["cron"] != "0 4 * * *"
         or data["timezone"] != "Europe/Athens"
     ):
@@ -196,6 +197,8 @@ def refresh_intent(value: object, digest: object) -> RefreshIntent:
         raise IntentError("intent_invalid")
     buyers = data["buyers"]
     if not isinstance(buyers, list) or not 1 <= len(buyers) <= 10:
+        raise IntentError("intent_invalid")
+    if data["version"] == PILOT_VERSION and len(buyers) != 1:
         raise IntentError("intent_invalid")
     parsed_buyers = tuple(_text(b) for b in buyers)
     if (
@@ -211,7 +214,7 @@ def refresh_intent(value: object, digest: object) -> RefreshIntent:
     if start.isoformat() != data["start_date"]:
         raise IntentError("intent_invalid")
     return RefreshIntent(
-        REFRESH_FORMAT,
+        _text(data["version"]),
         start,
         parsed_buyers,
         _root(data["archive_root"]),

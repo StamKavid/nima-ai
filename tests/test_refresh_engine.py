@@ -8,7 +8,7 @@ from uuid import uuid4
 import httpx
 import pytest
 from prefect.client.orchestration import PrefectClient
-from prefect.client.schemas.schedules import IntervalSchedule
+from prefect.client.schemas.schedules import IntervalSchedule, RRuleSchedule
 
 from nima.orchestration.refresh import Policy, business_date
 from nima.orchestration.refresh_control import change_schedule, tick
@@ -31,6 +31,39 @@ def coordinator_ready(environment: dict[str, str]) -> bool:
         ).status_code
         == 200
     )
+
+
+def test_pilot_arms_finite_schedule_on_real_prefect(
+    engine: dict[str, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    day = business_date(datetime.now(UTC)) + timedelta(days=1)
+    store, policy_id = RefreshStore(engine["NIMA_DATABASE_URL"]), uuid4()
+    store.create(policy_id, Policy(day, ("21",), Path(engine["NIMA_ARCHIVE_ROOT"]), pilot=True))
+    monkeypatch.delenv("NIMA_KIMDIS_PILOT_PROXY_URL", raising=False)
+    worker = runner(engine, tmp_path)
+    try:
+        wait(lambda: coordinator_ready(engine))
+        with pytest.raises(WorkflowError, match="pilot_proxy_required"):
+            asyncio.run(change_schedule(policy_id, enabled=True))
+        assert show(store, policy_id, day)["state"] == "paused"
+
+        monkeypatch.setenv("NIMA_KIMDIS_PILOT_PROXY_URL", "http://127.0.0.1:1")
+        asyncio.run(change_schedule(policy_id, enabled=True))
+
+        async def check_schedule() -> None:
+            async with PrefectClient(api=engine["PREFECT_API_URL"]) as client:
+                deployment = await client.read_deployment_by_name("nima-refresh/local")
+                (saved,) = await client.read_deployment_schedules(deployment.id)
+                assert saved.active
+                assert isinstance(saved.schedule, RRuleSchedule)
+                assert len(list(saved.schedule.to_rrule())) == 7
+
+        asyncio.run(check_schedule())
+        asyncio.run(change_schedule(policy_id, enabled=False))
+        assert show(store, policy_id, day)["state"] == "paused"
+        assert not (tmp_path / "calls").exists()
+    finally:
+        stop(worker)
 
 
 def test_real_schedule_tick_duplicate_and_runner_restart(

@@ -27,8 +27,10 @@ from nima.storage.postgres import (
     _connect,
     check_schema,
 )
-from nima.storage.runs import inspect_run
+from nima.storage.refresh_pilot import admission_failure, pilot_policy
+from nima.storage.runs import inspect_run, run_settings
 from nima.workflows.recovery import RecoveryBudget
+from nima.workflows.refresh_pilot import PILOT_LIMITS
 
 REQUEST_VERSION = "nima-kimdis-request-v1"
 
@@ -74,6 +76,13 @@ def source_session(dsn: str) -> Iterator[Connection]:
 class RequestGuard:
     def __init__(self, connection: Connection, request: UUID, owner: UUID):
         self.connection, self.request, self.owner = connection, request, owner
+        self.pilot = pilot_policy(connection, request)
+
+    def _check_pilot(self) -> None:
+        if self.pilot is not None:
+            failure = admission_failure(self.connection, self.pilot, self.request)
+            if failure:
+                raise WorkflowError(failure)
 
     def _budget(self) -> tuple[int, int]:
         row = self.connection.execute(
@@ -91,6 +100,9 @@ class RequestGuard:
     def start_execution(self) -> None:
         with self.connection.transaction():
             executions, _ = self._budget()
+            self._check_pilot()
+            if self.pilot is not None and executions:
+                raise WorkflowError("pilot_execution_limit")
             if executions >= 4:
                 raise WorkflowError("workflow_execution_limit")
             self.connection.execute(
@@ -104,11 +116,14 @@ class RequestGuard:
         try:
             with self.connection.transaction():
                 _, attempts = self._budget()
+                self._check_pilot()
                 if self.connection.execute(
                     "SELECT started_at FROM nima.workflow_requests WHERE request_id=%s",
                     (self.request,),
                 ).fetchone() == (None,):
                     raise WorkflowError("workflow_not_started")
+                if self.pilot is not None and attempts >= PILOT_LIMITS.max_pages:
+                    raise WorkflowError("pilot_child_budget")
                 if attempts >= 300:
                     raise WorkflowError("workflow_attempt_limit")
                 self.connection.execute(
@@ -124,7 +139,9 @@ class RequestStore:
     def __init__(self, dsn: str):
         self.dsn = dsn
 
-    def submit(self, request: UUID, query: Query, root: Path) -> None:
+    def submit(
+        self, request: UUID, query: Query, root: Path, *, limits: Limits | None = None
+    ) -> None:
         root = root.absolute()
         if (
             ".." in root.parts
@@ -136,7 +153,7 @@ class RequestStore:
         parameters = {
             "format_version": REQUEST_VERSION,
             "query": query.payload(),
-            "limits": asdict(Limits()),
+            "limits": asdict(Limits() if limits is None else limits),
             "archive_root": str(root),
             "connector_version": CONNECTOR_VERSION,
             "normalizer_version": NORMALIZER_VERSION,
@@ -159,7 +176,9 @@ class RequestStore:
                 saved = request_intent(row[0], row[1])
             except IntentError:
                 raise WorkflowError("request_version") from None
-            if (saved.query, saved.root) != (query, root):
+            if (saved.query, saved.root) != (query, root) or (
+                limits is not None and saved.limits != limits
+            ):
                 raise WorkflowError("request_conflict")
 
     def saved(self, request: UUID) -> RequestIntent:
@@ -193,7 +212,7 @@ class RequestStore:
             ).fetchone()
             if actual != (
                 query.payload(),
-                asdict(limits),
+                run_settings(limits, pilot=pilot_policy(connection, request) is not None),
                 CONNECTOR_VERSION,
                 NORMALIZER_VERSION,
                 str(root),

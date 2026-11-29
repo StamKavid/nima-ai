@@ -6,7 +6,7 @@ from uuid import UUID
 import httpx
 
 from nima.ingestion.archive import Archive, ArchiveError
-from nima.ingestion.collector import _run_boundary, collect
+from nima.ingestion.collector import RunError, _run_boundary, collect
 from nima.ingestion.config import Summary
 from nima.ingestion.transport import Clock
 from nima.sources.base import SourceAdapter
@@ -33,6 +33,8 @@ def resume(
         except ValueError:
             raise CheckpointError("The saved run's source is unavailable") from None
     with _run_boundary(run_id.hex):
+        if options.pilot and attempt_guard is None:
+            raise RunError(run_id.hex, "pilot_guard_required")
         if not options.archive_root.is_dir():
             raise ArchiveError("The original run archive is unavailable")
         return collect(
@@ -45,4 +47,5 @@ def resume(
             resume_id=run_id,
             attempt_guard=attempt_guard,
             adapter=adapter,
+            pilot=options.pilot,
         )
