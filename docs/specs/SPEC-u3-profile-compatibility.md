@@ -1,8 +1,9 @@
 # Spec: preserve historical U3 definition/profile verification
 
-Status: **proposed for owner review, 2026-11-29**. Module: `market-analytics`,
-U3 historical verification prerequisite to metric promotion. This records a
-contract, not implementation authority, certification or a new release.
+Status: **approved for implementation, 2026-11-29**, by the owner's “Yes continue”
+in response to the implementation approval question. Module: `market-analytics`,
+U3 historical verification prerequisite to metric promotion. No metric status,
+source allowance, certification or release is approved by this instruction.
 
 ## Objective and confirmed problem
 
