@@ -160,3 +160,47 @@ whether that holds generally is unverified.
 | Other decision types (Β.1.3, Δ.1, Δ.2.1) | The Δ.2.2 pilot is accepted |
 | Diavgeia organisation list and hierarchy | The hierarchy slices (SH1 to SH4) |
 | Cross-check with Diavgis chains | The owner approves attribution wording and a network host |
+
+## Proposed follow-up: exact-ADA metadata lookup
+
+Draft 2026-11-29, after the owner requested the current API reference. This is a
+proposed implementation contract, not implemented support or live-run approval.
+The [recheck and readiness record](../verification/citation-retry-readiness.md)
+preserves actual documentation hashes and the on-hold window-search proposal.
+
+For a known KIMDIS citation, use the documented read-only
+`GET /decisions/:ada` JSON metadata resource. Initial scope is one exact retained
+ADA under the existing supported commitment class, selected in a private plan.
+The production base is `https://diavgeia.gov.gr/opendata`; examples on the test
+system do not authorize test credentials or test-host requests. Encode a validated
+identifier as one path component, preserve Greek characters exactly, and allow
+no arbitrary URL, host, path, redirect or caller-supplied search expression.
+
+Add a distinct connector/query version; preserve historical search profiles.
+Parse the original metadata object directly with its real root JSON pointer;
+never fabricate a search-envelope archive. Reuse approved metadata/type-specific
+normalization at the source boundary. Check exact returned ADA and supported
+decision type, retain status/version/source clocks and unknown optional values,
+and continue the existing no-person-name/tax-number projection policy. A matching
+organisation identifier is a reported field, not a general cross-registry join.
+
+Completeness means this explicit target lookup only, not an organisation/date
+window or publisher coverage. Explicitly admit its profile in reconstruction,
+projection, citation/acceptance and archive-verification paths; do not silently
+reuse a search connector version or treat one target as all four resolved.
+Any required schema/contract evolution must be reviewed before implementation.
+
+Offline acceptance covers exact identifier/path encoding, wrong ID/type,
+malformed/oversized bodies, duplicate keys, private-data/status/version handling,
+real pointers, historical-search compatibility, replay and missing-original
+refusal. Native tests must prove the supported citation against raw originals,
+restricted-role reads, unchanged source rows and reproducible report/sidecar bytes.
+
+Only after implementation is reviewed/merged, propose a fresh one-time live plan:
+one exact target, maximum one metadata request, no retry/redirect/direct fallback,
+8-MiB body limit, 20-second inactivity timeout and 120-second run budget. Bind the
+approved cloud route and target to that plan. The proxy is not an anonymity
+attestation. Archive response/status before interpretation and close the allowance
+after the attempt. An error, 404, incompatible shape or unsupported type stays a
+reported failed/limited lookup; it does not prove permanent absence or misconduct.
+PDFs, attachments, version history and other targets require separate scope.
