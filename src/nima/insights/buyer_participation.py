@@ -309,9 +309,13 @@ def prepare_buyer_insight(dsn: str, request: BuyerRequest, report: Path) -> Prep
     if hashlib.sha256(original).hexdigest() != fresh.subject_sha256:
         raise InsightError("insight_evidence")
     try:
+        if len(fresh.body) > MAX_ACCEPTANCE_BYTES:
+            raise InsightError("insight_limit")
         parent = json.loads(original, object_pairs_hook=pairs_hook, parse_constant=constant_hook)
         sidecar = json.loads(fresh.body, object_pairs_hook=pairs_hook, parse_constant=constant_hook)
         require_assessment(resolve_profile(parent), sidecar)
+    except InsightError:
+        raise
     except (ValueError, TypeError, KeyError, RecursionError):
         raise InsightError("insight_contract") from None
     return _compose(request, original, fresh)

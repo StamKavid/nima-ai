@@ -105,3 +105,17 @@ def test_fresh_metadata_difference_cannot_be_attached_to_the_saved_parent(
     monkeypatch.setattr(buyer_acceptance, "prepare_buyer_result", lambda *_: newer)
     with pytest.raises(buyer_acceptance.BuyerAcceptanceError, match="^acceptance_evidence$"):
         prepare_buyer_acceptance("fixture", request, report)
+
+
+def test_public_insight_keeps_size_limit_before_new_profile_decoding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from nima.insights import buyer_participation as insights
+    from tests.buyer_insight_samples import frame
+    from tests.test_citation_acceptance import subject
+
+    request, parent, fresh = frame(tmp_path, monkeypatch)
+    oversized = replace(fresh, body=b" " * (insights.MAX_ACCEPTANCE_BYTES + 1))
+    monkeypatch.setattr(insights, "prepare_buyer_acceptance", lambda *_: oversized)
+    with pytest.raises(insights.InsightError, match="^insight_limit$"):
+        insights.prepare_buyer_insight("fixture", request, subject(tmp_path / "parent", parent))
