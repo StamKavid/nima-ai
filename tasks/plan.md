@@ -1,5 +1,34 @@
 # Delivery plan
 
+## Active: approved historical U3 compatibility
+
+Owner “Yes continue”, 2026-11-29, authorizes the reviewed exact-pair contract in
+#247 and its implementation. #246 and #247 now reach main `d98458a`; the reviewed
+#246 head is reachable and its tree differs only by #247's four Markdown files.
+The owner-reported UI UAT pass is separate from metric/business certification.
+
+Implement sequentially, test-first: CP1 adds a frozen packaged legacy definition,
+SQL and acceptance snapshot plus a small immutable resolver in contracts. CP2
+passes the resolved legacy profile through the existing readout and acceptance
+engine, retaining shared calculations/default APIs and resolving before DB I/O.
+CP3 verifies strict membership, old-parent/sidecar parity, active-metadata drift,
+original loss, unchanged other-use policy and the entire insight/view chain.
+CP4 supplies installed-wheel/retained native proof, mutations, full check/audit
+and exact-head hosted evidence. No further planning-approval pause is needed.
+
+Only the legacy draft pair is registered. Keep version 1 calculation/policy rules
+in their current shared implementations; new policy algorithms require a retained
+versioned engine, not editing these rules. Snapshot metadata is immutable by bytes
+and pinned hashes; return fresh decoded copies. Public defaults remain unchanged,
+and any caller-supplied internal profile must pass exact compiled membership.
+No CLI profile/certification override, connection, query, source request, migration,
+dependency or status promotion. Preserve all incomplete human/operational work.
+
+Checkpoints: after CP1 pure resolver/type/architecture proof; after CP2–CP3 focused
+native parity and adversarial proof; CP4 review and actual delivery receipts.
+Rollback removes the additive profile path and restores current defaults without
+rewriting any existing report, sidecar, insight, view, decision or original.
+
 ## Active: buyer-view UAT readability correction
 
 Owner feedback, 2026-11-29: “everything else looks good”; the owner subsequently

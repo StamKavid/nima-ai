@@ -1,5 +1,17 @@
 # Tasks
 
+## Active — historical U3 compatibility (CP1–CP4 approved)
+
+- [x] CP1: frozen legacy metric/policy/SQL snapshots and immutable exact resolver;
+  verify expected hashes, copied metadata, corrupted resources and forged tuples.
+- [x] CP2: resolve saved parent before reconstruction; thread registered profile
+  through existing readout/policy checks with unchanged calculation/SQL/defaults.
+- [x] CP3: prove active-metadata drift preserves old report/assessment/insight/view
+  bytes, two read-only connections, original checks and non-U3 policies; reject
+  forged statuses, crossed policies/source versions and mismatched fresh frames.
+- [ ] CP4: final wheel/retained native/mutation/full gate/audit/hosted proof. Only
+  legacy draft admission is supported; human certification and release stay open.
+
 ## Active — buyer-view readability from owner UAT
 
 - [x] UR1: source-record field presentation with lossless numbers, source keys,

@@ -11,6 +11,7 @@ from nima.analytics.buyer_request import BuyerRequest, read_buyer_request
 from nima.analytics.metric_readout import definition_hash
 from nima.analytics.request import RequestError, constant_hook, pairs_hook
 from nima.analytics.result import MAX_RESULT_BYTES
+from nima.contracts.u3_profiles import require_assessment, resolve_profile
 from nima.dataops.acceptance_files import AcceptanceError, read_subject, valid_path
 from nima.dataops.buyer_acceptance import (
     MAX_ACCEPTANCE_BYTES,
@@ -307,6 +308,16 @@ def prepare_buyer_insight(dsn: str, request: BuyerRequest, report: Path) -> Prep
         raise InsightError("insight_contract")
     if hashlib.sha256(original).hexdigest() != fresh.subject_sha256:
         raise InsightError("insight_evidence")
+    try:
+        if len(fresh.body) > MAX_ACCEPTANCE_BYTES:
+            raise InsightError("insight_limit")
+        parent = json.loads(original, object_pairs_hook=pairs_hook, parse_constant=constant_hook)
+        sidecar = json.loads(fresh.body, object_pairs_hook=pairs_hook, parse_constant=constant_hook)
+        require_assessment(resolve_profile(parent), sidecar)
+    except InsightError:
+        raise
+    except (ValueError, TypeError, KeyError, RecursionError):
+        raise InsightError("insight_contract") from None
     return _compose(request, original, fresh)
 
 

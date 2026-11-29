@@ -118,7 +118,19 @@ def test_actual_sidecar_publication_retains_negative_fitness(
 
     meta = definition()
     if decision == "not_assessed":
-        meta["status"] = "reviewed"
+        from nima.contracts import acceptance as policy
+        from nima.contracts.u3_profiles import U3Profile
+
+        evaluate = policy.evaluate
+
+        def missing_check(
+            facts: policy.DatasetFacts, profile: U3Profile | None = None
+        ) -> policy.Assessment:
+            result = evaluate(facts, profile)
+            check = replace(result.checks[0], status="not_assessed", reason="proof_unavailable")
+            return replace(result, status="not_assessed", checks=(check, *result.checks[1:]))
+
+        monkeypatch.setattr(policy, "evaluate", missing_check)
     request, fresh = producer((observation(),), definition=meta)
     if decision == "blocked":
         # Controlled producer frame only: the native verifier refuses real quarantine.

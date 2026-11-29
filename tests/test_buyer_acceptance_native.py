@@ -187,8 +187,11 @@ def test_strict_numeric_boundary_refuses_real_incomplete_runs(
         )
     request = BuyerRequest((run,), CUTOFF, "B1", (ArchiveBinding("kimdis", run, root),))
     selection = request_file(request, tmp_path / "request.json")
-    # No U3 report can exist for this cohort. An untrusted cached flag is never proof.
-    report = subject(tmp_path / "reports", encode({"verified": True, "status": "ready"}))
+    # A well-shaped registered parent cannot make an incomplete real cohort eligible.
+    # The separate saved-flag test exercises rejection before reconstruction.
+    from tests.buyer_acceptance_samples import observation, producer
+
+    report = subject(tmp_path / "reports", producer((observation(),))[1].body)
     before, files = state(pg_dsn), file_state(tmp_path)
     with (
         reader(pg_dsn) as (dsn, _),

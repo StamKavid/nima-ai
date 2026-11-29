@@ -10,7 +10,10 @@ import re
 from copy import deepcopy
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
+from typing import Any, cast
 from uuid import UUID
+
+from nima.contracts.u3_profiles import U3Profile, require_profile
 
 _CHECKS = (
     "bindings",
@@ -397,10 +400,20 @@ def _validate(facts: DatasetFacts) -> None:
         names.add(n.name)
 
 
-def evaluate(facts: DatasetFacts) -> Assessment:
+def evaluate(facts: DatasetFacts, profile: U3Profile | None = None) -> Assessment:
     """Evaluate internal verification outcomes; this function never performs their checks."""
+    # Validation/accounting rules below are the retained version 1.0.0 engine.
+    # A new rule set needs a versioned engine, not a metadata-only profile entry.
     _validate(facts)
     b = facts.binding
+    if profile is not None:
+        require_profile(profile)
+        if b.use != "U3":
+            raise AcceptanceError("acceptance_input")
+    metadata = cast(dict[str, Any], definition()) if profile is None else profile.policy()
+    uses = metadata["uses"]
+    profiles = {tuple(p) for p in metadata["profiles"]}
+    statuses = metadata["provider_statuses"]
     counts = {n.name: n.value for n in facts.counts}
     checks = {c.check_id: c for c in facts.checks}
     for c in _CHECKS:
@@ -410,20 +423,23 @@ def evaluate(facts: DatasetFacts) -> Assessment:
         if status == "failed" or checks[check].status != "failed":
             checks[check] = CheckResult(check, status, reason)
 
-    supported = b.use in _USES
+    supported = b.use in uses
     if not supported:
         mark("bindings", "not_assessed", "unsupported_use")
-    elif (b.definition_sha256, b.sql_sha256) != _USES[b.use][1:]:
+    elif (b.definition_sha256, b.sql_sha256) != (
+        uses[b.use]["definition_sha256"],
+        uses[b.use]["sql_sha256"],
+    ):
         mark("bindings", "not_assessed", "unsupported_definition")
     elif not b.runs or b.cohort_sha256 is None:
         mark("bindings", "not_assessed", "proof_unavailable")
     elif any(
-        (r.source, r.connector_version, r.normalizer_version) not in _PROFILES for r in b.runs
+        (r.source, r.connector_version, r.normalizer_version) not in profiles for r in b.runs
     ) or {r.source for r in b.runs} != (
         {"kimdis", "diavgeia"} if b.use == "citations" else {"kimdis"}
     ):
         mark("bindings", "not_assessed", "unsupported_version")
-    if supported and facts.provider_status not in _STATUSES[b.use]:
+    if supported and facts.provider_status not in statuses[b.use]:
         mark("eligibility", "not_assessed", "unsupported_provider_status")
     if (
         b.use == "U4"
@@ -469,7 +485,7 @@ def evaluate(facts: DatasetFacts) -> Assessment:
     ):
         mark("eligibility", "failed", "eligibility_disagreement")
 
-    required = _required(b.use) if supported else ("bindings",)
+    required = tuple(metadata["required_checks"][b.use]) if supported else ("bindings",)
     for c in required:
         if checks[c].status == "not_applicable":
             checks[c] = CheckResult(c, "not_assessed", "not_checked")
@@ -498,13 +514,13 @@ def evaluate(facts: DatasetFacts) -> Assessment:
     document["checks"] = sorted(document["checks"], key=lambda c: c["check_id"])
     document["counts"] = sorted(document["counts"], key=lambda n: n["name"])
     return Assessment(
-        definition_sha256(),
+        _digest(metadata),
         _digest(document),
         b.request_sha256,
         b.cohort_sha256,
         b.use if supported else "unsupported",
         facts.provider_status
-        if supported and facts.provider_status in _STATUSES[b.use]
+        if supported and facts.provider_status in statuses[b.use]
         else "not_assessed",
         status,
         tuple(checks[c] for c in _CHECKS),
@@ -513,4 +529,6 @@ def evaluate(facts: DatasetFacts) -> Assessment:
         tuple(sorted(limitations)) if status == "limited" else (),
         b.definition_sha256,
         b.sql_sha256,
+        policy_id=metadata["id"],
+        policy_version=metadata["version"],
     )
