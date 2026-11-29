@@ -164,7 +164,9 @@ whether that holds generally is unverified.
 ## Proposed follow-up: exact-ADA metadata lookup
 
 Draft 2026-11-29, after the owner requested the current API reference. This is a
-proposed implementation contract, not implemented support or live-run approval.
+owner-reviewed implementation contract after merged #250 and continuation.
+The [first source-engine candidate](../verification/diavgeia-exact-ada-source.md)
+does not complete analytic admission or authorize a live run.
 The [recheck and readiness record](../verification/citation-retry-readiness.md)
 preserves actual documentation hashes and the on-hold window-search proposal.
 

@@ -61,7 +61,8 @@ def _lines(extra: dict[str, object]) -> tuple[list[dict[str, str | None]], int]:
     return kept, suppliers
 
 
-def _record(value: object) -> tuple[str, dict[str, object]]:
+def normalize_commitment_record(value: object) -> tuple[str, dict[str, object]]:
+    """Shared commitment fields, independent of search versus lookup framing."""
     header, extra = _header(value)
     amount, currency = _money(extra.get("amountWithVAT"), bare=True)
     partial = extra.get("partialead")
@@ -90,4 +91,4 @@ class CommitmentAdapter(DiavgeiaAdapter):
     normalizer_version = NORMALIZER_VERSION
 
     def normalize_page(self, raw: bytes, *, max_bytes: int = DEFAULT_MAX_BYTES) -> NormalizedPage:
-        return normalize_search_page(raw, max_bytes, _record)
+        return normalize_search_page(raw, max_bytes, normalize_commitment_record)

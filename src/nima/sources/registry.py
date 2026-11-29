@@ -12,6 +12,8 @@ from nima.sources.base import PayloadSource, SourceAdapter
 from nima.sources.diavgeia import DiavgeiaAdapter
 from nima.sources.diavgeia_commitments import REGISTRY_KEY as COMMITMENT_KEY
 from nima.sources.diavgeia_commitments import CommitmentAdapter
+from nima.sources.diavgeia_exact import REGISTRY_KEY as LOOKUP_KEY
+from nima.sources.diavgeia_exact import CommitmentLookupAdapter
 from nima.sources.kimdis import KimdisAdapter
 
 DEFAULT_SOURCE = "kimdis"
@@ -35,6 +37,11 @@ _SOURCES: dict[str, RegisteredSource] = {
     ),
     COMMITMENT_KEY: RegisteredSource(
         CommitmentAdapter.connector_version, CommitmentAdapter, CommitmentAdapter.from_payload
+    ),
+    LOOKUP_KEY: RegisteredSource(
+        CommitmentLookupAdapter.connector_version,
+        CommitmentLookupAdapter,
+        CommitmentLookupAdapter.from_payload,
     ),
 }
 

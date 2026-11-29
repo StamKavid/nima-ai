@@ -340,6 +340,43 @@ def decision_summary(raw: bytes, ada: str, max_bytes: int) -> dict[str, str | No
     }
 
 
+def normalize_decision_page(
+    raw: bytes,
+    max_bytes: int,
+    ada: str,
+    decision_type: str,
+    record: Callable[[object], tuple[str, dict[str, object]]],
+) -> NormalizedPage:
+    """Frame one explicit target; its original metadata object is the root evidence."""
+    decision_url(ada)
+    value = _decode(raw, max_bytes)
+    if value.get("ada") != ada:
+        raise SourcePageError("Decision differs from lookup target")
+    digest = _source_hash(value)
+    records: tuple[NormalizedRecord, ...] = ()
+    issues: tuple[PageIssue, ...] = ()
+    try:
+        if value.get("decisionTypeId") != decision_type:
+            raise _BadRecord("unsupported_decision_type")
+        source_id, normalized = record(value)
+        records = (NormalizedRecord(0, "", source_id, digest, normalized),)
+    except _BadRecord as error:
+        issues = (PageIssue(0, "", str(error)),)
+    return NormalizedPage(
+        number=0,
+        size=1,
+        total_records=1,
+        total_pages=1,
+        last=True,
+        record_count=1,
+        response_sha256=hashlib.sha256(raw).hexdigest(),
+        records=records,
+        issues=issues,
+        source_ids=(f"diavgeia:{ada}",),
+        record_hashes=(digest,),
+    )
+
+
 class DiavgeiaAdapter:
     name = "diavgeia"
     query_type: ClassVar[type[DiavgeiaQuery]] = DiavgeiaQuery

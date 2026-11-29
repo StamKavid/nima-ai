@@ -1,5 +1,16 @@
 # Tasks
 
+## Active — exact-ADA source integration (offline)
+
+- [x] DA1: known-ID query/adapter/registry, strict binding and root provenance;
+  preserve search/default/discovery semantics and reuse existing normalization.
+- [x] DA2: mocked/native collect, idempotency, registry reconstruction, offline
+  replay, archive relocation/loss and existing analytic-profile refusal.
+- [ ] DA3: meaningful rejected mutations, full quality/audit, wheel and exact-head
+  hosted proof. This is the source-engine checkpoint, not full analytic admission.
+- [ ] Later: reviewed citation-policy evolution and native readout/acceptance proof;
+  no live fetch before that contract is implemented and separately scoped.
+
 ## Active — backend proof and later UX direction
 
 - [x] Verify #249 on main `d8b47da`, identical tested `617d6c2` tree; actual full

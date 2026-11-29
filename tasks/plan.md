@@ -1,5 +1,32 @@
 # Delivery plan
 
+## Active: exact-ADA source integration, offline checkpoint
+
+Owner continuation after #250 authorizes the proposed exact-ADA contract and this
+bounded implementation. #250 is verified on main `fae9ac0`, identical tested
+`dc56c74` tree; all three hosted jobs passed, downloaded reports: 5,617 / 95.63%.
+Its local full gate hit ENOSPC, not a pass; cleanup and 48 targeted native/guard
+checks plus lint/types/build/security/audit passed. No decision data was fetched.
+
+DA1: test-first, add a distinct single-commitment lookup query/adapter and registry
+entry. Reuse existing ADA URL validation and commitment record normalization;
+return real root JSON pointers and exact source hashes, never an invented search
+archive. Frame one explicit target only. Reject wrong IDs and quarantine unsupported
+record fields/types with fixed reasons. Preserve all search behaviour and versions.
+DA2: prove mocked collection, native persistence/idempotency, exact original hashes,
+registry reconstruction, offline replay/relocation/missing-evidence refusal and
+continued rejection by closed analytic profiles. Reuse the current engine unchanged.
+DA3: review meaningful mutations, full gates/audit, wheel resources and exact-head
+hosted reports; deliver one focused PR. Watch workspace headroom and remove only
+owned disposable fixtures after preserving logs. No live request, new command,
+policy admission, migration, dependency or source schedule in this checkpoint.
+
+Next checkpoint: separately review citation-profile evolution before admitting
+lookup runs to analytics/acceptance. Existing historical sidecars must keep their
+original policy. The full exact-ADA contract is not complete at DA3; only after
+those boundaries are implemented/reviewed may a new exact-target/route live plan
+be authorized. The earlier three-window proposal stays on hold.
+
 ## Active: backend validation after the provisional U3 review
 
 Owner direction, 2026-11-29: backend functionality first, substantial UI/UX

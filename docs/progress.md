@@ -1,5 +1,22 @@
 # Capability progress: 2026-11-29
 
+## Candidate: exact-ADA source integration
+
+Owner continuation after merged #250 authorizes the offline source slice. The
+[engine checkpoint](verification/diavgeia-exact-ada-source.md) adds a strict
+single-commitment lookup adapter through the existing registry/engine, reusing
+URL validation and normalization. Root provenance, search/lookup content reuse,
+A→B→A observations, replay/relocation/original-loss and analytic refusal pass on
+synthetic native PostgreSQL fixtures. No government decision request, command,
+policy admission, migration, schedule or certificate is activated. Actual final
+gates belong in the delivery PR; this is not yet a main delivery.
+
+#250 itself is verified on main `fae9ac0`, identical `dc56c74` tree; all three
+hosted jobs passed, downloaded reports: 5,617 / 95.63%, no failures/errors/skips.
+Its local full gate was interrupted by ENOSPC and is not counted as passed;
+48 targeted recovery checks plus lint/types/build/security/audit passed. Only
+owned disposable fixtures/bytecode were removed; originals and logs were preserved.
+
 ## Current project and chapter position
 
 Main `d8b47da` includes #249 with an identical tested `617d6c2` tree. Full local
