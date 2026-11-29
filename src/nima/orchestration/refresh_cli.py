@@ -20,6 +20,7 @@ def run(
     start: date | None = None,
     buyers: tuple[str, ...] = (),
     as_of: date | None = None,
+    pilot: bool = False,
     request: UUID | None = None,
     reason: str | None = None,
     successor: UUID | None = None,
@@ -35,7 +36,7 @@ def run(
             config = local_config()
             if start is None:
                 raise WorkflowError("configuration")
-            store.create(policy_id, Policy(start, buyers, config.archive_root))
+            store.create(policy_id, Policy(start, buyers, config.archive_root, pilot=pilot))
         elif operation == "plan":
             print(json.dumps(store.plan(policy_id, as_of or day), allow_nan=False))
             return 0

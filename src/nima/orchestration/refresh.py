@@ -15,10 +15,11 @@ class Policy:
     start: date
     buyers: tuple[str, ...]
     root: Path
+    pilot: bool = False
 
     def __post_init__(self) -> None:
         if (
-            not 1 <= len(self.buyers) <= 10
+            not 1 <= len(self.buyers) <= (1 if self.pilot else 10)
             or len(set(self.buyers)) != len(self.buyers)
             or any(not b.isascii() or not b.isdecimal() or int(b) <= 0 for b in self.buyers)
         ):

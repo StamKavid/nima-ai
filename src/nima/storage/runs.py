@@ -21,6 +21,14 @@ from nima.ingestion.archive import Archive
 from nima.ingestion.config import Limits, Summary
 from nima.sources.base import PayloadSource, SourceAdapter
 from nima.storage.postgres import CheckpointError, Connection, PageStore, _connect, check_schema
+from nima.workflows.refresh_pilot import PILOT_VERSION
+
+
+def run_settings(limits: Limits, *, pilot: bool) -> dict[str, object]:
+    settings = asdict(limits)
+    if pilot:
+        settings["refresh_profile"] = PILOT_VERSION
+    return settings
 
 
 def run_lock_key(run_id: UUID) -> int:
@@ -40,9 +48,12 @@ class RunStore(PageStore):
         run_id: UUID,
         limits: Limits,
         adapter: SourceAdapter | None = None,
+        *,
+        pilot: bool = False,
     ):
         super().__init__(dsn, archive, adapter)
         self.run_id, self.owner, self.limits = run_id, uuid4(), limits
+        self.settings = run_settings(limits, pilot=pilot)
         self._attempt_id: int | None = None
         self._lease_connection: Connection | None = None
 
@@ -76,7 +87,7 @@ class RunStore(PageStore):
                 WHERE run_id = %s FOR UPDATE""",
                 (self.run_id,),
             ).fetchone()
-            if row != (query.payload(), asdict(self.limits), *self._identity()):
+            if row != (query.payload(), self.settings, *self._identity()):
                 raise CheckpointError("Saved run settings or processing identity differ")
             connection.execute(
                 """UPDATE nima.ingest_runs SET owner = %s, status = 'running',
@@ -126,7 +137,7 @@ class RunStore(PageStore):
                     Jsonb(query.payload()),
                     *self._identity(),
                     self.owner,
-                    Jsonb(asdict(self.limits)),
+                    Jsonb(self.settings),
                 ),
             )
 
@@ -237,6 +248,7 @@ class RunOptions:
     connector_version: str  # identifies the adapter the run belongs to
     limits: Limits
     archive_root: Path
+    pilot: bool = False
 
 
 def load_run_options(dsn: str, run_id: UUID) -> RunOptions:
@@ -287,4 +299,5 @@ def load_run_options(dsn: str, run_id: UUID) -> RunOptions:
             number("max_retry_delay"),
         ),
         Path(row[2]),
+        settings.get("refresh_profile") == PILOT_VERSION,
     )

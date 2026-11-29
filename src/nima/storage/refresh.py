@@ -18,12 +18,17 @@ from nima.storage.postgres import NORMALIZER_VERSION, Connection
 from nima.storage.refresh_lifecycle import policy_links, retirement
 from nima.storage.refresh_lock import policy_session
 from nima.storage.workflows import RequestStore, WorkflowError, _db
+from nima.workflows.refresh_pilot import PILOT_LIMITS, PILOT_VERSION, pilot_dates
+
+
+def _policy(saved: RefreshIntent) -> Policy:
+    return Policy(saved.start, saved.buyers, saved.root, saved.format_version == PILOT_VERSION)
 
 
 def policy_parameters(policy: Policy) -> dict[str, object]:
     """Build the installed profile without altering saved policy identities."""
     return {
-        "version": VERSION,
+        "version": PILOT_VERSION if policy.pilot else VERSION,
         "start_date": policy.start.isoformat(),
         "buyers": list(policy.buyers),
         "archive_root": str(policy.root),
@@ -104,11 +109,7 @@ class RefreshStore:
                 saved = refresh_intent(row[0], row[1])
             except IntentError:
                 raise WorkflowError("policy_invalid") from None
-            if (saved.start, saved.buyers, saved.root) != (
-                policy.start,
-                policy.buyers,
-                policy.root,
-            ):
+            if _policy(saved) != policy:
                 raise WorkflowError("policy_conflict")
             if inserted:
                 connection.execute(
@@ -132,11 +133,12 @@ class RefreshStore:
 
     def options(self, policy_id: UUID) -> Policy:
         saved = self.saved(policy_id)
-        return Policy(saved.start, saved.buyers, saved.root)
+        return _policy(saved)
 
     def compatibility(self, policy_id: UUID) -> dict[str, object]:
         saved = self.saved(policy_id)
-        failure = saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, VERSION, CRON, TIMEZONE)
+        version = PILOT_VERSION if saved.format_version == PILOT_VERSION else VERSION
+        failure = saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, CRON, TIMEZONE)
         return {
             "format_version": saved.format_version,
             "connector_version": saved.connector_version,
@@ -156,7 +158,14 @@ class RefreshStore:
         return {
             "policy_id": str(policy_id),
             "business_date": day.isoformat(),
-            "query_dates": [d.isoformat() for d in select_dates(policy, day, missing)],
+            "query_dates": [
+                d.isoformat()
+                for d in (
+                    pilot_dates(policy.start, day)
+                    if policy.pilot
+                    else select_dates(policy, day, missing)
+                )
+            ],
             "retired": retired,
             "policy_links": links,
             **self.compatibility(policy_id),
@@ -165,7 +174,7 @@ class RefreshStore:
     @contextmanager
     def lease(self, policy_id: UUID) -> Iterator["RefreshSession"]:
         saved = self.saved(policy_id)
-        policy = Policy(saved.start, saved.buyers, saved.root)
+        policy = _policy(saved)
         with policy_session(self.dsn, policy_id) as connection:
             yield RefreshSession(self, connection, policy_id, policy, saved)
 
@@ -190,7 +199,8 @@ class RefreshSession:
     def require_execution(self) -> None:
         if retirement(self.connection, self.policy_id) is not None:
             raise WorkflowError("policy_retired")
-        failure = self.saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, VERSION, CRON, TIMEZONE)
+        version = PILOT_VERSION if self.policy.pilot else VERSION
+        failure = self.saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, CRON, TIMEZONE)
         if failure:
             raise WorkflowError(failure)
 
@@ -232,15 +242,19 @@ class RefreshSession:
             if row[1] != day:
                 raise WorkflowError("cycle_unresolved")
             return Cycle(cast(UUID, row[0]), day, tuple(cast(list[date], row[2])))
-        dates = select_dates(
-            self.policy,
-            day,
-            missing_dates(
-                self.connection,
-                self.policy_id,
-                self.policy.start,
-                date.fromordinal(day.toordinal() - 1),
-            ),
+        dates = (
+            pilot_dates(self.policy.start, day)
+            if self.policy.pilot
+            else select_dates(
+                self.policy,
+                day,
+                missing_dates(
+                    self.connection,
+                    self.policy_id,
+                    self.policy.start,
+                    date.fromordinal(day.toordinal() - 1),
+                ),
+            )
         )
         if not dates:
             return None
@@ -276,7 +290,10 @@ class RefreshSession:
         for day in cycle.dates:
             request = uuid5(cycle.cycle_id, day.isoformat())
             RequestStore(self.store.dsn).submit(
-                request, Query(day, day, self.policy.buyers), self.policy.root
+                request,
+                Query(day, day, self.policy.buyers),
+                self.policy.root,
+                limits=PILOT_LIMITS if self.policy.pilot else None,
             )
             self.connection.execute(
                 "INSERT INTO nima.refresh_windows(cycle_id,policy_id,query_date,request_id) "

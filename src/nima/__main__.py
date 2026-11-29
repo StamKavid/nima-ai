@@ -89,6 +89,7 @@ def _parser(*, comparison: bool = False) -> argparse.ArgumentParser:
     policy.add_argument("--policy-id", type=UUID, required=True)
     policy.add_argument("--start-date", type=_date, required=True)
     policy.add_argument("--buyer-id", action="append", required=True)
+    policy.add_argument("--pilot", action="store_true", help="Use the finite seven-day profile")
     for operation in ("plan", "show", "enable", "pause", "tick", "recover", "retire", "supersede"):
         command = refresh.add_parser(operation)
         command.add_argument("policy_id", type=UUID)
@@ -460,6 +461,7 @@ def main(argv: list[str] | None = None) -> int:
             start=getattr(args, "start_date", None),
             buyers=tuple(getattr(args, "buyer_id", [])),
             as_of=getattr(args, "as_of", None),
+            pilot=getattr(args, "pilot", False),
             request=getattr(args, "request_id", None),
             reason=getattr(args, "reason", None),
             successor=getattr(args, "successor_id", None),

@@ -11,6 +11,7 @@ from nima.storage.refresh import configuration_digest, policy_parameters
 from nima.storage.refresh_lifecycle import policy_links, retirement
 from nima.storage.refresh_lock import policy_session
 from nima.storage.workflows import WorkflowError
+from nima.workflows.refresh_pilot import PILOT_VERSION
 
 BUDGET_PROFILE = "nima-refresh-budgets-v1"
 
@@ -50,6 +51,8 @@ def supersede(
             saved = refresh_intent(row[0], row[1])
         except IntentError:
             raise WorkflowError("policy_invalid") from None
+        if saved.format_version == PILOT_VERSION:
+            raise WorkflowError("pilot_succession_disabled")
         try:
             value = policy_parameters(Policy(saved.start, saved.buyers, saved.root))
         except (ValueError, OSError):

@@ -13,6 +13,8 @@ async def recover_child(policy: UUID, request: UUID) -> dict[str, object]:
     with RefreshStore(config.dsn).lease(policy) as session:
         if not session.enabled():
             raise WorkflowError("policy_paused")
+        if session.policy.pilot:
+            raise WorkflowError("pilot_recovery_disabled")
         row = session.connection.execute(
             "SELECT w.dispatch_state FROM nima.refresh_windows w "
             "JOIN nima.refresh_cycles c USING(cycle_id,policy_id) "

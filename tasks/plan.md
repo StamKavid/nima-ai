@@ -1,5 +1,23 @@
 # Delivery plan
 
+## Active: bounded KIMDIS refresh observation
+
+The seven-day profile is opt-in on a fresh, paused one-buyer policy. Its
+first tick is the day after the coverage start. On each of the next seven
+Athens business dates, it rechecks the previous dates from coverage start
+through yesterday. A delayed tick from an earlier day cannot send requests.
+
+1. Persist the profile with its policy and pin two pages and one attempt per
+   page in each derived request. Reuse the workflow attempt counters and
+   source lease to enforce two attempts per child and 56 per policy.
+2. Run children serially inside the scheduled coordinator. Require the explicit
+   KIMDIS proxy in the collector and disable inherited routes and redirect
+   following. Refuse attempts on the wrong date and any repeat execution of
+   incomplete collection. Pause on failure and at the end of day seven.
+3. Verify budget, failed proxy, interruption, missed dates, last day and
+   ordinary policy compatibility with offline fixtures and PostgreSQL.
+   Verify the configured route on the WSL host before approved activation.
+
 ## Active: exact-ADA citation admission, offline checkpoint
 
 After the verified #251 merge at `fcdb5c1`, admit the exact lookup tuple into

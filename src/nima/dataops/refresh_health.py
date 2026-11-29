@@ -8,6 +8,7 @@ from nima.dataops.health import HealthError, HealthResult
 from nima.identity.artifacts import encode
 from nima.orchestration.refresh import business_date
 from nima.workflows.recovery import RecoveryBudget
+from nima.workflows.refresh_pilot import PILOT_ATTEMPTS, PILOT_DAYS, PILOT_LIMITS
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,7 @@ class PolicyHealthSample:
     oldest_missing: tuple[date, ...]
     recent: tuple[RecentWindow, ...]
     cycle: RefreshCycle | None
+    pilot_attempts: int | None = None
 
 
 def validate_cycle(c: RefreshCycle, start: date) -> None:
@@ -105,21 +107,31 @@ def assess(
     s = sample
     _iso(s.sampled_at)
     day = business_date(s.sampled_at)
-    due = recent_dates(s.start, day)
+    last_pilot_day = s.start + timedelta(days=PILOT_DAYS) if s.pilot_attempts is not None else None
+    coverage_day = min(day, last_pilot_day) if last_pilot_day else day
+    due = recent_dates(s.start, coverage_day)
     if (
         s.state not in {"enabled", "paused", "pending"}
         or [r.query_date for r in s.recent] != list(due)
-        or not 0 <= s.missing_days <= max(0, (day - s.start).days)
+        or not 0 <= s.missing_days <= max(0, (coverage_day - s.start).days)
         or len(s.oldest_missing) != min(7, s.missing_days)
         or tuple(sorted(set(s.oldest_missing))) != s.oldest_missing
-        or any(not s.start <= d < day for d in s.oldest_missing)
+        or any(not s.start <= d < coverage_day for d in s.oldest_missing)
     ):
         raise HealthError("refresh_health_evidence")
     flags: set[str] = set()
+    pilot_finished = (
+        last_pilot_day is not None
+        and s.cycle is not None
+        and s.cycle.business_date == last_pilot_day
+        and s.cycle.completed_at is not None
+    )
     if s.retired:
         flags.add("policy_retired")
-    elif s.state != "enabled":
+    elif s.state != "enabled" and not (s.state == "paused" and pilot_finished):
         flags.add("policy_paused" if s.state == "paused" else "schedule_pending")
+    if s.pilot_attempts is not None and s.pilot_attempts > PILOT_ATTEMPTS:
+        flags.add("pilot_budget_exceeded")
     if not s.compatible:
         flags.add("processing_incompatible")
     if s.missing_days:
@@ -176,7 +188,11 @@ def assess(
                     reasons.add("dispatch_unknown")
                 if budget.status in {"partial", "failed", "deferred"}:
                     reasons.add("child_incomplete")
-                failure = budget.failure(s.sampled_at)
+                failure = (
+                    "pilot_recovery_disabled"
+                    if last_pilot_day is not None
+                    else budget.failure(s.sampled_at)
+                )
                 if failure is not None and failure != "recovery_complete":
                     reasons.add(failure)
             elif budget.status != "complete" or child.observed_at is None:
@@ -228,7 +244,7 @@ def assess(
             },
             "coverage": {
                 "start": s.start.isoformat(),
-                "through": (day - timedelta(days=1)).isoformat(),
+                "through": (coverage_day - timedelta(days=1)).isoformat(),
                 "missing_days": s.missing_days,
                 "oldest_missing_dates": [d.isoformat() for d in s.oldest_missing],
             },
@@ -237,6 +253,19 @@ def assess(
             "worker_liveness": "unknown",
             "status": status,
             "attention_reasons": sorted(flags),
+            **(
+                {
+                    "pilot": {
+                        "last_business_date": last_pilot_day.isoformat(),
+                        "finished": pilot_finished,
+                        "attempts_reserved": s.pilot_attempts,
+                        "max_attempts": PILOT_ATTEMPTS,
+                        "max_attempts_per_window": PILOT_LIMITS.max_pages,
+                    }
+                }
+                if last_pilot_day is not None
+                else {}
+            ),
         }
     )
     if len(body) > 32 * 1024:

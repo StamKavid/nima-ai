@@ -74,6 +74,7 @@ def collect(
     resume_id: UUID | None = None,
     attempt_guard: Callable[[], None] | None = None,
     adapter: SourceAdapter | None = None,
+    pilot: bool = False,
 ) -> Summary:
     """Archive before parsing; never claim a snapshot or automatic crash recovery.
 
@@ -120,7 +121,7 @@ def collect(
         run = None
         summary.run_id = resume_id.hex
     journal = (
-        RunStore(database_dsn, archive, UUID(summary.run_id), limits, source)
+        RunStore(database_dsn, archive, UUID(summary.run_id), limits, source, pilot=pilot)
         if database_dsn is not None
         else None
     )
