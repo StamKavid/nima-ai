@@ -1,5 +1,21 @@
 # Capability progress: 2026-11-28
 
+## Owner UAT checkpoint: 2026-11-29
+
+The owner reports the readable buyer-to-original correction **passed**; the
+[record](verification/buyer-evidence-owner-uat.md) scopes the report and unmeasured
+items. #245 is on main `b6d4880`. #246 is open/ready on reviewed head `1257c42`;
+three hosted jobs passed, inspected proof: 5,569 cases / 95.62%, all view modules
+100% line/branch. #246 is not yet a main delivery.
+
+Next is the proposed [U3 profile compatibility contract](specs/SPEC-u3-profile-compatibility.md):
+keep historical definition/policy bindings verifiable before review-status
+promotion. A read-only in-memory probe confirms hypothetical status changes alter
+the definition hash and are rejected by the current profile. No runtime code,
+policy or source budget changed. All metrics remain draft. Owner UI UAT does not
+replace definition review, an independent analyst baseline, positive two-source
+proof, observed cycles, off-host recovery or release acceptance below.
+
 ## Current project and chapter position
 
 **Current position:** working backend pilot, first U3 insight delivered on main
