@@ -27,6 +27,15 @@
     if (button && button.dataset.original) {
       const digest = button.dataset.original;
       document.getElementById("original-text").textContent = new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes(digest));
+      const fields = document.getElementById("record-fields");
+      const template = document.getElementById(button.dataset.record);
+      fields.replaceChildren();
+      if (template) {
+        fields.append(template.content.cloneNode(true));
+      } else {
+        fields.textContent = "No individual record selected. Inspect the complete archived response below.";
+      }
+      document.getElementById("exact-source").open = !template;
       document.getElementById("original-pointer").textContent = button.dataset.pointer || "Complete archived response page";
       document.getElementById("original-hash").textContent = "SHA-256: " + digest;
       original.hidden = false;

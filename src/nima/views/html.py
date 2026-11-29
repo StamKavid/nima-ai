@@ -10,6 +10,7 @@ from typing import Any
 
 from nima.identity.artifacts import encode
 from nima.views.models import MAX_HTML_BYTES, PreparedBuyerView, PreparedViewEntry
+from nima.views.readable import readable_templates, record_id
 from nima.views.request import ViewError
 
 
@@ -24,7 +25,8 @@ def _download(digest: str, label: str) -> str:
 def _original(digest: str, pointer: str = "") -> str:
     return (
         f'<button type="button" data-original="{_text(digest)}" '
-        f'data-pointer="{_text(pointer)}">View original page</button>'
+        f'data-pointer="{_text(pointer)}" '
+        f'data-record="{record_id(digest, pointer) if pointer else ""}">View original page</button>'
         + _download(digest, "Download exact original")
     )
 
@@ -179,7 +181,7 @@ def render_view(prepared: PreparedBuyerView) -> bytes:
     manifest = {
         "version": "nima-buyer-evidence-view-v1",
         "view_definition": "buyer_to_original_evidence.v1",
-        "asset_version": "1",
+        "asset_version": "2",
         "assets": {k: hashlib.sha256(v).hexdigest() for k, v in assets.items()},
         "entries": [
             {
@@ -222,6 +224,20 @@ def render_view(prepared: PreparedBuyerView) -> bytes:
     options = "".join(
         f'<option value="e{i}">{_text(e.label)}</option>' for i, e in enumerate(prepared.entries)
     )
+    locations: set[tuple[str, str]] = set()
+    for entry in prepared.entries:
+        report = json.loads(entry.report_body)
+        pages = {(p["run_id"], p["page_number"]): p["raw_sha256"] for p in report["verified_pages"]}
+        selected = {
+            oid
+            for record in report["metric"]["result"]["records"]
+            for oid in record["observation_ids"]
+        }
+        locations.update(
+            (pages[e["run_id"], e["page_number"]], e["json_pointer"])
+            for e in report["evidence"]
+            if e["observation_id"] in selected
+        )
     body = (
         Template(assets["view.html"].decode())
         .substitute(
@@ -233,6 +249,7 @@ def render_view(prepared: PreparedBuyerView) -> bytes:
                 _entry(e, i, assets["entry.html"].decode()) for i, e in enumerate(prepared.entries)
             ),
             data=data,
+            records=readable_templates(prepared.originals, locations),
         )
         .encode()
     )

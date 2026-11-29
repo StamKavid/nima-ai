@@ -1,5 +1,19 @@
 # Tasks
 
+## Active — buyer-view readability from owner UAT
+
+- [x] UR1: source-record field presentation with lossless numbers, source keys,
+  nested sections, safe pointers/text, and visible fallback to exact response.
+  Verify focused unit tests before wiring presentation. Owns readable module/test.
+- [x] UR2: default readable original panel, expandable exact response, prominent
+  unchanged status wording; browser keyboard/mobile/precision/download regression.
+  Owns existing view renderer/assets and HTML/browser tests. No new semantics.
+- [ ] UR3: fresh retained private exports, updated UAT instructions, full gates,
+  locked audit and actual exact-head hosted proof; owner merge stays separate.
+
+Owner located the existing status and reported other checks looked good. No
+formal check-by-check pass, independent study, hash check or certification inferred.
+
 ## Active — private buyer-to-original view (BV1–BV4 approved)
 
 - [x] Record implementation authority from “go with implementation”; verify
@@ -16,10 +30,10 @@
 - [x] BV3: packaged offline render/assets and thin analytics command. Files:
   renderer/assets, analytics commands and CLI tests. Verify exact provider-order
   counts/ties/witnesses, clear draft states and private-safe exits/help.
-- [ ] BV4: keyboard/mobile/browser and exact downloads, hostile text/CSP,
+- [x] BV4: keyboard/mobile/browser and exact downloads, hostile text/CSP,
   installed-wheel/retained-cohort proof, meaningful rejected/restored mutations,
   100% new Python line/branch, full check/audit and exact-head hosted reports.
-- [ ] Checkpoint B: record actual delivered behavior and remaining human,
+- [x] Checkpoint B: record actual delivered behavior and remaining human,
   certification, source and operations gaps; owner review/merge stays separate.
 
 ## Active — U3 human review and first usable flow preparation
