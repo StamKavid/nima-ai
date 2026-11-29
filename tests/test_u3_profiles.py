@@ -30,8 +30,10 @@ def parent() -> dict[str, object]:
 
 def test_snapshot_pins_current_legacy_metadata_and_returns_independent_copies() -> None:
     profile = legacy_profile()
-    assert profile.metric() == buyer_concentration.definition()
-    assert profile.metric_sha256 == buyer_concentration.definition_sha256()
+    assert profile.metric() == {**buyer_concentration.definition(), "status": "draft"}
+    assert (
+        profile.metric_sha256 == "756f73916ccc0bcb03e2975d5c7419e137fb9004fda72a9ed0eba717c0530e11"
+    )
     assert profile.policy_sha256 == acceptance.definition_sha256()
     assert profile.sql == buyer_concentration.reference_sql()
     assert profile.sql_sha256 == profile.metric()["sql_sha256"]

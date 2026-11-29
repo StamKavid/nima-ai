@@ -1,5 +1,10 @@
 # Historical U3 compatibility: implementation proof
 
+Subsequent provisional owner review and the second profile registration are
+recorded in [U3 reviewed-profile proof](u3-reviewed-profile.md). The legacy-only
+implementation below is the completed #248 checkpoint; existing draft artifacts
+and acceptance 1.0.0 remain unchanged.
+
 Candidate prepared 2026-11-29 after owner approval of
 [the exact-pair contract](../specs/SPEC-u3-profile-compatibility.md). #246 and #247
 are on main `d98458a`. This record describes software proof, not certification.

@@ -218,7 +218,7 @@ def test_policy_drift_cannot_publish(
         from nima.contracts import u3_profiles
 
         # Active metadata may evolve; the compiled historical snapshot may not drift.
-        monkeypatch.setattr(u3_profiles, "SNAPSHOT_SHA256", "f" * 64)
+        monkeypatch.setattr(u3_profiles, "REVIEWED_SNAPSHOT_SHA256", "f" * 64)
     else:
         evaluate = policy.evaluate
 
@@ -247,7 +247,7 @@ def test_unregistered_definition_is_refused_and_registered_output_limit_is_retai
     from nima.semantics.buyer_concentration import definition
 
     meta = definition()
-    meta["status"] = "reviewed"
+    meta["status"] = "certified"
     request, fresh = producer((observation(),), definition=meta)
     assert definition_hash(meta) == json.loads(fresh.body)["metric"]["definition_sha256"]
     monkeypatch.setattr(adapter, "prepare_buyer_result", lambda *_: fresh)

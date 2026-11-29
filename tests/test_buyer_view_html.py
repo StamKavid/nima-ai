@@ -27,7 +27,7 @@ def test_offline_document_preserves_exact_sources_ties_and_independent_trust_sta
     body = render_view(prepared)
     assert body == render_view(prepared)
     text = body.decode()
-    assert "Draft descriptive readout" in text and "review_required" in text
+    assert "Reviewed descriptive readout" in text and "review_required" in text
     assert '<span class="badge draft-badge">Insight status: review required</span>' in text
     assert 'id="record-fields"' in text and 'id="exact-source"' in text
     assert "Exact source response (JSON)" in text

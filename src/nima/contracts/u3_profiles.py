@@ -1,4 +1,4 @@
-"""Closed U3 metadata snapshots; future review states are not registrations."""
+"""Closed draft/reviewed U3 snapshots; certification is not registered."""
 
 import hashlib
 import json
@@ -10,6 +10,9 @@ SNAPSHOT_SHA256 = "67111fc562268a059a9ec50d49749e2608c668ace2eb66ff0dcc783df8d7e
 METRIC_SHA256 = "756f73916ccc0bcb03e2975d5c7419e137fb9004fda72a9ed0eba717c0530e11"
 POLICY_SHA256 = "f0a50c1b405ed1a581022641f69d7fd272da85e2d5ab6c69ac4e83c46ef9ef06"
 SQL_SHA256 = "dcc0586db13667925d2d080fbaa4bb7a9defa1282009697ccb38c9938272118c"
+REVIEWED_SNAPSHOT_SHA256 = "53fa4d9839e4d26554f0826acfb13ad5951b463ce76548cf9086cfdac4228ec1"
+REVIEWED_METRIC_SHA256 = "da13c9991c0f981f376633697fcb43959d5c593677fdc23ca83e832c6ae6011a"
+REVIEWED_POLICY_SHA256 = "7dfb2f22bf63f2d6f6c369f4c87393ad485f6c7ec903d86b6bf8939c5ed3e6f4"
 
 
 class U3ProfileError(ValueError):
@@ -55,13 +58,15 @@ class U3Profile:
         return _sha(self.sql)
 
 
-def legacy_profile() -> U3Profile:
+def _load_profile(
+    name: str, snapshot_sha256: str, metric_sha256: str, policy_sha256: str
+) -> U3Profile:
     """Verify packaged bytes before decoding; return immutable strings/fresh copies."""
     try:
         root = files("nima.contracts")
-        raw = root.joinpath("u3-legacy-v1.json").read_bytes()
+        raw = root.joinpath(name).read_bytes()
         sql = root.joinpath("u3-legacy-v1.sql").read_bytes()
-        if hashlib.sha256(raw).hexdigest() != SNAPSHOT_SHA256:
+        if hashlib.sha256(raw).hexdigest() != snapshot_sha256:
             raise U3ProfileError
         value = json.loads(raw)
         profile = U3Profile(
@@ -73,8 +78,8 @@ def legacy_profile() -> U3Profile:
             sql.decode("utf-8"),
         )
         if (profile.metric_sha256, profile.policy_sha256, profile.sql_sha256) != (
-            METRIC_SHA256,
-            POLICY_SHA256,
+            metric_sha256,
+            policy_sha256,
             SQL_SHA256,
         ):
             raise U3ProfileError
@@ -83,19 +88,44 @@ def legacy_profile() -> U3Profile:
         raise U3ProfileError from None
 
 
+def legacy_profile() -> U3Profile:
+    return _load_profile("u3-legacy-v1.json", SNAPSHOT_SHA256, METRIC_SHA256, POLICY_SHA256)
+
+
+def reviewed_profile() -> U3Profile:
+    """Owner-reviewed rules only; no real-data certification is registered."""
+    return _load_profile(
+        "u3-reviewed-v1.json",
+        REVIEWED_SNAPSHOT_SHA256,
+        REVIEWED_METRIC_SHA256,
+        REVIEWED_POLICY_SHA256,
+    )
+
+
+def _profile_for_hash(value: object) -> U3Profile:
+    if value == METRIC_SHA256:
+        return legacy_profile()
+    if value == REVIEWED_METRIC_SHA256:
+        return reviewed_profile()
+    raise U3ProfileError
+
+
 def require_profile(profile: U3Profile) -> U3Profile:
-    if type(profile) is not U3Profile or profile != legacy_profile():
-        raise U3ProfileError
-    return profile
+    try:
+        if type(profile) is not U3Profile or profile != _profile_for_hash(profile.metric_sha256):
+            raise U3ProfileError
+        return profile
+    except (ValueError, TypeError, AttributeError, UnicodeError, RecursionError):
+        raise U3ProfileError from None
 
 
 def resolve_profile(report: object) -> U3Profile:
     """Select only the compiled exact definition and source tuple; no status override."""
     try:
-        profile = legacy_profile()
         if not isinstance(report, dict):
             raise U3ProfileError
         metric = report["metric"]
+        profile = _profile_for_hash(metric["definition_sha256"])
         if (
             report["version"] != profile.report_version
             or report["source"] != profile.source

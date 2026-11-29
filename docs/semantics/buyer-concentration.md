@@ -2,7 +2,8 @@
 
 `buyer_supplier_record_concentration.v1` describes how a single reported buyer's **captured
 contract-publication records** spread over **eligible reported suppliers**. It is descriptive evidence
-about a bounded capture. The definition is `draft`: it is **not** market share, not a monetary or spend
+about a bounded capture. The definition is provisionally `reviewed` by the owner
+on 2026-11-29, pending testing/reconciliation of real examples. It is **not** market share, not a monetary or spend
 concentration, not a competition or misconduct signal and not a certified metric. It is the third
 metric of the [V1-05 semantic model](../specs/SPEC-semantic-model.md) and reads the same observation rows
 as the [first metric](participation.md), reusing the shared record selection and party helpers.

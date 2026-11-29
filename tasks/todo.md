@@ -1,5 +1,17 @@
 # Tasks
 
+## Active — provisional U3 reviewed registration
+
+- [x] R1: dated owner definition review, immutable reviewed snapshot/pins and
+  catalogue status/hash. Legacy bytes and global acceptance 1.0.0 stay unchanged.
+- [x] R2: closed two-profile dispatch, exact membership and isolated asset faults;
+  reviewed defaults for new U3 reports, legacy reconstruction for saved reports.
+- [ ] R3: numeric/status/certificate/byte-boundary tests, current/legacy real-data
+  wheel proof, meaningful mutations, full gates/audit and exact-head hosted proof.
+
+Owner approval is provisional pending real examples. No human real-data tally or
+certification is recorded or inferred; other metric statuses remain draft.
+
 ## Active — historical U3 compatibility (CP1–CP4 approved)
 
 - [x] CP1: frozen legacy metric/policy/SQL snapshots and immutable exact resolver;
@@ -9,7 +21,7 @@
 - [x] CP3: prove active-metadata drift preserves old report/assessment/insight/view
   bytes, two read-only connections, original checks and non-U3 policies; reject
   forged statuses, crossed policies/source versions and mismatched fresh frames.
-- [ ] CP4: final wheel/retained native/mutation/full gate/audit/hosted proof. Only
+- [x] CP4: final wheel/retained native/mutation/full gate/audit/hosted proof. Only
   legacy draft admission is supported; human certification and release stay open.
 
 ## Active — buyer-view readability from owner UAT
@@ -20,7 +32,7 @@
 - [x] UR2: default readable original panel, expandable exact response, prominent
   unchanged status wording; browser keyboard/mobile/precision/download regression.
   Owns existing view renderer/assets and HTML/browser tests. No new semantics.
-- [ ] UR3: fresh retained private exports, updated UAT instructions, full gates,
+- [x] UR3: fresh retained private exports, updated UAT instructions, full gates,
   locked audit and actual exact-head hosted proof; owner merge stays separate.
 
 Owner located the existing status and reported other checks looked good. No
