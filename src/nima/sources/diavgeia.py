@@ -210,7 +210,7 @@ def _header(value: object) -> tuple[dict[str, object], dict[str, object]]:
         raise _BadRecord("record_not_an_object")
     ada = _ada(value.get("ada"))
     status, version = value.get("status"), value.get("versionId")
-    if status not in STATUSES:
+    if not isinstance(status, str) or status not in STATUSES:
         raise _BadRecord("unsupported_status")
     if not isinstance(version, str) or not version.strip():
         raise _BadRecord("invalid_version_id")

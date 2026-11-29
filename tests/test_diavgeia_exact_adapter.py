@@ -138,6 +138,7 @@ def test_unusable_root_and_mismatched_identity_fail_closed(raw: bytes) -> None:
         ({"decisionTypeId": "Δ.2.2"}, "unsupported_decision_type"),
         ({"decisionTypeId": None}, "unsupported_decision_type"),
         ({"status": "private-source-sentinel"}, "unsupported_status"),
+        ({"status": []}, "unsupported_status"),
         ({"versionId": None}, "invalid_version_id"),
         ({"privateData": "private-source-sentinel"}, "invalid_private_data"),
         ({"issueDate": True}, "invalid_timestamp"),

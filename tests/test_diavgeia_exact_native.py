@@ -3,17 +3,19 @@
 import hashlib
 import json
 import shutil
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 import psycopg
 import pytest
 
-from nima.analytics.citation_request import CitationRequest
-from nima.analytics.citation_snapshot import read_citation_snapshot
-from nima.analytics.snapshot import SnapshotError
+from nima.__main__ import main
+from nima.analytics.citation_readout import prepare_citation_readout
+from nima.dataops.citation_acceptance import prepare_citation_acceptance
+from nima.dataops.citation_acceptance_history import record_citation_acceptance
 from nima.dataops.replay import ReplayError, prepare_replay
 from nima.ingestion.archive import Archive
 from nima.ingestion.collector import collect
@@ -24,13 +26,18 @@ from nima.sources.diavgeia_exact import CommitmentLookupAdapter, CommitmentLooku
 from nima.sources.registry import adapter_from_run
 from nima.storage.postgres import migrate
 from tests.diavgeia_samples import decision, search_page
-from tests.test_analytics_snapshot import reader, seed, state
+from tests.test_acceptance_history_store import journal_role
+from tests.test_analytics_snapshot import reader, state
+from tests.test_citation_acceptance import subject
+from tests.test_citation_acceptance_native import request_file
+from tests.test_citation_cohort import seed
 from tests.test_collection import Clock
 from tests.test_diavgeia_exact_adapter import ADA, body
+from tests.test_replay_sources import replay_args
 
 
-def collect_one(dsn: str, root: Path, raw: bytes, *, status: int = 200) -> Summary:
-    adapter = CommitmentLookupAdapter(CommitmentLookupQuery(ADA))
+def collect_one(dsn: str, root: Path, raw: bytes, *, status: int = 200, ada: str = ADA) -> Summary:
+    adapter = CommitmentLookupAdapter(CommitmentLookupQuery(ada))
     seen: list[httpx.Request] = []
 
     def handle(request: httpx.Request) -> httpx.Response:
@@ -154,26 +161,71 @@ def test_non_success_is_archived_once_without_an_observation(
         assert connection.execute("SELECT count(*) FROM nima.observations").fetchone() == (0,)
 
 
-def test_matching_adapter_is_required_for_replay_and_analytics_stays_closed(
+def test_exact_lookup_resolves_citation_with_root_evidence_and_versioned_policy(
     pg_dsn: str,
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    kimdis = seed(pg_dsn, tmp_path / "kimdis")
-    result = collect_one(pg_dsn, tmp_path / "raw", body())
+    legacy = seed(pg_dsn, tmp_path / "legacy")
+    root = tmp_path / "lookup"
+    result = collect_one(pg_dsn, root, body(ada="ADA-1"), ada="ADA-1")
     run = UUID(result.run_id)
     with pytest.raises(ReplayError, match="replay_source"):
-        prepare_replay(pg_dsn, run, tmp_path / "raw", "kimdis-normalized-v1")
-    request = CitationRequest((kimdis,), (run,), datetime.now(UTC), ())
+        prepare_replay(pg_dsn, run, root, "kimdis-normalized-v1")
+    request = replace(
+        legacy,
+        diavgeia_run_ids=(run,),
+        archive_bindings=tuple(
+            replace(binding, run_id=run, root=root) if binding.source == "diavgeia" else binding
+            for binding in legacy.archive_bindings
+        ),
+        observation_cutoff=datetime.now(UTC),
+    )
+    request = replace(
+        request, archive_bindings=tuple(sorted(request.archive_bindings, key=lambda b: b.run_id))
+    )
     before = state(pg_dsn)
-    with (
-        reader(pg_dsn) as (dsn, _),
-        psycopg.connect(dsn) as connection,
-        connection.transaction(),
-    ):
-        connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-        with pytest.raises(SnapshotError, match="citation_contract"):
-            read_citation_snapshot(connection, request)
-    assert state(pg_dsn) == before
+    with reader(pg_dsn) as (dsn, _):
+        old_body, _ = prepare_citation_readout(dsn, legacy)
+        old_report = subject(tmp_path / "old", old_body)
+        old = prepare_citation_acceptance(dsn, legacy, old_report)
+        new_body, citations = prepare_citation_readout(dsn, request)
+        assert citations.outcome_counts["resolved"] == 1
+        target = next(e for e in json.loads(new_body)["evidence"] if e["source"] == "diavgeia")
+        assert target["json_pointer"] == ""
+        assert target["field_locations"]["ada"]["json_pointer"] == "/ada"
+        report = subject(tmp_path / "new", new_body)
+        prepared = prepare_citation_acceptance(dsn, request, report)
+        assert prepared.assessment.status == "ready"
+        assert prepared.assessment.policy_version == "1.2.0"
+        assert old.assessment.policy_version == "1.0.0"
+        assert prepare_citation_acceptance(dsn, legacy, old_report).body == old.body
+        monkeypatch.setenv("NIMA_DATABASE_URL", dsn)
+        assert (
+            main(
+                replay_args(
+                    run,
+                    root,
+                    tmp_path / "replay",
+                    "diavgeia-commitment-v1",
+                    "--source",
+                    "diavgeia-commitment-lookup",
+                )
+            )
+            == 0
+        )
+        assert json.loads(capsys.readouterr().out)["normalized_count"] == 1
+        assert state(pg_dsn) == before
+        path = request_file(tmp_path, request)
+        with journal_role(pg_dsn) as writer:
+            attempt = uuid4()
+            recorded = record_citation_acceptance(dsn, writer, attempt, path, report)
+            assert recorded["execution_state"] == "assessed"
+            outcome = recorded["outcome"]
+            assert isinstance(outcome, dict) and outcome["data_fitness"] == "ready"
+            report.unlink()
+            assert record_citation_acceptance(dsn, writer, attempt, path, report)["reused"]
 
 
 def test_search_and_lookup_share_version_identity_but_retain_each_raw_pointer(

@@ -1,6 +1,15 @@
 # Delivery plan
 
-## Active: exact-ADA source integration, offline checkpoint
+## Active: exact-ADA citation admission, offline checkpoint
+
+After the verified #251 merge at `fcdb5c1`, admit the exact lookup tuple into
+citation readout and verify root evidence against the existing archive. Select
+versioned acceptance and journal identities by capture profile. Rebuild the
+lookup adapter from the immutable run query during offline archive replay.
+Verify native citation resolution, archive replay, historical policy parity and
+journal reuse before preparing a separate one-request live scope.
+
+## Delivered: exact-ADA source integration (#251)
 
 Owner continuation after #250 authorizes the proposed exact-ADA contract and this
 bounded implementation. #250 is verified on main `fae9ac0`, identical tested
