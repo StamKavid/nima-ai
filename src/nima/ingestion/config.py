@@ -55,6 +55,12 @@ class Limits:
             raise ValueError("Rate exceeds the documented 350 requests/minute ceiling")
 
 
+PILOT_VERSION = "kimdis-refresh-pilot-v1"
+PILOT_DAYS = 7
+PILOT_LIMITS = Limits(max_pages=2, max_attempts=1)
+PILOT_ATTEMPTS = sum(range(1, PILOT_DAYS + 1)) * PILOT_LIMITS.max_pages
+
+
 @dataclass
 class Summary:
     run_id: str = ""

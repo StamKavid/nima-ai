@@ -4,6 +4,7 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
+from nima.ingestion.config import PILOT_VERSION
 from nima.intent import IntentError, refresh_intent
 from nima.orchestration.refresh import Policy
 from nima.storage.connection import Connection
@@ -11,7 +12,6 @@ from nima.storage.refresh import configuration_digest, policy_parameters
 from nima.storage.refresh_lifecycle import policy_links, retirement
 from nima.storage.refresh_lock import policy_session
 from nima.storage.workflows import WorkflowError
-from nima.workflows.refresh_pilot import PILOT_VERSION
 
 BUDGET_PROFILE = "nima-refresh-budgets-v1"
 

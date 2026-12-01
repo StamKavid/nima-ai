@@ -11,14 +11,13 @@ from uuid import UUID, uuid4, uuid5
 
 from psycopg.types.json import Jsonb
 
-from nima.ingestion.config import CONNECTOR_VERSION, Query
+from nima.ingestion.config import CONNECTOR_VERSION, PILOT_LIMITS, PILOT_VERSION, Query
 from nima.intent import IntentError, RefreshIntent, refresh_intent
-from nima.orchestration.refresh import CRON, TIMEZONE, VERSION, Policy, select_dates
+from nima.orchestration.refresh import CRON, TIMEZONE, VERSION, Policy, pilot_dates, select_dates
 from nima.storage.postgres import NORMALIZER_VERSION, Connection
 from nima.storage.refresh_lifecycle import policy_links, retirement
 from nima.storage.refresh_lock import policy_session
 from nima.storage.workflows import RequestStore, WorkflowError, _db
-from nima.workflows.refresh_pilot import PILOT_LIMITS, PILOT_VERSION, pilot_dates
 
 
 def _policy(saved: RefreshIntent) -> Policy:

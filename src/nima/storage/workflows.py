@@ -16,7 +16,7 @@ from uuid import UUID, uuid4
 import psycopg
 from psycopg.types.json import Jsonb
 
-from nima.ingestion.config import CONNECTOR_VERSION, Limits, Query
+from nima.ingestion.config import CONNECTOR_VERSION, PILOT_LIMITS, Limits, Query
 from nima.ingestion.transport import CollectionStopped
 from nima.intent import IntentError, RequestIntent, request_intent
 from nima.storage.postgres import (
@@ -30,7 +30,6 @@ from nima.storage.postgres import (
 from nima.storage.refresh_pilot import admission_failure, pilot_policy
 from nima.storage.runs import inspect_run, run_settings
 from nima.workflows.recovery import RecoveryBudget
-from nima.workflows.refresh_pilot import PILOT_LIMITS
 
 REQUEST_VERSION = "nima-kimdis-request-v1"
 

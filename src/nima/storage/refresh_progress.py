@@ -4,12 +4,12 @@ from datetime import date, datetime, timedelta
 from typing import cast
 from uuid import UUID
 
+from nima.ingestion.config import PILOT_DAYS
 from nima.orchestration.pipeline import finalize_request
 from nima.orchestration.refresh import select_dates
 from nima.storage.refresh import RefreshSession, RefreshStore, missing_dates
 from nima.storage.refresh_lifecycle import policy_links, retirement
 from nima.storage.workflows import RequestStore, WorkflowError, _db
-from nima.workflows.refresh_pilot import PILOT_DAYS
 
 
 def reconcile(session: RefreshSession) -> bool:

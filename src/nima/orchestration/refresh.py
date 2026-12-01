@@ -5,6 +5,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from nima.ingestion.config import PILOT_DAYS
+
 VERSION = "kimdis-refresh-v1"
 TIMEZONE = "Europe/Athens"
 CRON = "0 4 * * *"
@@ -47,3 +49,10 @@ def select_dates(policy: Policy, day: date, missing: tuple[date, ...]) -> tuple[
         raise ValueError("backlog_limit")
     recent = {day - timedelta(days=n) for n in range(1, 8) if day.toordinal() > n}
     return tuple(sorted(d for d in recent.union(missing) if policy.start <= d < day))
+
+
+def pilot_dates(start: date, day: date) -> tuple[date, ...]:
+    elapsed = (day - start).days
+    if not 1 <= elapsed <= PILOT_DAYS:
+        return ()
+    return tuple(start + timedelta(days=offset) for offset in range(elapsed))

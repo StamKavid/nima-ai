@@ -2,15 +2,16 @@
 
 from datetime import date
 
+from nima.ingestion.config import PILOT_DAYS
 from nima.orchestration.pipeline import (
     collect_request,
     prepare_request,
     project_request,
 )
+from nima.orchestration.refresh import pilot_dates
 from nima.storage.refresh import RefreshSession
 from nima.storage.refresh_progress import reconcile
 from nima.storage.workflows import WorkflowError
-from nima.workflows.refresh_pilot import PILOT_DAYS, pilot_dates
 
 
 def run_day(session: RefreshSession, day: date) -> None:

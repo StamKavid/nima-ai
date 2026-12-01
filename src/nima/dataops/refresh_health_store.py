@@ -16,14 +16,13 @@ from nima.dataops.refresh_health import (
     recent_dates,
     validate_cycle,
 )
-from nima.ingestion.config import CONNECTOR_VERSION
+from nima.ingestion.config import CONNECTOR_VERSION, PILOT_DAYS, PILOT_VERSION
 from nima.intent import IntentError, refresh_intent
 from nima.orchestration.refresh import CRON, TIMEZONE, VERSION, business_date
 from nima.storage.connection import connect
 from nima.storage.postgres import NORMALIZER_VERSION, MigrationError, validate_schema
 from nima.storage.refresh import missing_dates
 from nima.workflows.recovery import RecoveryBudget
-from nima.workflows.refresh_pilot import PILOT_DAYS, PILOT_VERSION
 
 
 @dataclass(frozen=True)

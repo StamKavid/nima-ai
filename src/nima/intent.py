@@ -8,8 +8,7 @@ from datetime import date
 from pathlib import Path
 from typing import cast
 
-from nima.ingestion.config import Limits, Query
-from nima.workflows.refresh_pilot import PILOT_VERSION
+from nima.ingestion.config import PILOT_VERSION, Limits, Query
 
 REQUEST_FORMAT = "nima-kimdis-request-v1"
 REFRESH_FORMAT = "kimdis-refresh-v1"
