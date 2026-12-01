@@ -43,6 +43,19 @@ activation. Proxy configuration is kept out of the policy and reports. A failed
 proxy is a collection failure. Direct run resume and same-child recovery are
 unavailable for this profile.
 
+Run the host preflight from the checkout as a regular Ubuntu/WSL user with
+`uv` and PostgreSQL 17 installed.
+
+```bash
+bash scripts/check-refresh-pilot.sh
+```
+
+It creates and removes a PostgreSQL cluster on a private Unix socket, starts
+a loopback Prefect server for schedule registration and tests a rejected
+loopback proxy connection. A pass ends with `Source requests: 0.` The actual
+pilot proxy configuration and host availability at 04:00 need a separate check
+before arming the real policy.
+
 Save one [refresh health report](../operations/refresh-health.md) after each
 cycle. Check the local business date, the completed windows, the newest source
 observation times and the reserved-attempt totals. Record any gaps or
