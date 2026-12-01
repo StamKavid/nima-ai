@@ -18,10 +18,9 @@ from uuid import UUID, uuid4
 from psycopg.types.json import Jsonb
 
 from nima.ingestion.archive import Archive
-from nima.ingestion.config import Limits, Summary
+from nima.ingestion.config import PILOT_VERSION, Limits, Summary
 from nima.sources.base import PayloadSource, SourceAdapter
 from nima.storage.postgres import CheckpointError, Connection, PageStore, _connect, check_schema
-from nima.workflows.refresh_pilot import PILOT_VERSION
 
 
 def run_settings(limits: Limits, *, pilot: bool) -> dict[str, object]:

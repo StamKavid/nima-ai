@@ -2,8 +2,8 @@
 
 from uuid import UUID
 
+from nima.ingestion.config import PILOT_ATTEMPTS, PILOT_DAYS, PILOT_VERSION
 from nima.storage.connection import Connection
-from nima.workflows.refresh_pilot import PILOT_ATTEMPTS, PILOT_DAYS, PILOT_VERSION
 
 
 def pilot_policy(connection: Connection, request: UUID) -> UUID | None:
