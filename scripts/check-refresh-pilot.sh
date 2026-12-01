@@ -68,7 +68,7 @@ raise SystemExit(pytest.main([
     "-q", "--basetemp", sys.argv[1],
     "tests/test_dependency_graph.py",
     "tests/test_refresh_pilot.py",
-    "tests/test_refresh_engine.py::test_pilot_arms_finite_schedule_on_real_prefect",
+    "tests/test_refresh_engine.py::test_pilot_replaces_armed_schedule_on_real_prefect",
 ]))
 PY
 printf '%s\n' 'KIMDIS pilot preflight passed. Source requests: 0.'

@@ -102,7 +102,7 @@ def read_snapshot(dsn: str, policy_id: UUID) -> PolicyHealthSample:
                     CONNECTOR_VERSION,
                     NORMALIZER_VERSION,
                     PILOT_VERSION if pilot else VERSION,
-                    CRON,
+                    saved.cron if pilot else CRON,
                     TIMEZONE,
                 )
                 is None

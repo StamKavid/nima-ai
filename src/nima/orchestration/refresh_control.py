@@ -28,7 +28,7 @@ def refresh_schedule(policy: Policy) -> CronSchedule | RRuleSchedule:
         return CronSchedule(cron=CRON, timezone=TIMEZONE)
     first = policy.start + timedelta(days=1)
     return RRuleSchedule(
-        rrule=f"DTSTART:{first:%Y%m%d}T040000\nRRULE:FREQ=DAILY;COUNT={PILOT_DAYS}",
+        rrule=f"DTSTART:{first:%Y%m%d}T{policy.hour:02d}0000\nRRULE:FREQ=DAILY;COUNT={PILOT_DAYS}",
         timezone=TIMEZONE,
     )
 

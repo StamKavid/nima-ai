@@ -9,7 +9,8 @@ from nima.ingestion.config import PILOT_DAYS
 
 VERSION = "kimdis-refresh-v1"
 TIMEZONE = "Europe/Athens"
-CRON = "0 4 * * *"
+DEFAULT_HOUR = 4
+CRON = f"0 {DEFAULT_HOUR} * * *"
 
 
 @dataclass(frozen=True)
@@ -18,8 +19,19 @@ class Policy:
     buyers: tuple[str, ...]
     root: Path
     pilot: bool = False
+    hour: int = DEFAULT_HOUR
+
+    @property
+    def cron(self) -> str:
+        return f"0 {self.hour} * * *"
 
     def __post_init__(self) -> None:
+        if (
+            type(self.hour) is not int
+            or not 0 <= self.hour <= 23
+            or (not self.pilot and self.hour != DEFAULT_HOUR)
+        ):
+            raise ValueError("policy_hour")
         if (
             not 1 <= len(self.buyers) <= (1 if self.pilot else 10)
             or len(set(self.buyers)) != len(self.buyers)

@@ -12,8 +12,13 @@ from nima.storage.postgres import migrate
 from tests.test_refresh_store import DAY
 
 
+@pytest.mark.parametrize("pilot", [False, True])
 def test_create_plan_show_are_redacted_and_offline(
-    pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    pg_dsn: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    pilot: bool,
 ) -> None:
     migrate(pg_dsn)
     policy = uuid4()
@@ -34,11 +39,14 @@ def test_create_plan_show_are_redacted_and_offline(
                 (DAY - timedelta(days=2)).isoformat(),
                 "--buyer-id",
                 "21",
+                *(["--pilot", "--pilot-hour", "8"] if pilot else []),
             ]
         )
         == 0
     )
-    assert json.loads(capsys.readouterr().out)["state"] == "paused"
+    created = json.loads(capsys.readouterr().out)
+    assert created["state"] == "paused"
+    assert created.get("schedule_hour_athens") == (8 if pilot else None)
     monkeypatch.delenv("PREFECT_API_URL")
     assert main(["refresh", "plan", str(policy), "--as-of", DAY.isoformat()]) == 0
     result = capsys.readouterr().out

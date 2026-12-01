@@ -13,6 +13,7 @@ from prefect.client.schemas.schedules import IntervalSchedule, RRuleSchedule
 from nima.orchestration.refresh import Policy, business_date
 from nima.orchestration.refresh_control import change_schedule, tick
 from nima.storage.refresh import RefreshStore
+from nima.storage.refresh_lifecycle import retire
 from nima.storage.refresh_progress import show
 from nima.storage.workflows import WorkflowError
 from tests.test_workflow_engine import engine as engine
@@ -33,12 +34,15 @@ def coordinator_ready(environment: dict[str, str]) -> bool:
     )
 
 
-def test_pilot_arms_finite_schedule_on_real_prefect(
+def test_pilot_replaces_armed_schedule_on_real_prefect(
     engine: dict[str, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     day = business_date(datetime.now(UTC)) + timedelta(days=1)
     store, policy_id = RefreshStore(engine["NIMA_DATABASE_URL"]), uuid4()
-    store.create(policy_id, Policy(day, ("21",), Path(engine["NIMA_ARCHIVE_ROOT"]), pilot=True))
+    replacement = uuid4()
+    root = Path(engine["NIMA_ARCHIVE_ROOT"])
+    store.create(policy_id, Policy(day, ("21",), root, pilot=True))
+    store.create(replacement, Policy(day, ("21",), root, pilot=True, hour=8))
     monkeypatch.delenv("NIMA_KIMDIS_PILOT_PROXY_URL", raising=False)
     worker = runner(engine, tmp_path)
     try:
@@ -49,18 +53,26 @@ def test_pilot_arms_finite_schedule_on_real_prefect(
 
         monkeypatch.setenv("NIMA_KIMDIS_PILOT_PROXY_URL", "http://127.0.0.1:1")
         asyncio.run(change_schedule(policy_id, enabled=True))
+        asyncio.run(change_schedule(policy_id, enabled=False))
+        retire(store.dsn, policy_id, "operator_stop")
+        asyncio.run(change_schedule(replacement, enabled=True))
 
         async def check_schedule() -> None:
             async with PrefectClient(api=engine["PREFECT_API_URL"]) as client:
                 deployment = await client.read_deployment_by_name("nima-refresh/local")
-                (saved,) = await client.read_deployment_schedules(deployment.id)
-                assert saved.active
+                schedules = await client.read_deployment_schedules(deployment.id)
+                by_slug = {schedule.slug: schedule for schedule in schedules}
+                assert not by_slug[f"policy-{policy_id.hex}"].active
+                saved = by_slug[f"policy-{replacement.hex}"]
+                assert saved.active and len(schedules) == 2
                 assert isinstance(saved.schedule, RRuleSchedule)
-                assert len(list(saved.schedule.to_rrule())) == 7
+                ticks = list(saved.schedule.to_rrule())
+                assert len(ticks) == 7
+                assert {tick.hour for tick in ticks} == {8}
 
         asyncio.run(check_schedule())
-        asyncio.run(change_schedule(policy_id, enabled=False))
-        assert show(store, policy_id, day)["state"] == "paused"
+        assert show(store, policy_id, day)["retired"]
+        assert show(store, replacement, day)["state"] == "enabled"
         assert not (tmp_path / "calls").exists()
     finally:
         stop(worker)

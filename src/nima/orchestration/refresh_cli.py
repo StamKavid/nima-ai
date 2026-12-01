@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 from uuid import UUID
 
 from nima.orchestration.config import local_config
-from nima.orchestration.refresh import Policy, business_date
+from nima.orchestration.refresh import DEFAULT_HOUR, Policy, business_date
 from nima.storage.refresh import RefreshStore
 from nima.storage.refresh_progress import show
 from nima.storage.workflows import WorkflowError
@@ -21,6 +21,7 @@ def run(
     buyers: tuple[str, ...] = (),
     as_of: date | None = None,
     pilot: bool = False,
+    pilot_hour: int | None = None,
     request: UUID | None = None,
     reason: str | None = None,
     successor: UUID | None = None,
@@ -34,9 +35,12 @@ def run(
         day = business_date(datetime.now(UTC))
         if operation == "create":
             config = local_config()
-            if start is None:
+            if start is None or (pilot_hour is not None and not pilot):
                 raise WorkflowError("configuration")
-            store.create(policy_id, Policy(start, buyers, config.archive_root, pilot=pilot))
+            hour = DEFAULT_HOUR if pilot_hour is None else pilot_hour
+            store.create(
+                policy_id, Policy(start, buyers, config.archive_root, pilot=pilot, hour=hour)
+            )
         elif operation == "plan":
             print(json.dumps(store.plan(policy_id, as_of or day), allow_nan=False))
             return 0
