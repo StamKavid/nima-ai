@@ -56,6 +56,28 @@ loopback proxy connection. A pass ends with `Source requests: 0.` The actual
 pilot proxy configuration and host availability at 04:00 need a separate check
 before arming the real policy.
 
+### Start the local WSL runner
+
+From the Ubuntu checkout as your regular user, run:
+
+```bash
+bash scripts/start-wsl-pilot.sh
+```
+
+Paste your full authenticated HTTP proxy row at the hidden prompt on first
+launch. The launcher checks its format and saves it in a mode-0600 file under
+`~/.local/state/nima-pilot`. PostgreSQL data, evidence, Prefect state and logs
+also live there. The native PostgreSQL cluster uses peer authentication over a
+private Unix socket. The cluster belongs to the single Linux operator. Prefect
+binds its local API to `127.0.0.1:44200`.
+
+Wait for `Nima pilot runner ready. This launcher did not enable a schedule.`
+The launcher verifies both Prefect deployment registrations for the current
+start. On first boot it creates an empty application database with no refresh
+policies. Keep the terminal open while the services are needed. Ctrl+C stops
+the services. Run the same command after restarting WSL to reuse the existing
+state. The launcher does not add a Windows startup task or change sleep settings.
+
 Save one [refresh health report](../operations/refresh-health.md) after each
 cycle. Check the local business date, the completed windows, the newest source
 observation times and the reserved-attempt totals. Record any gaps or
