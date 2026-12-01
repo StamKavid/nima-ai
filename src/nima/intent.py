@@ -157,6 +157,10 @@ class RefreshIntent:
     cron: str
     timezone: str
 
+    @property
+    def hour(self) -> int:
+        return int(self.cron.split()[1])
+
     def failure(
         self, connector: str, normalizer: str, version: str, cron: str, timezone: str
     ) -> str | None:
@@ -183,10 +187,12 @@ def refresh_intent(value: object, digest: object) -> RefreshIntent:
         "child_cap",
     }:
         raise IntentError("intent_invalid")
+    version, cron = _text(data["version"]), _text(data["cron"])
     if (
-        data["version"] not in (REFRESH_FORMAT, PILOT_VERSION)
-        or data["cron"] != "0 4 * * *"
+        version not in (REFRESH_FORMAT, PILOT_VERSION)
         or data["timezone"] != "Europe/Athens"
+        or (version == REFRESH_FORMAT and cron != "0 4 * * *")
+        or re.fullmatch(r"0 (0|[1-9]|1[0-9]|2[0-3]) \* \* \*", cron) is None
     ):
         raise IntentError("intent_invalid")
     if any(
@@ -219,6 +225,6 @@ def refresh_intent(value: object, digest: object) -> RefreshIntent:
         _root(data["archive_root"]),
         _pin(data["connector_version"]),
         _pin(data["normalizer_version"]),
-        "0 4 * * *",
+        cron,
         "Europe/Athens",
     )

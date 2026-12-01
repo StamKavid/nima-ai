@@ -21,7 +21,13 @@ from nima.storage.workflows import RequestStore, WorkflowError, _db
 
 
 def _policy(saved: RefreshIntent) -> Policy:
-    return Policy(saved.start, saved.buyers, saved.root, saved.format_version == PILOT_VERSION)
+    return Policy(
+        saved.start,
+        saved.buyers,
+        saved.root,
+        pilot=saved.format_version == PILOT_VERSION,
+        hour=saved.hour,
+    )
 
 
 def policy_parameters(policy: Policy) -> dict[str, object]:
@@ -33,7 +39,7 @@ def policy_parameters(policy: Policy) -> dict[str, object]:
         "archive_root": str(policy.root),
         "connector_version": CONNECTOR_VERSION,
         "normalizer_version": NORMALIZER_VERSION,
-        "cron": CRON,
+        "cron": policy.cron if policy.pilot else CRON,
         "timezone": TIMEZONE,
         "overlap": 7,
         "lag": 1,
@@ -136,14 +142,17 @@ class RefreshStore:
 
     def compatibility(self, policy_id: UUID) -> dict[str, object]:
         saved = self.saved(policy_id)
-        version = PILOT_VERSION if saved.format_version == PILOT_VERSION else VERSION
-        failure = saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, CRON, TIMEZONE)
+        pilot = saved.format_version == PILOT_VERSION
+        version = PILOT_VERSION if pilot else VERSION
+        cron = saved.cron if pilot else CRON
+        failure = saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, cron, TIMEZONE)
         return {
             "format_version": saved.format_version,
             "connector_version": saved.connector_version,
             "normalizer_version": saved.normalizer_version,
             "execution_compatible": failure is None,
             "compatibility_failure": failure,
+            **({"schedule_hour_athens": saved.hour} if pilot else {}),
         }
 
     def plan(self, policy_id: UUID, day: date) -> dict[str, object]:
@@ -199,7 +208,8 @@ class RefreshSession:
         if retirement(self.connection, self.policy_id) is not None:
             raise WorkflowError("policy_retired")
         version = PILOT_VERSION if self.policy.pilot else VERSION
-        failure = self.saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, CRON, TIMEZONE)
+        cron = self.policy.cron if self.policy.pilot else CRON
+        failure = self.saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, cron, TIMEZONE)
         if failure:
             raise WorkflowError(failure)
 
