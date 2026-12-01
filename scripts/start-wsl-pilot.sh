@@ -48,6 +48,7 @@ export PREFECT_API_URL=http://127.0.0.1:44200/api
 export PREFECT_SERVER_ANALYTICS_ENABLED=false
 export PREFECT_SERVER_EPHEMERAL_ENABLED=false
 export PREFECT_SERVER_ALLOW_EPHEMERAL_MODE=false
+export PREFECT_SERVER_LOGGING_LEVEL=INFO
 export PREFECT_RUNNER_POLL_FREQUENCY=5
 
 pilot_python=$(uv run --frozen python -c 'import sys; print(sys.executable)')
@@ -144,7 +145,7 @@ PY
 server_pid=$!
 
 wait_for_prefect() {
-  "$pilot_python" - "$1" "${2:-}" <<'PY'
+  "$pilot_python" - "$@" <<'PY'
 import os
 import sys
 import time
@@ -152,32 +153,44 @@ from datetime import datetime
 
 import httpx
 
-resource, launched = sys.argv[1:]
+resource, service_name, pid, timeout, log_name, *launch_args = sys.argv[1:]
+launched = launch_args[0] if launch_args else ""
 since = datetime.fromisoformat(launched) if launched else None
+last_result = "no API response"
 with httpx.Client(base_url=os.environ["PREFECT_API_URL"], trust_env=False, timeout=1) as client:
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + int(timeout)
     while time.monotonic() < deadline:
         try:
+            os.kill(int(pid), 0)
+        except ProcessLookupError:
+            raise SystemExit(f"{service_name} exited during startup. Check {log_name}.") from None
+        try:
             response = client.get(resource)
+            last_result = f"HTTP {response.status_code}"
             if response.status_code == 200:
                 if since is None or datetime.fromisoformat(response.json()["updated"]) >= since:
                     break
-        except httpx.RequestError:
-            pass
+                last_result = "registration from an earlier start"
+        except httpx.RequestError as error:
+            last_result = type(error).__name__
         time.sleep(0.5)
     else:
-        raise SystemExit("The local Prefect readiness check timed out. Inspect the private logs.")
+        raise SystemExit(f"{service_name} timed out ({last_result}). Check {log_name}.")
 PY
 }
-wait_for_prefect /health
+printf '%s\n' 'Waiting for the local Prefect API.'
+wait_for_prefect /health 'Prefect API' "$server_pid" 120 prefect.log
 IFS= read -r proxy_url < "$state/proxy-url"
 launched=$("$pilot_python" -c 'from datetime import UTC, datetime; print(datetime.now(UTC).isoformat())')
 NIMA_KIMDIS_PILOT_PROXY_URL="$proxy_url" NIMA_WORKFLOW_EVENTS=stderr \
   "$pilot_python" -m nima.orchestration.runner 9>&- >>"$state/runner.log" 2>&1 &
 runner_pid=$!
 unset proxy_url
-wait_for_prefect /deployments/name/nima-refresh/local "$launched"
-wait_for_prefect /deployments/name/nima-kimdis/local "$launched"
+printf '%s\n' 'Prefect API ready. Waiting for the Nima runner to register.'
+wait_for_prefect /deployments/name/nima-refresh/local 'Nima refresh registration' \
+  "$runner_pid" 60 runner.log "$launched"
+wait_for_prefect /deployments/name/nima-kimdis/local 'Nima collector registration' \
+  "$runner_pid" 60 runner.log "$launched"
 kill -0 "$server_pid" "$runner_pid" 2>/dev/null || fail 'A pilot service stopped during startup.'
 printf '%s\n' 'Nima pilot runner ready. This launcher did not enable a schedule.'
 printf 'Private state and logs are in %s. Keep this terminal open. Ctrl+C stops the services.\n' "$state"
