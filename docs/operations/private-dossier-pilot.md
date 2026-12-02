@@ -17,8 +17,12 @@ before selecting real evidence for anyone outside the operator account.
    invited participant and put it in `nima-pilot`. Configure the normal admin
    SSH service to deny this group. Each pilot account has one or more
    individually approved public keys in its dedicated authorized-key file
-   under `/etc/nima-dossier/authorized_keys`. Keep that directory and its key
-   files controlled by the administrator and readable by OpenSSH.
+   under `/etc/nima-dossier/authorized_keys`. On Linux, use root ownership
+   and mode `0755` for `/etc/nima-dossier` and its `authorized_keys`
+   directory, and root ownership and mode `0644` for each public-key file.
+   OpenSSH reads the key file as the pilot account. The account needs to
+   traverse the directories and read the file, while only root can change
+   the approved keys. Keep the SSH host private key at mode `0600`.
 3. Start the dossier on the same host at `127.0.0.1:8765`. For the fictional
    case, use `bash scripts/start-buyer-dossier-uat.sh 8765`. Real data use the
    existing restricted reader and private cohort configuration. Confirm
@@ -67,5 +71,6 @@ session and removing its authorized key prevents a fresh connection.
 For one participant, remove the key and stop the corresponding active pilot
 SSH connection. For the entire pilot, stop the dedicated listener and its
 connections, then stop the dossier app. In both cases verify the client can no
-longer open the dossier. Keep the approved backup of the SQL and archive
-separate. Restarting a listener does not recover previously downloaded files.
+longer open the dossier. For the fictional rehearsal, also verify that an
+expired pilot account with an approved key cannot connect. Keep the approved
+backup of the SQL and archive separate. Restarting a listener does not recover previously downloaded files.
