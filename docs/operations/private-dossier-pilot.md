@@ -28,14 +28,16 @@ before selecting real evidence for anyone outside the operator account.
 
 ```bash
 sudo /usr/sbin/sshd -t -f /etc/nima-dossier/sshd_config
-sudo /usr/sbin/sshd -T -f /etc/nima-dossier/sshd_config
+sudo bash scripts/check-dossier-ssh-profile.sh \
+  /etc/nima-dossier/sshd_config PILOT_USER CLIENT_IPV4 LISTENER_IPV4
 sudo /usr/sbin/sshd -D -e -f /etc/nima-dossier/sshd_config
 ```
 
-Check the effective configuration for the authorized account if the host uses
-any includes or overrides. The expected access is public key only, zero
-sessions, local forwarding, and `PermitOpen 127.0.0.1:8765`. Use a separate
-service unit for subsequent supervised operation.
+Supply the intended pilot account and its actual client and listener
+addresses. Repeat for each pilot account and any source address used by a
+Match rule. The checker validates the effective settings before listener
+startup. The connection tests below verify the host's actual account and
+key-file behavior. Use a separate service unit for supervised operation.
 
 ## Participant connection
 
