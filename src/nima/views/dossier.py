@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+from importlib.resources import files
 from pathlib import Path
 from typing import TypedDict
 
@@ -21,6 +22,13 @@ DOSSIER_PATH = "/v1/buyer-dossier"
 ORIGINALS_PATH = DOSSIER_PATH + "/originals"
 MAX_DOSSIER_BYTES = 2 * MAX_RESULT_BYTES
 PRIVATE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+PAGE_HEADERS = {
+    **PRIVATE_HEADERS,
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; "
+        "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+    ),
+}
 
 
 class OriginalLink(TypedDict):
@@ -67,6 +75,24 @@ def create_app(dsn: str, config: Path) -> FastAPI:
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False
     )
+    assets = files("nima.views").joinpath("assets")
+    page_body = assets.joinpath("dossier.html").read_bytes()
+    static = {
+        "dossier.css": (assets.joinpath("dossier.css").read_bytes(), "text/css"),
+        "dossier.js": (assets.joinpath("dossier.js").read_bytes(), "text/javascript"),
+    }
+
+    @app.get("/")
+    async def page() -> Response:
+        return Response(page_body, media_type="text/html", headers=PAGE_HEADERS)
+
+    @app.get("/assets/{name}")
+    async def asset(name: str) -> Response:
+        resource = static.get(name)
+        if resource is None:
+            raise HTTPException(404, "dossier_asset_not_found")
+        content, media_type = resource
+        return Response(content, media_type=media_type, headers=PRIVATE_HEADERS)
 
     @app.get(DOSSIER_PATH)
     async def dossier(request: Request) -> Response:
