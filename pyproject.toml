@@ -10,10 +10,12 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "defusedxml==0.7.1",
+    "fastapi==0.150.0",
     "httpx==0.28.1",
     "jsonschema==4.26.0",
     "prefect==3.9.2",
     "psycopg[binary]==3.3.9",
+    "uvicorn==0.54.0",
 ]
 classifiers = ["Private :: Do Not Upload"]
 

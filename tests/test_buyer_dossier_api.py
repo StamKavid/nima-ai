@@ -1,0 +1,113 @@
+"""Exercise the local dossier against actual SQL, retained bytes and a read-only role."""
+
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+
+from nima.views.dossier import create_app, serve
+from nima.views.request import BuyerViewEntry, ViewError
+from tests.test_analytics_snapshot import reader, state
+from tests.test_buyer_view_native import selection
+
+
+def config_for(path: Path, *entries: BuyerViewEntry) -> Path:
+    path.write_text(
+        json.dumps(
+            {
+                "version": "nima-buyer-evidence-view-request-v1",
+                "entries": [
+                    {
+                        "label": entry.label,
+                        "request_path": str(entry.request_path),
+                        "report_path": str(entry.report_path),
+                    }
+                    for entry in entries
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    path.chmod(0o600)
+    return path
+
+
+def test_dossier_matches_verified_readout_and_downloads_only_known_originals(
+    pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def external_http(*args: object, **kwargs: object) -> None:
+        pytest.fail("A dossier attempted outbound HTTP")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", external_http)
+    entry = selection(pg_dsn, tmp_path / "cohort")
+    config = config_for(tmp_path / "view.json", entry)
+    before = state(pg_dsn)
+    with reader(pg_dsn) as (dsn, _):
+        app = create_app(dsn, config)
+
+    async def verify() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+            response = await client.get("/v1/buyer-dossier")
+            assert response.status_code == 200 and "no-store" in response.headers["cache-control"]
+            assert (await client.get("/v1/buyer-dossier")).content == response.content
+            assert str(tmp_path).encode() not in response.content
+            document = response.json()
+            assert document["version"] == "nima-buyer-dossier-v1"
+            assert document["readout"] == json.loads(entry.report_path.read_bytes())
+            assert (
+                document["readout_sha256"]
+                == hashlib.sha256(entry.report_path.read_bytes()).hexdigest()
+            )
+            assert document["assessment"]["assessment"]["status"] == "ready"
+            assert document["insight_status"] == "review_required"
+            for original in document["originals"]:
+                download = await client.get(original["url"])
+                assert download.status_code == 200
+                assert download.headers["content-type"] == "application/octet-stream"
+                assert download.headers["content-disposition"].startswith("attachment;")
+                assert hashlib.sha256(download.content).hexdigest() == original["sha256"]
+                assert len(download.content) == original["byte_length"]
+            assert document["originals"]
+            assert (await client.get("/v1/buyer-dossier/originals/" + "a" * 64)).status_code == 404
+            assert (await client.get(document["originals"][0]["url"] + "?x=y")).status_code == 400
+            assert (await client.get("/v1/buyer-dossier?buyer=other")).status_code == 400
+            assert (await client.post("/v1/buyer-dossier")).status_code == 405
+            assert (
+                await client.get("/v1/buyer-dossier", headers={"Host": "other.example"})
+            ).status_code == 400
+
+    asyncio.run(verify())
+    assert state(pg_dsn) == before
+
+
+def test_missing_original_refuses_startup(pg_dsn: str, tmp_path: Path) -> None:
+    entry = selection(pg_dsn, tmp_path / "cohort")
+    config = config_for(tmp_path / "view.json", entry)
+    next((tmp_path / "cohort" / "raw").rglob("*.body")).unlink()
+    with reader(pg_dsn) as (dsn, _), pytest.raises(ViewError, match="^view_evidence$"):
+        create_app(dsn, config)
+
+
+def test_dossier_refuses_multi_entry_and_output_overflow(
+    pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    entry = selection(pg_dsn, tmp_path / "cohort")
+    other = selection(pg_dsn, tmp_path / "other", unknown=True)
+    with reader(pg_dsn) as (dsn, _):
+        config = config_for(tmp_path / "view.json", entry, other)
+        with pytest.raises(ViewError, match="^view_input$"):
+            create_app(dsn, config)
+        monkeypatch.setattr("nima.views.dossier.MAX_DOSSIER_BYTES", 1)
+        with pytest.raises(ViewError, match="^view_limit$"):
+            create_app(dsn, config_for(config, entry))
+
+
+def test_cli_refuses_invalid_port_without_opening_a_listener(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert serve(tmp_path / "view.json", 65536) == 2
+    assert json.loads(capsys.readouterr().out)["failure"] == "view_input"
