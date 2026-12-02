@@ -45,7 +45,10 @@ dt { color: var(--muted); font-size: .84rem; }
 .pane { background: var(--panel); border: 1px solid var(--line); border-radius: .45rem; min-width: 0; }
 .pane-head, .pane-message { padding: 1rem; }
 label { display: block; margin-top: 1rem; color: var(--muted); font-size: .85rem; }
-input { width: 100%; margin-top: .25rem; padding: .55rem .65rem; font: inherit; border: 1px solid #8da597; border-radius: .25rem; }
+input, select { width: 100%; margin-top: .25rem; padding: .55rem .65rem; font: inherit; border: 1px solid #8da597; border-radius: .25rem; }
+.picker { max-width: 24rem; margin-bottom: 1.4rem; }
+.picker label { margin-top: 0; }
+.picker select { background: var(--panel); color: var(--ink); }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .5rem .85rem; border-top: 1px solid var(--line); text-align: left; }
 th { color: var(--muted); background: #f5f8f5; font-size: .82rem; }
