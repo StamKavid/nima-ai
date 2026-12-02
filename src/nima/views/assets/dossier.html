@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buyer dossier · Nima</title>
+  <link rel="stylesheet" href="/assets/dossier.css">
+  <script defer src="/assets/dossier.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <span class="wordmark">Nima</span>
+      <span class="product">Procurement intelligence</span>
+    </div>
+  </header>
+  <main class="shell">
+    <p id="load-status" role="status">Loading buyer dossier…</p>
+    <section id="workspace" hidden aria-labelledby="dossier-title">
+      <header class="dossier-head">
+        <div>
+          <p id="buyer" class="eyebrow"></p>
+          <h1 id="dossier-title">Buyer dossier</h1>
+          <p id="cutoff" class="muted"></p>
+        </div>
+        <dl class="checks">
+          <div><dt>Data fitness</dt><dd id="fitness"></dd></div>
+          <div><dt>Insight status</dt><dd id="insight"></dd></div>
+          <div><dt>Source freshness</dt><dd id="freshness"></dd></div>
+        </dl>
+      </header>
+      <dl class="metrics">
+        <div><dt>Captured publications</dt><dd id="publications-count"></dd></div>
+        <div><dt>Resolved publications</dt><dd id="resolved-count"></dd></div>
+        <div><dt>Unresolved publications</dt><dd id="unresolved-count"></dd></div>
+        <div><dt>Reported supplier groups</dt><dd id="suppliers-count"></dd></div>
+      </dl>
+      <div class="workbench">
+        <section class="pane" aria-labelledby="supplier-title">
+          <div class="pane-head">
+            <h2 id="supplier-title">Supplier participation</h2>
+            <p class="muted">Counts can overlap when a publication reports several suppliers.</p>
+            <label for="supplier-search">Filter by reported supplier ID</label>
+            <input id="supplier-search" type="search" autocomplete="off">
+          </div>
+          <table>
+            <thead><tr><th scope="col">Reported supplier</th><th scope="col">Publications</th></tr></thead>
+            <tbody id="supplier-rows"></tbody>
+          </table>
+          <p id="no-suppliers" class="pane-message" role="status" hidden></p>
+        </section>
+        <section class="pane evidence" aria-labelledby="evidence-title">
+          <div class="pane-head">
+            <h2 id="evidence-title">Original evidence</h2>
+            <p id="selected-supplier" class="muted" role="status"></p>
+          </div>
+          <div id="evidence-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
