@@ -4,7 +4,7 @@
 
 Open the buyer dossier, find a reported supplier, and download the original
 page for one of its selected publications. The loopback server prepares one
-operator-selected cohort before startup. The browser consumes its versioned
+operator-selected cohort or a pair of saved cohorts before startup. The browser consumes its versioned
 JSON response and digest-scoped downloads. Configuration stays with the
 operator.
 
@@ -12,7 +12,9 @@ operator.
 
 The same `serve-buyer-dossier` command serves the page at `/`. It shows the
 report's captured and resolved counts, coverage cutoff, source freshness,
-data fitness and insight status. Search filters supplier IDs within the
+data fitness and insight status. When two dossiers are configured, a selector
+changes the cohort and clears the previous evidence and supplier filter.
+Search filters supplier IDs within the
 snapshot. Selecting a supplier uses the readout's source IDs and selected
 witnesses to show publication evidence, including any tied observations.
 Evidence shows the observation date, JSON pointer and the exact original

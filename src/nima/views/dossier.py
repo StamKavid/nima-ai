@@ -1,8 +1,9 @@
-"""A loopback HTTP view over one immutable, verified buyer cohort."""
+"""A loopback HTTP view over bounded, immutable buyer cohorts."""
 
 import hashlib
 import json
 import os
+from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 from typing import TypedDict
@@ -15,11 +16,13 @@ from nima.analytics.result import MAX_RESULT_BYTES
 from nima.identity import AssessmentError
 from nima.identity.artifacts import encode
 from nima.views.buyer_evidence import prepare_buyer_evidence_view
+from nima.views.models import PreparedViewEntry
 from nima.views.request import ViewError, read_config
 
 FORMAT = "nima-buyer-dossier-v1"
 DOSSIER_PATH = "/v1/buyer-dossier"
 ORIGINALS_PATH = DOSSIER_PATH + "/originals"
+DOSSIERS_PATH = "/v1/buyer-dossiers"
 MAX_DOSSIER_BYTES = 2 * MAX_RESULT_BYTES
 PRIVATE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
 PAGE_HEADERS = {
@@ -47,29 +50,73 @@ class BuyerDossier(TypedDict):
     originals: list[OriginalLink]
 
 
-def create_app(dsn: str, config: Path) -> FastAPI:
-    entries = read_config(config)
-    if len(entries) != 1:
-        raise ViewError("view_input")
-    prepared = prepare_buyer_evidence_view(dsn, entries)
-    (entry,) = prepared.entries
-    originals = dict(prepared.originals)
+@dataclass(frozen=True)
+class Snapshot:
+    body: bytes
+    originals: dict[str, bytes]
+
+
+def _snapshot(
+    entry: PreparedViewEntry,
+    readout: dict[str, object],
+    digest: str,
+    originals: dict[str, bytes],
+    scope: str,
+) -> Snapshot:
     document: BuyerDossier = {
         "version": FORMAT,
         "label": entry.label,
-        "readout": json.loads(entry.report_body),
-        "readout_sha256": hashlib.sha256(entry.report_body).hexdigest(),
+        "readout": readout,
+        "readout_sha256": digest,
         "assessment": json.loads(entry.assessment_body),
         "insight_status": entry.status,
         "originals": [
-            {"sha256": digest, "byte_length": len(raw), "url": f"{ORIGINALS_PATH}/{digest}"}
-            for digest, raw in originals.items()
+            {"sha256": key, "byte_length": len(raw), "url": f"{scope}/originals/{key}"}
+            for key, raw in originals.items()
         ],
     }
     try:
-        body = encode(document, limit=MAX_DOSSIER_BYTES)
+        return Snapshot(encode(document, limit=MAX_DOSSIER_BYTES), originals)
     except AssessmentError:
         raise ViewError("view_limit") from None
+
+
+def _accept_no_query(request: Request) -> None:
+    if request.scope["query_string"]:
+        raise HTTPException(400, "dossier_query_not_supported")
+
+
+def _original(snapshot: Snapshot, sha256: str) -> Response:
+    raw = snapshot.originals.get(sha256)
+    if raw is None:
+        raise HTTPException(404, "dossier_original_not_found")
+    return Response(
+        raw,
+        media_type="application/octet-stream",
+        headers={**PRIVATE_HEADERS, "Content-Disposition": f'attachment; filename="{sha256}.body"'},
+    )
+
+
+def create_app(dsn: str, config: Path) -> FastAPI:
+    prepared = prepare_buyer_evidence_view(dsn, read_config(config))
+    pool = dict(prepared.originals)
+    snapshots: dict[str, Snapshot] = {}
+    listing = []
+    first = None
+    for entry in prepared.entries:
+        report = json.loads(entry.report_body)
+        digest = hashlib.sha256(entry.report_body).hexdigest()
+        keys = {page["raw_sha256"] for page in report["verified_pages"]}
+        originals = {key: pool[key] for key in sorted(keys)}
+        scope = f"{DOSSIERS_PATH}/{digest}"
+        snapshots[digest] = _snapshot(entry, report, digest, originals, scope)
+        listing.append({"id": digest, "label": entry.label})
+        if first is None:
+            first = _snapshot(entry, report, digest, originals, DOSSIER_PATH)
+    if first is None:
+        raise ViewError("view_contract")
+    primary = first
+    index_body = encode({"version": "nima-buyer-dossier-index-v1", "entries": listing})
 
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, redirect_slashes=False)
     app.add_middleware(
@@ -96,25 +143,36 @@ def create_app(dsn: str, config: Path) -> FastAPI:
 
     @app.get(DOSSIER_PATH)
     async def dossier(request: Request) -> Response:
-        if request.scope["query_string"]:
-            raise HTTPException(400, "dossier_query_not_supported")
-        return Response(body, media_type="application/json", headers=PRIVATE_HEADERS)
+        _accept_no_query(request)
+        return Response(primary.body, media_type="application/json", headers=PRIVATE_HEADERS)
 
     @app.get(ORIGINALS_PATH + "/{sha256}")
     async def original(request: Request, sha256: str) -> Response:
-        if request.scope["query_string"]:
-            raise HTTPException(400, "dossier_query_not_supported")
-        raw = originals.get(sha256)
-        if raw is None:
-            raise HTTPException(404, "dossier_original_not_found")
+        _accept_no_query(request)
+        return _original(primary, sha256)
+
+    @app.get(DOSSIERS_PATH)
+    async def index(request: Request) -> Response:
+        _accept_no_query(request)
+        return Response(index_body, media_type="application/json", headers=PRIVATE_HEADERS)
+
+    def selected(dossier_id: str) -> Snapshot:
+        snapshot = snapshots.get(dossier_id)
+        if snapshot is None:
+            raise HTTPException(404, "dossier_not_found")
+        return snapshot
+
+    @app.get(DOSSIERS_PATH + "/{dossier_id}")
+    async def selected_dossier(request: Request, dossier_id: str) -> Response:
+        _accept_no_query(request)
         return Response(
-            raw,
-            media_type="application/octet-stream",
-            headers={
-                **PRIVATE_HEADERS,
-                "Content-Disposition": f'attachment; filename="{sha256}.body"',
-            },
+            selected(dossier_id).body, media_type="application/json", headers=PRIVATE_HEADERS
         )
+
+    @app.get(DOSSIERS_PATH + "/{dossier_id}/originals/{sha256}")
+    async def selected_original(request: Request, dossier_id: str, sha256: str) -> Response:
+        _accept_no_query(request)
+        return _original(selected(dossier_id), sha256)
 
     return app
 

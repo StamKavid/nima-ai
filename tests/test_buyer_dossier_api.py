@@ -101,18 +101,52 @@ def test_missing_original_refuses_startup(pg_dsn: str, tmp_path: Path) -> None:
         create_app(dsn, config)
 
 
-def test_dossier_refuses_multi_entry_and_output_overflow(
+def test_dossiers_keep_original_downloads_within_each_saved_cohort(
+    pg_dsn: str, tmp_path: Path
+) -> None:
+    first = selection(pg_dsn, tmp_path / "first")
+    second = selection(pg_dsn, tmp_path / "second", unknown=True)
+    with reader(pg_dsn) as (dsn, _):
+        app = create_app(dsn, config_for(tmp_path / "view.json", first, second))
+
+    async def verify() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+            base = "/v1/buyer-dossiers"
+            index = (await client.get(base)).json()
+            one, two = index["entries"]
+            assert index["version"] == "nima-buyer-dossier-index-v1"
+            assert [one["label"], two["label"]] == [first.label, second.label]
+            scopes = [f"{base}/{item['id']}" for item in (one, two)]
+            asset = []
+            for entry, scope in zip((first, second), scopes, strict=True):
+                document = (await client.get(scope)).json()
+                assert document["readout"] == json.loads(entry.report_path.read_bytes())
+                (original,) = document["originals"]
+                download = await client.get(original["url"])
+                assert original["url"] == scope + "/originals/" + original["sha256"]
+                assert hashlib.sha256(download.content).hexdigest() == original["sha256"]
+                asset.append(original["sha256"])
+            assert asset[0] != asset[1]
+            assert (await client.get(scopes[0] + "/originals/" + asset[1])).status_code == 404
+            assert (await client.get(scopes[1] + "/originals/" + asset[0])).status_code == 404
+            assert (await client.get(base + "/" + "f" * 64)).status_code == 404
+            legacy = "/v1/buyer-dossier"
+            assert (await client.get(legacy)).json()["label"] == first.label
+            assert (await client.get(legacy + "/originals/" + asset[1])).status_code == 404
+
+    asyncio.run(verify())
+
+
+def test_dossier_refuses_output_overflow(
     pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     entry = selection(pg_dsn, tmp_path / "cohort")
-    other = selection(pg_dsn, tmp_path / "other", unknown=True)
     with reader(pg_dsn) as (dsn, _):
-        config = config_for(tmp_path / "view.json", entry, other)
-        with pytest.raises(ViewError, match="^view_input$"):
-            create_app(dsn, config)
+        config = config_for(tmp_path / "view.json", entry)
         monkeypatch.setattr("nima.views.dossier.MAX_DOSSIER_BYTES", 1)
         with pytest.raises(ViewError, match="^view_limit$"):
-            create_app(dsn, config_for(config, entry))
+            create_app(dsn, config)
 
 
 def test_cli_refuses_invalid_port_without_opening_a_listener(

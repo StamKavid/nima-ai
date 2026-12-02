@@ -1,7 +1,8 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const base = "/v1/buyer-dossier";
+const base = "/v1/buyer-dossiers";
+const digestPattern = /^[a-f0-9]{64}$/;
 const count = new Intl.NumberFormat("en");
 const statusLabel = (value) => value[0].toUpperCase() + value.slice(1).replaceAll("_", " ");
 const pageKey = (row) => row.run_id + "/" + row.page_number;
@@ -12,7 +13,7 @@ function element(tag, text) {
   return node;
 }
 
-function render(dossier) {
+function render(dossier, scope) {
   if (dossier.version !== "nima-buyer-dossier-v1") throw new Error("Unrecognized dossier");
   const report = dossier.readout;
   const result = report.metric.result;
@@ -59,9 +60,10 @@ function render(dossier) {
       block.append(fields);
       const page = pages.get(pageKey(row));
       const digest = page?.raw_sha256;
-      if (typeof digest === "string" && /^[a-f0-9]{64}$/.test(digest) && originals.has(digest)) {
+      const url = scope + "/originals/" + digest;
+      if (typeof digest === "string" && digestPattern.test(digest) && originals.get(digest)?.url === url) {
         const link = element("a", "Download original page");
-        link.href = base + "/originals/" + digest;
+        link.href = url;
         block.append(link);
       }
       details.append(block);
@@ -71,6 +73,8 @@ function render(dossier) {
 
   let selected = null;
   const rows = new Map();
+  byId("supplier-rows").replaceChildren();
+  byId("evidence-list").replaceChildren();
   function selectSupplier(supplier) {
     if (selected) {
       selected.row.classList.remove("is-selected");
@@ -99,6 +103,7 @@ function render(dossier) {
   }
 
   const search = byId("supplier-search");
+  search.value = "";
   function filter() {
     const term = search.value.trim().toLowerCase();
     let matches = 0;
@@ -110,22 +115,59 @@ function render(dossier) {
     empty.hidden = matches > 0;
     empty.textContent = rows.size ? "No supplier IDs match the filter." : "No eligible suppliers in this cohort.";
   }
-  search.addEventListener("input", filter);
+  search.oninput = filter;
   search.disabled = rows.size === 0;
   filter();
   if (rows.size) selectSupplier(result.suppliers[0]);
   else byId("selected-supplier").textContent = "No supplier evidence in this cohort.";
 }
 
+let pending;
+async function showDossier(id) {
+  if (pending) pending.abort();
+  const control = new AbortController();
+  pending = control;
+  const status = byId("load-status");
+  const workspace = byId("workspace");
+  workspace.hidden = true;
+  status.hidden = false;
+  status.textContent = "Loading buyer dossier…";
+  const scope = base + "/" + id;
+  try {
+    const response = await fetch(scope, {cache: "no-store", signal: control.signal});
+    if (!response.ok) throw new Error("Dossier unavailable");
+    const dossier = await response.json();
+    if (control.signal.aborted) return;
+    render(dossier, scope);
+    workspace.hidden = false;
+    status.hidden = true;
+  } catch {
+    if (!control.signal.aborted) {
+      status.textContent = "The buyer dossier could not be loaded. Reload to try again.";
+    }
+  }
+}
+
 async function load() {
   try {
     const response = await fetch(base, {cache: "no-store"});
-    if (!response.ok) throw new Error("Dossier unavailable");
-    render(await response.json());
-    byId("workspace").hidden = false;
-    byId("load-status").hidden = true;
+    if (!response.ok) throw new Error("Dossier index unavailable");
+    const index = await response.json();
+    if (index.version !== "nima-buyer-dossier-index-v1" || ![1, 2].includes(index.entries.length)) {
+      throw new Error("Invalid dossier index");
+    }
+    const choice = byId("dossier-choice");
+    for (const entry of index.entries) {
+      if (typeof entry.id !== "string" || !digestPattern.test(entry.id)) throw new Error("Invalid dossier");
+      const option = element("option", entry.label);
+      option.value = entry.id;
+      choice.append(option);
+    }
+    choice.addEventListener("change", () => showDossier(choice.value));
+    byId("dossier-picker").hidden = index.entries.length === 1;
+    await showDossier(choice.value);
   } catch {
-    byId("load-status").textContent = "The buyer dossier could not be loaded. Reload to try again.";
+    byId("load-status").textContent = "The saved dossiers could not be loaded. Reload to try again.";
   }
 }
 

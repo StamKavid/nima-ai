@@ -5,7 +5,7 @@
 Give the first MVP frontend one read-only route from a saved KIMDIS buyer
 cohort to supplier participation, its evidence coverage and the original pages.
 This is the first V1-10 serving slice. One operator chooses a private buyer
-evidence-view configuration with exactly one entry.
+evidence-view configuration with one or two entries.
 
 ## Contract
 
@@ -17,6 +17,12 @@ evidence-view configuration with exactly one entry.
 - `GET /v1/buyer-dossier/originals/{sha256}` downloads exact verified bytes
   for a digest in the snapshot. An unknown digest returns 404. Request URLs
   never supply a file path or a database query. Both routes reject query options.
+- The singular routes serve the first configured entry. The browser selector
+  uses `GET /v1/buyer-dossiers`, which returns ordered IDs and labels with
+  version `nima-buyer-dossier-index-v1`. Each ID is the saved readout SHA-256.
+  `GET /v1/buyer-dossiers/{id}` serves the same dossier shape and scoped links at
+  `/v1/buyer-dossiers/{id}/originals/{sha256}`. A page that verifies in another
+  dossier is available from the selected dossier only if it also verifies there.
 - Preparation happens before listening. Reuse the private view’s existing
   verified preparation and its evidence bounds. A missing original or invalid
   assessment prevents startup. After startup, requests serve verified bytes
@@ -37,5 +43,5 @@ Keep the service on a trusted local machine for this slice.
 Verify byte parity with the existing readout and assessment, original checksum
 and scope refusal, missing-input failure before bind, and an isolated PostgreSQL
 reader fixture. Cover repeat requests, output bounds and no source HTTP.
-Shared hosting, authentication, a buyer directory and pagination belong to
+Shared hosting, authentication, a general buyer directory and pagination belong to
 later frontend and deployment work.
