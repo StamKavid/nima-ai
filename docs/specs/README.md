@@ -5,6 +5,7 @@ on 2026-11-20; the spec itself is authoritative when they differ.
 
 | Spec | Scope | Status |
 |---|---|---|
+| [SPEC-private-dossier-pilot](SPEC-private-dossier-pilot.md) | Private access for a small invited buyer-dossier pilot | Deployment template and local verification |
 | [SPEC-buyer-dossier-view](SPEC-buyer-dossier-view.md) | Local browser workflow for supplier participation and evidence | First V1-11 slice |
 | [SPEC-buyer-dossier-api](SPEC-buyer-dossier-api.md) | Local read-only endpoint for one verified buyer cohort (V1-10) | First serving slice |
 | [SPEC-u3-profile-compatibility](SPEC-u3-profile-compatibility.md) | Historical U3 verification across future review-status changes | Approved; legacy draft path implemented in candidate, delivery gates pending; no metric promotion |

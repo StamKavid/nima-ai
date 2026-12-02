@@ -1,0 +1,69 @@
+# Pilot access over an SSH tunnel
+
+Use this runbook after choosing a Linux host on a private network that the
+invited participants can reach. The [access specification](../specs/SPEC-private-dossier-pilot.md)
+defines the data and account boundaries. Start with the fictional rehearsal
+before selecting real evidence for anyone outside the operator account.
+
+## Operator setup
+
+1. Place the [dedicated SSH configuration](../../infra/dossier/sshd_config)
+   at `/etc/nima-dossier/sshd_config`. Keep the template on loopback for local
+   verification. Select an approved private address and restrict port 2222 to
+   the pilot network before client access. Keep the existing administration
+   SSH service separate.
+2. Generate a dedicated ED25519 host key at the configured path with
+   owner-only private-key permissions. Provision a separate account for each
+   invited participant and put it in `nima-pilot`. Configure the normal admin
+   SSH service to deny this group. Each pilot account has one or more
+   individually approved public keys in its dedicated authorized-key file
+   under `/etc/nima-dossier/authorized_keys`. Keep that directory and its key
+   files controlled by the administrator and readable by OpenSSH.
+3. Start the dossier on the same host at `127.0.0.1:8765`. For the fictional
+   case, use `bash scripts/start-buyer-dossier-uat.sh 8765`. Real data use the
+   existing restricted reader and private cohort configuration. Confirm
+   PostgreSQL and archives have no network listener for participants.
+4. As the host administrator, validate OpenSSH and start the dedicated
+   foreground listener for the initial rehearsal.
+
+```bash
+sudo /usr/sbin/sshd -t -f /etc/nima-dossier/sshd_config
+sudo /usr/sbin/sshd -T -f /etc/nima-dossier/sshd_config
+sudo /usr/sbin/sshd -D -e -f /etc/nima-dossier/sshd_config
+```
+
+Check the effective configuration for the authorized account if the host uses
+any includes or overrides. The expected access is public key only, zero
+sessions, local forwarding, and `PermitOpen 127.0.0.1:8765`. Use a separate
+service unit for subsequent supervised operation.
+
+## Participant connection
+
+Provide the server's public host key and fingerprint through a trusted channel.
+The participant verifies the fingerprint and installs the pinned host key
+in their SSH known-hosts file. Replace `PILOT_USER`, `PRIVATE_HOST` and
+the identity path below with the assigned account, address and local key.
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes \
+  -i /PATH/TO/PILOT_KEY -p 2222 \
+  -L 127.0.0.1:8766:127.0.0.1:8765 PILOT_USER@PRIVATE_HOST
+```
+
+Open `http://127.0.0.1:8766/` in the browser while that command is running.
+The browser's local connection goes through the encrypted SSH tunnel. The
+dossier remains read-only. Downloaded evidence stays on each participant's
+computer, so the operator approves which data the cohort contains.
+
+## Verify and revoke
+
+Check that the invited key can open the dossier while an unrelated key
+cannot authenticate. Check that the invited account cannot request a shell
+or forward to a different port or Unix socket. Confirm that terminating a
+session and removing its authorized key prevents a fresh connection.
+
+For one participant, remove the key and stop the corresponding active pilot
+SSH connection. For the entire pilot, stop the dedicated listener and its
+connections, then stop the dossier app. In both cases verify the client can no
+longer open the dossier. Keep the approved backup of the SQL and archive
+separate. Restarting a listener does not recover previously downloaded files.

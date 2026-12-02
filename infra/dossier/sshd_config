@@ -1,0 +1,31 @@
+# Dedicated OpenSSH listener for the private dossier pilot.
+# Change ListenAddress only to the approved private interface at deployment.
+Port 2222
+AddressFamily inet
+ListenAddress 127.0.0.1
+HostKey /etc/nima-dossier/ssh_host_ed25519_key
+PidFile /run/nima-dossier-sshd.pid
+AuthorizedKeysFile /etc/nima-dossier/authorized_keys/%u
+StrictModes yes
+AllowGroups nima-pilot
+PermitRootLogin no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+UsePAM yes
+
+MaxSessions 0
+PermitTTY no
+PermitUserRC no
+PermitUserEnvironment no
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+AllowStreamLocalForwarding no
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:8765
+PermitListen none
+GatewayPorts no
+LogLevel VERBOSE
