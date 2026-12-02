@@ -306,6 +306,11 @@ aggregate findings. Do not contact people without authorization or fabricate use
 
 ## V1-13 — release-candidate operation and performance
 
+The [private dossier pilot runbook](../operations/private-dossier-pilot.md)
+defines a dedicated SSH forwarding listener for invited analysts and a
+loopback-only app. Local access and revocation tests use the fictional cohort.
+Select the pilot host and backup destination before provisioning.
+
 Freeze the R9 workload/hardware envelope, then measure query plans, latency,
 concurrency, replay throughput and resource capacity. Index/materialize only from
 observed plans. Approve source budgets, protected deployment and schedules before
