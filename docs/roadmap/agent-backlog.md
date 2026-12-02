@@ -291,6 +291,11 @@ navigation and export parity. This is not a multi-user case-management suite.
 
 ## V1-12 — independent data and product validation
 
+The [buyer dossier rehearsal](../operations/buyer-dossier-uat.md) prepares
+two fictional tasks, a manual JSON baseline and a private observation sheet.
+The native loopback workflow and baseline match have been exercised in
+Chromium. Consenting analyst sessions and real-source acceptance remain open.
+
 Finish existing PV10 human source checks/observed-task work; automated checks
 are not a substitute. Extend to the release contract's stratified two-feed sample
 and three consenting analysts when those surfaces exist. Pre-register tasks and
