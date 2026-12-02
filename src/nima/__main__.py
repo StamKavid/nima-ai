@@ -78,6 +78,11 @@ def _parser(*, comparison: bool = False) -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("evidence", help="Offline manual evidence intake and verification")
     commands.add_parser("analytics", help="Offline private supplier/buyer readouts")
+    dossier = commands.add_parser("serve-buyer-dossier", help="Serve one private buyer cohort")
+    dossier.add_argument(
+        "--config", type=Path, required=True, help="Private saved-cohort configuration"
+    )
+    dossier.add_argument("--port", type=int, default=8765, help="Loopback port (default 8765)")
     commands.add_parser("insights", help="Cited descriptions over freshly verified metric reports")
     commands.add_parser("metadata", help="Query reported market metadata offline")
     commands.add_parser("dataops", help="Selected-run health and explicit validation history")
@@ -453,6 +458,10 @@ def main(argv: list[str] | None = None) -> int:
         return _compare(args)
     if args.command == "identities" and args.operation in {"review", "resolution"}:
         return _reviewed_identity(args)
+    if args.command == "serve-buyer-dossier":
+        from nima.views.dossier import serve
+
+        return serve(args.config, args.port)
     if args.command == "refresh":
         from nima.orchestration.refresh_cli import run as refresh_run
 

@@ -1,5 +1,14 @@
 # Delivery plan
 
+## Active: local buyer dossier API
+
+The [first serving contract](../docs/specs/SPEC-buyer-dossier-api.md) uses the
+existing private buyer evidence-view configuration and restricted reader.
+Prepare one verified snapshot before bind, then serve a versioned response and
+digest-addressed original downloads from memory. Verify readout parity, archive
+refusal, loopback-only CLI behavior and dependency checks using isolated
+fixtures. User-facing selector and hosted access follow separately.
+
 ## Active: bounded KIMDIS refresh observation
 
 The seven-day profile is opt-in on a fresh, paused one-buyer policy. Its

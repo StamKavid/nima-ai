@@ -1518,10 +1518,12 @@ version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },
+    { name = "fastapi" },
     { name = "httpx" },
     { name = "jsonschema" },
     { name = "prefect" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -1542,10 +1544,12 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "defusedxml", specifier = "==0.7.1" },
+    { name = "fastapi", specifier = "==0.150.0" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "prefect", specifier = "==3.9.2" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.9" },
+    { name = "uvicorn", specifier = "==0.54.0" },
 ]
 
 [package.metadata.requires-dev]
