@@ -1,13 +1,20 @@
 # Delivery plan
 
-## Active: local buyer dossier API
+**Owner pause · 2026-12-03.** Feature implementation is paused for product
+review. See [current progress](../docs/progress.md) for merged work and
+remaining proof. When the owner resumes delivery, begin with the
+[company profile data checkpoint](../docs/product/company-profile-data.md).
+The earlier work plans below record their original scope.
+
+## Delivered implementation: local buyer dossier API and browser journey
 
 The [first serving contract](../docs/specs/SPEC-buyer-dossier-api.md) uses the
 existing private buyer evidence-view configuration and restricted reader.
 Prepare one verified snapshot before bind, then serve a versioned response and
 digest-addressed original downloads from memory. Verify readout parity, archive
 refusal, loopback-only CLI behavior and dependency checks using isolated
-fixtures. User-facing selector and hosted access follow separately.
+fixtures. #260, #262, #263 and #270 are on main. Private hosted access and
+independent analyst UAT remain open.
 
 ## Active: bounded KIMDIS refresh observation
 
@@ -27,7 +34,7 @@ through yesterday. A delayed tick from an earlier day cannot send requests.
    ordinary policy compatibility with offline fixtures and PostgreSQL.
    Verify the configured route on the WSL host before approved activation.
 
-## Active: exact-ADA citation admission, offline checkpoint
+## Delivered: exact-ADA citation admission, offline checkpoint
 
 After the verified #251 merge at `fcdb5c1`, admit the exact lookup tuple into
 citation readout and verify root evidence against the existing archive. Select

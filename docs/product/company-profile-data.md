@@ -1,6 +1,9 @@
 # Company profile data foundation
 
+**Status** · Proposed. Feature implementation is paused for owner review.
+
 The first company experience is a search result followed by a sourced profile.
+Use the [Nima glossary](../../GLOSSARY.md) for identity and activity terms.
 Use the [company-first journeys](company-first-roadmap.md) and this field
 contract for the first retained-cohort implementation. Choose one cohort before
 building a chart, graph service or classification model.
@@ -72,6 +75,21 @@ each ΓΕΜΗ number and the branch flag when presenting registry candidates.
    its reported activity or explain why it is unavailable, and open the
    original. Start the activity, graph and analytics expansion after this
    checkpoint yields trustworthy inputs.
+
+## Acceptance scenarios
+
+Verify these through the company search and profile entry points when they
+exist. Run over a saved snapshot and compare displayed values with the
+originals. The same stored fixture should also exercise the browser journey.
+
+| Scenario | Expected result |
+|---|---|
+| A reported supplier has accented and unaccented names | Lookup finds the eligible grouping and displays the actual reported spellings with their sources. |
+| Two candidates have the same normalized name | Both remain selectable and retain their distinct identifiers and original evidence. |
+| A head office and branch share an ΑΦΜ | The search can show separate ΓΕΜΗ profiles and the supplied branch flags. |
+| The search finds only a procurement supplier | The profile shows procurement evidence and says registry and sector information is unavailable for the snapshot. |
+| A registry activity has an older or unknown KAD version | The reported code, label and version state survive. A sector grouping appears only if a reviewed mapping applies. |
+| An original is missing, altered or conflicts with another source | The readout shows the relevant evidence or conflict state and preserves the captured assertions. |
 
 ## Graph and analytics placement
 
