@@ -60,7 +60,15 @@ cleanup() {
   if (( account_created )); then
     if remove_account; then account_created=0; else result=1; fi
   fi
-  if (( group_created && ! account_created )); then sudo -n groupdel "$account" || result=1; fi
+  if (( group_created && ! account_created )); then
+    local group_detail group_status=0
+    # userdel may already have removed the same-named group.
+    group_detail=$(sudo -n groupdel "$account" 2>&1) || group_status=$?
+    if (( group_status != 0 && group_status != 6 )); then
+      printf '%s\n' "$group_detail" >&2
+      result=1
+    fi
+  fi
   if [[ -n "$server" ]]; then
     if (( result != 0 )); then
       sudo -n cat "$server/sshd.log" > "$client/sshd.log" 2>/dev/null || true
