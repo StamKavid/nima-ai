@@ -1,10 +1,58 @@
 # Company-first product roadmap
 
-Nima helps someone find a Greek company, understand its captured public
-procurement activity and inspect the evidence behind each relationship. The
-first pilot compares two ways to do that task using the same saved cohort. The
-[company profile field contract](company-profile-data.md) defines the data
-checkpoint before activity analytics and graph expansion.
+Nima helps people understand Greek companies and markets through traceable
+public records. The first commercial pilot targets the **person responsible for
+public bids at a Greek SME that already sells to public bodies**. The first
+customer is their company. The person using Nima is the bids or commercial lead.
+
+## First decision
+
+Help the lead decide **whether one public buyer is worth pursuing for a defined
+procurement category**. Start from the buyer or one CPV, show the suppliers
+reported on relevant captured publications, and let the lead check which
+relationships repeat and what the original award records say when available.
+
+This is the best initial return-on-investment hypothesis. The decision repeats,
+consumes team time and can affect bid preparation effort. Public procurement
+evidence directly describes the buyer and incumbent suppliers. The broader
+company-first profile and disambiguation journey still applies when a user
+opens a supplier result. The [company profile field contract](company-profile-data.md)
+defines the identity and evidence checkpoint.
+
+Independent researchers and journalists remain secondary users of the same
+source records, profiles and relationship evidence. A separate investigative
+workspace follows observed demand and reliable evidence coverage.
+
+## First pilot and return on investment
+
+Recruit three independent Greek supplier teams that already work in the same
+procurement category. Select one CPV they encounter regularly and one retained
+cohort with enough comparable buyer and supplier records to run the task.
+Municipal lighting is an example of a category to screen. The first category
+depends on participant access and capture fitness.
+
+- Ask each team to assess one buyer using their normal workflow, then repeat
+  a matched task in Nima. Use the same evidence scope and record elapsed time,
+  mistakes, evidence links and what the lead would do next.
+- Show distinct captured publications, repeat suppliers, date coverage and
+  the buyer's stated award reason where available. Keep company activity
+  (KAD), purchased category (CPV) and unknown award reasons explicit.
+- Treat the pilot as promising if at least two of three users complete the
+  task unaided with correct evidence and choose to use Nima again for a real
+  decision. Check whether at least one company accepts a paid pilot before
+  claiming commercial demand. Measure research time saved using the observed
+  baseline. Report revenue or bid-win effects only when separately measured.
+- Compare on the same task against the tools the lead already uses, including
+  [contracts.gr](https://www.contracts.gr/features/market-intelligence-tools),
+  [Promitheies.gr](https://www.promitheies.gr/analisi-agoras) or
+  [Diavgis](https://diavgis.gr/en/methodology) where relevant. These products
+  already cover procurement research and parts of this workflow. The advantage
+  to test is finding and verifying a useful change or relationship with less
+  rework. Retained history and reliable reviewed links can strengthen that
+  advantage over time.
+
+Feature implementation remains paused. These choices define the next product
+test and leave the existing release gates in place.
 
 ## User journeys
 
