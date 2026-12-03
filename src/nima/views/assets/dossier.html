@@ -10,7 +10,13 @@
 <body>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <span class="wordmark">Nima</span>
+      <span class="brand">
+        <svg viewBox="0 0 128 128" width="32" height="32" fill="none" aria-hidden="true">
+          <path d="M40 14H15V40M86 110H112V84" stroke="currentColor" stroke-width="7" stroke-linecap="square"/>
+          <path class="thread" d="M13 83H35C48 83 55 77 63 64S79 42 92 42H115" stroke-width="7.5" stroke-linecap="round"/>
+        </svg>
+        <span class="wordmark">nima</span>
+      </span>
       <span class="product">Procurement intelligence</span>
     </div>
   </header>
@@ -27,38 +33,36 @@
           <h1 id="dossier-title">Buyer dossier</h1>
           <p id="cutoff" class="muted"></p>
         </div>
+        <div class="insight-status"><span>Insight status</span><strong id="insight"></strong></div>
+      </header>
+      <div class="coverage">
+        <p id="coverage-summary"></p>
         <dl class="checks">
           <div><dt>Data fitness</dt><dd id="fitness"></dd></div>
-          <div><dt>Insight status</dt><dd id="insight"></dd></div>
           <div><dt>Source freshness</dt><dd id="freshness"></dd></div>
         </dl>
-      </header>
-      <dl class="metrics">
-        <div><dt>Captured publications</dt><dd id="publications-count"></dd></div>
-        <div><dt>Resolved publications</dt><dd id="resolved-count"></dd></div>
-        <div><dt>Unresolved publications</dt><dd id="unresolved-count"></dd></div>
-        <div><dt>Reported supplier groups</dt><dd id="suppliers-count"></dd></div>
-      </dl>
+      </div>
       <div class="workbench">
-        <section class="pane" aria-labelledby="supplier-title">
+        <section class="pane suppliers" aria-labelledby="supplier-title">
           <div class="pane-head">
-            <h2 id="supplier-title">Supplier participation</h2>
-            <p class="muted">Counts can overlap when a publication reports several suppliers.</p>
+            <h2 id="supplier-title">Reported suppliers</h2>
+            <p class="muted">A joint publication counts once for each eligible supplier. Supplier counts can overlap.</p>
             <label for="supplier-search">Filter by reported supplier ID</label>
             <input id="supplier-search" type="search" autocomplete="off">
+            <a id="evidence-jump" href="#evidence-title" hidden>Go to contributing records</a>
           </div>
           <table>
-            <thead><tr><th scope="col">Reported supplier</th><th scope="col">Publications</th></tr></thead>
+            <thead><tr><th scope="col">Reported supplier ID</th><th scope="col">Publications</th></tr></thead>
             <tbody id="supplier-rows"></tbody>
           </table>
-          <p id="no-suppliers" class="pane-message" role="status" hidden></p>
+          <p id="no-suppliers" class="pane-message" hidden></p>
         </section>
-        <section class="pane evidence" aria-labelledby="evidence-title">
+        <section id="supplier-evidence" class="pane evidence" aria-labelledby="evidence-title">
           <div class="pane-head">
-            <h2 id="evidence-title">Original evidence</h2>
+            <h2 id="evidence-title" tabindex="-1">Contributing records</h2>
             <p id="selected-supplier" class="muted" role="status"></p>
           </div>
-          <div id="evidence-list"></div>
+          <ul id="evidence-list"></ul>
         </section>
       </div>
     </section>
