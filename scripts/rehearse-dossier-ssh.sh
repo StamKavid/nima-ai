@@ -20,6 +20,21 @@ app_pid=
 account_created=0
 group_created=0
 ssh=()
+remove_account() {
+  local attempt status detail
+  for (( attempt=0; attempt<20; attempt++ )); do
+    if detail=$(sudo -n userdel "$account" 2>&1); then
+      return 0
+    else
+      status=$?
+    fi
+    # userdel returns 8 while an SSH child still uses this test account.
+    if (( status != 8 )); then break; fi
+    sleep .25
+  done
+  printf '%s\n' "$detail" >&2
+  return "$status"
+}
 cleanup() {
   local result=$?
   trap - EXIT INT TERM
@@ -39,8 +54,10 @@ cleanup() {
     kill -TERM -- "-$app_pid" 2>/dev/null || result=1
     wait "$app_pid" || [[ $? == 143 ]] || result=1
   fi
-  if (( account_created )); then sudo -n userdel "$account" || result=1; fi
-  if (( group_created )); then sudo -n groupdel "$account" || result=1; fi
+  if (( account_created )); then
+    if remove_account; then account_created=0; else result=1; fi
+  fi
+  if (( group_created && ! account_created )); then sudo -n groupdel "$account" || result=1; fi
   if [[ -n "$server" ]]; then
     if (( result != 0 )); then
       sudo -n cat "$server/sshd.log" > "$client/sshd.log" 2>/dev/null || true
