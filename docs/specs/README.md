@@ -1,13 +1,13 @@
 # Specifications
 
-Specs live here, not at the repository root. Statuses are as recorded inside each spec
-on 2026-11-20; the spec itself is authoritative when they differ.
+Use the spec itself for its current status. The entries below provide navigation.
 
 | Spec | Scope | Status |
 |---|---|---|
+| [Company profile data](../product/company-profile-data.md) | Company name lookup, sourced profile fields and their acceptance scenarios | Proposed. Implementation paused for owner review. |
 | [SPEC-private-dossier-pilot](SPEC-private-dossier-pilot.md) | Private access for a small invited buyer-dossier pilot | Deployment template and local verification |
-| [SPEC-buyer-dossier-view](SPEC-buyer-dossier-view.md) | Local browser workflow for supplier participation and evidence | First V1-11 slice |
-| [SPEC-buyer-dossier-api](SPEC-buyer-dossier-api.md) | Local read-only endpoint for one verified buyer cohort (V1-10) | First serving slice |
+| [SPEC-buyer-dossier-view](SPEC-buyer-dossier-view.md) | Local browser workflow for supplier participation and evidence | Delivered #262, #263 and #270 |
+| [SPEC-buyer-dossier-api](SPEC-buyer-dossier-api.md) | Local read-only serving for verified saved buyer cohorts (V1-10) | Delivered #260 and extended by #263 |
 | [SPEC-u3-profile-compatibility](SPEC-u3-profile-compatibility.md) | Historical U3 verification across future review-status changes | Approved; legacy draft path implemented in candidate, delivery gates pending; no metric promotion |
 | [SPEC-release-v1.0](SPEC-release-v1.0.md) | v1.0 acceptance, R1-R10 and U1-U5 | Proposed release scope |
 | [SPEC-buyer-evidence-view](SPEC-buyer-evidence-view.md) | One private buyer/cohort-to-original view (market-analytics, V1-10/11 slice) | #245 on main; #246 open/ready with owner-reported readability UAT pass; independent usefulness study remains open |

@@ -1,63 +1,27 @@
-# Capability progress: 2026-11-29
+# Capability progress
 
-## Candidate: exact-ADA source integration
+## Current position · 2026-12-03
 
-Owner continuation after merged #250 authorizes the offline source slice. The
-[engine checkpoint](verification/diavgeia-exact-ada-source.md) adds a strict
-single-commitment lookup adapter through the existing registry/engine, reusing
-URL validation and normalization. Root provenance, search/lookup content reuse,
-A→B→A observations, replay/relocation/original-loss and analytic refusal pass on
-synthetic native PostgreSQL fixtures. No government decision request, command,
-policy admission, migration, schedule or certificate is activated. Actual final
-gates belong in the delivery PR; this is not yet a main delivery.
+Reviewed main `2de13d2` includes the revised buyer dossier (#270), following
+the local API and selector (#260, #262, #263), fictional UAT (#264) and WSL
+SSH access and cleanup (#265–#269). All three hosted PR checks passed for
+[#270](https://github.com/StamKavid/nima-ai/pull/270) and
+[#269](https://github.com/StamKavid/nima-ai/pull/269). Package version `0.0.1`.
 
-#250 itself is verified on main `fae9ac0`, identical `dc56c74` tree; all three
-hosted jobs passed, downloaded reports: 5,617 / 95.63%, no failures/errors/skips.
-Its local full gate was interrupted by ENOSPC and is not counted as passed;
-48 targeted recovery checks plus lint/types/build/security/audit passed. Only
-owned disposable fixtures/bytecode were removed; originals and logs were preserved.
+| Area | Delivered and observed | Open |
+|---|---|---|
+| Source evidence | Bounded KIMDIS captures and GEMI pilot lookups. Exact Diavgeia lookup and citation admission reached main in #251–#252. Four retained exact-ΑΔΑ citations resolved with originals on both sides. The selected cohort's acceptance remained limited by cancelled records. | Representative cross-source reconciliation and wider company coverage. |
+| Semantics and analytics | U1–U4 readouts, per-use fitness, cited originals, and the first U3 insight. The U3 definition is provisionally reviewed. | Human real-source reconciliation and four certified metrics. |
+| Serving | Read-only saved buyer dossiers, direct original downloads, and the fictional WSL access and key-revocation rehearsal. | Company-name search and sourced company profiles are design-only. The independent analyst task and private hosted pilot remain open. |
+| Operations | Same-host recovery drills, synthetic persisted-scale results, and a finite KIMDIS WSL policy scheduled for 08:00 Athens. The owner's 3 December check recorded a missed first tick and no completed cycle. | Consecutive observed cycles, off-host recovery and a clean release-host rehearsal. |
+| Graph and AI | Rebuildable bounded graph export and a fictional relationship-view prototype. | Interactive real-data graph, broader registry-derived edges and evaluated AI. |
 
-## Current project and chapter position
-
-Main `d8b47da` includes #249 with an identical tested `617d6c2` tree. Full local
-gate: 5,617 cases / 95.65%; all three hosted jobs passed in run 46239205396,
-downloaded JUnit/coverage verified: 5,617 / 95.63%, no failures/errors/skips.
-The new profile resolver has 100% line/branch coverage. Seven rejected/restored
-mutations and final-wheel/native replay on three retained real scenarios pass.
-The locked dependency audit passes; no government requests were made for #249.
-
-Delivered since #242: private buyer-to-original view (#245), readable exact-source
-presentation (#246, owner UI UAT passed), historical definition/policy compatibility
-(#248), and provisional U3 reviewed definition registration (#249). The reviewed
-profile changes metadata, not SQL or arithmetic; old draft exports remain verifiable.
-Primary/repeat readouts lead at 4/16; the 77-publication case has two unresolved,
-75 resolved and a 9/75 leader. Repeated capture has 32 observations of 16 publications.
-All results remain scoped to their captures. See the [measured replay](verification/u3-reviewed-profile.md).
-
-U3 is provisionally reviewed, U1/U2/U4 remain draft, and no metric is certified.
-Ready reviewed data still yields `review_required`; the limited case remains
-`insufficient_evidence`. The owner's approval covers the definition/synthetic
-example, not a hand real-data tally. Analyst observation, positive two-source
-proof, observed daily operation, off-host recovery and release acceptance remain open.
-Use the [release scorecard](roadmap/release-scorecard.md); no gate is Passed.
-
-## Next backend checkpoint and later product direction
-
-The owner clarified that backend functionality comes first and UI/UX will change
-substantially. The [future graph relationship experience](product/backend-first-and-relationship-exploration.md)
-is recorded as inspiration, with evidence-backed typed edges and no graph-store,
-Graphify or model adoption. Existing graph export is not an interactive product.
-
-Next independent backend work: reproduce exact KIMDIS → Diavgeia citations with
-originals on both sides. The [prepared retry](verification/citation-retry-readiness.md)
-reuses existing collectors and retained KIMDIS data. Offline scope, proxy failure,
-approval, budget and stop checks pass with zero real network connections. The official documentation recheck supports a more focused exact-ADA
-lookup;
-the original window proposal is on hold. Specify/test that path before a new live
-scope/route approval. The prior HTTP-503 allowance stays closed.
-The owner's real-source U3 hand reconciliation and consenting analyst task stay
-separate. No new service, schema, source schedule or UI implementation is planned
-for this checkpoint.
+The owner paused feature implementation for this review. The
+[company-first roadmap](product/company-first-roadmap.md) and
+[profile field specification](product/company-profile-data.md) describe the
+first proposed vertical slice. Start there when work resumes. The
+[release scorecard](roadmap/release-scorecard.md) records the release evidence
+and open criteria.
 
 ## Historical delivery checkpoints (retain their original dates and scope)
 
