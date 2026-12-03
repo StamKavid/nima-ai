@@ -19,9 +19,9 @@ and 8766. It creates a temporary system account, group, SSH listener,
 keys and fictional database. It checks access through the tunnel, closes
 the connection, deletes the approved key and verifies that the key cannot
 connect again while the fictional service remains healthy. The SSH and
-dossier listeners bind to loopback. A passing run cleans up its temporary
-resources and prints a single PASS line. If it fails, follow the private
-log path it prints. The SSH daemon may create its standard `/run/sshd`
+dossier listeners bind to loopback. The script prints the access result
+before cleanup, then reports whether it removed the temporary resources.
+If either step fails, follow the private log path it prints. The SSH daemon may create its standard `/run/sshd`
 runtime directory when missing.
 
 For participant access, repeat the checks below on the actual private
