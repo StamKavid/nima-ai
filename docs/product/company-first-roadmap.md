@@ -2,14 +2,16 @@
 
 Nima helps someone find a Greek company, understand its captured public
 procurement activity and inspect the evidence behind each relationship. The
-first pilot compares two ways to do that task using the same saved cohort.
+first pilot compares two ways to do that task using the same saved cohort. The
+[company profile field contract](company-profile-data.md) defines the data
+checkpoint before activity analytics and graph expansion.
 
 ## User journeys
 
 | Journey | Path | Successful outcome |
 |---|---|---|
 | Find a company | Search by Greek or English name, recorded alias or ΑΦΜ. Choose from source-labelled results. | The user can distinguish similar names by their reported ID and source. An empty result explains the searched scope and keeps the query editable. |
-| Understand its activity | Open Overview, then Activity. | The user can name a reported public buyer, find a contributing contract publication and explain the scope. The page shows the captured cohort and observation cutoff. |
+| Understand its activity | Open Overview for reported company details and registered activities. Open Activity for captured public records. | The user can distinguish a registered activity from what a public body purchased and open evidence for either. |
 | Reveal relationships | Open Connections. Read the relationship list or switch to its map. Expand from one publication. | The user can follow company → publication → buyer and optionally see other suppliers reported on the same publication. |
 | Verify evidence | Select a relationship, view its source details and open the original. Return to the same selection. | The user locates the supporting record, identifies the edge meaning and can distinguish a reported identifier grouping from a reviewed company identity. |
 
@@ -40,10 +42,10 @@ can wait for measured needs.
    bounded, read-only PostgreSQL lookup. Preserve original spelling and source
    identity in the result. Ship when an analyst can find the intended party
    unaided and name the evidence used to distinguish matches.
-2. **v0.5 · Understand.** Ship company Overview and Activity from the selected
-   cohort. Reuse the archived evidence and published definitions. Independently
-   hand-check one company's counts, edge membership and source pointers. Keep
-   coverage and unknowns visible in empty or limited cases.
+2. **v0.5 · Understand.** Inventory the company profile fields first. Ship
+   Overview with sourced registry details and reported KAD when available.
+   Independently hand-check source pointers and unknown/conflict states before
+   expanding the procurement Activity list, relationship view or analytics.
 3. **Pilot · Reveal and verify.** Serve one company → contract publication →
    buyer path and allow a bounded co-participation expansion. Show the
    relationship list and map with identical, typed evidence. Measure fan-out
