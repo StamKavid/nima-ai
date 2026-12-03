@@ -5,6 +5,28 @@ invited participants can reach. The [access specification](../specs/SPEC-private
 defines the data and account boundaries. Start with the fictional rehearsal
 before selecting real evidence for anyone outside the operator account.
 
+## One-computer rehearsal
+
+In Ubuntu WSL, from a current checkout on the Linux filesystem, run:
+
+```bash
+bash scripts/rehearse-dossier-ssh.sh
+```
+
+Use a regular Ubuntu account with sudo access, PostgreSQL 17, uv and the
+Ubuntu OpenSSH server package. The rehearsal needs local ports 2222, 8765
+and 8766. It creates a temporary system account, group, SSH listener,
+keys and fictional database. It checks access through the tunnel, closes
+the connection, deletes the approved key and verifies that the key cannot
+connect again while the fictional service remains healthy. The SSH and
+dossier listeners bind to loopback. A passing run cleans up its temporary
+resources and prints a single PASS line. If it fails, follow the private
+log path it prints. The SSH daemon may create its standard `/run/sshd`
+runtime directory when missing.
+
+For participant access, repeat the checks below on the actual private
+pilot host using its own account policy and firewall.
+
 ## Operator setup
 
 1. Place the [dedicated SSH configuration](../../infra/dossier/sshd_config)
