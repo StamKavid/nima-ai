@@ -22,15 +22,18 @@ group_created=0
 ssh=()
 remove_account() {
   local attempt status detail
-  for (( attempt=0; attempt<20; attempt++ )); do
+  for (( attempt=1; attempt<=30; attempt++ )); do
     if detail=$(sudo -n userdel "$account" 2>&1); then
       return 0
     else
       status=$?
     fi
     # userdel returns 8 while an SSH child still uses this test account.
-    if (( status != 8 )); then break; fi
-    sleep .25
+    if (( status != 8 || attempt == 30 )); then break; fi
+    if (( attempt == 1 )); then
+      printf '%s\n' 'Waiting for the temporary SSH account to become idle (up to 30 seconds).' >&2
+    fi
+    sleep 1
   done
   printf '%s\n' "$detail" >&2
   return "$status"
@@ -70,7 +73,7 @@ cleanup() {
     rm -f -- "$client/pilot" "$client/host"
   else
     rm -r -- "$client"
-    printf '%s\n' 'PASS: tunnel closed, revoked key refused, fictional dossier still healthy. Source requests: 0.'
+    printf '%s\n' 'PASS: temporary rehearsal resources cleaned up.'
   fi
   exit "$result"
 }
@@ -147,3 +150,4 @@ timeout 10 "${ssh[@]}" -S none -W 127.0.0.1:8765 "$account@127.0.0.1" \
 [[ "$reconnect" == 255 ]] && grep -Fq 'Permission denied (publickey)' "$client/reconnect.err" ||
   fail 'Revocation was not confirmed. See reconnect.err.'
 "${curl_http[@]}" "http://127.0.0.1:8765$endpoint" | cmp - "$client/direct.json"
+printf '%s\n' 'PASS: tunnel closed, revoked key refused, fictional dossier still healthy. Source requests: 0.'
