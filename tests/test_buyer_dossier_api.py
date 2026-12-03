@@ -53,12 +53,18 @@ def test_dossier_matches_verified_readout_and_downloads_only_known_originals(
         async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
             page = await client.get("/")
             assert page.status_code == 200 and '<main class="shell">' in page.text
-            assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+            policy = page.headers["content-security-policy"]
+            assert "frame-ancestors 'none'" in policy
+            assert "font-src 'self'" in policy
             assert "no-store" in page.headers["cache-control"]
             css = await client.get("/assets/dossier.css")
             script = await client.get("/assets/dossier.js")
             assert css.headers["content-type"].startswith("text/css")
             assert script.headers["content-type"].startswith("text/javascript")
+            font = await client.get("/assets/geologica.ttf")
+            assert font.status_code == 200 and font.headers["content-type"] == "font/ttf"
+            assert font.content.startswith(b"\x00\x01\x00\x00")
+            assert "no-store" in font.headers["cache-control"]
             assert (await client.get("/assets/view.html")).status_code == 404
             response = await client.get("/v1/buyer-dossier")
             assert response.status_code == 200 and "no-store" in response.headers["cache-control"]

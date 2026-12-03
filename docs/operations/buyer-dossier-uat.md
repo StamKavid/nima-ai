@@ -35,8 +35,11 @@ blocked.
   publication `S-B` and confirm the reference in the original. Record the
   JSON location.
 
-Open the browser's downloaded `.body` file in a text editor. It contains
-the exact original JSON bytes.
+Use **Download original JSON** beside the contributing record. Open the
+downloaded `.body` file in a text editor. It contains the exact original
+JSON bytes. Ask the participant which captured publications enter the
+count and why the joint record can appear under two suppliers. Record
+whether they noticed **Review required** without a prompt.
 
 For the manual baseline, provide the corresponding `works-original.json` or
 `services-original.json` file from the printed directory. Allow the same

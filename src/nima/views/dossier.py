@@ -28,7 +28,7 @@ PRIVATE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options
 PAGE_HEADERS = {
     **PRIVATE_HEADERS,
     "Content-Security-Policy": (
-        "default-src 'none'; script-src 'self'; style-src 'self'; "
+        "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
         "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
     ),
 }
@@ -127,6 +127,7 @@ def create_app(dsn: str, config: Path) -> FastAPI:
     static = {
         "dossier.css": (assets.joinpath("dossier.css").read_bytes(), "text/css"),
         "dossier.js": (assets.joinpath("dossier.js").read_bytes(), "text/javascript"),
+        "geologica.ttf": (assets.joinpath("geologica.ttf").read_bytes(), "font/ttf"),
     }
 
     @app.get("/")
