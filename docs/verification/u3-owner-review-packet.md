@@ -7,6 +7,9 @@ Its historical draft hashes remain valid; [reviewed-profile replay](u3-reviewed-
 confirms identical numbers/evidence under the new reviewed metadata. Engineering
 replay is not completion of the owner's real-record tally.
 
+The [two-source sample](two-source-review-sample.md) extends the manual evidence
+review across the retained citation cohort and U1–U4.
+
 Prepared 2026-11-28 against main `0c03404` after #242. This is evidence for a
 human review of `buyer_supplier_record_concentration.v1`, not a review record,
 metric promotion or release acceptance. All four catalogue entries remain draft.
