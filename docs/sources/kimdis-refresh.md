@@ -26,9 +26,10 @@ immutable. Use `refresh plan POLICY_UUID --as-of YYYY-MM-DD` to inspect the
 dates offline. The first tick is the day after the coverage start. The Prefect
 schedule contains seven occurrences at 04:00 Europe/Athens by default. Set
 `--pilot-hour` at creation to select a different local hour. Arm the policy
-by the coverage start. To change the hour before the first tick, pause and
-retire the original policy, then create and enable a new policy. The original
-policy history and request budget stay attached to its own ID.
+before the first scheduled tick in Athens time. To change the hour before that
+tick, pause and retire the original policy, then create and enable a new
+policy. The original policy history and request budget stay attached to its
+own ID.
 
 The pilot runs the existing workflow stages serially. On day seven it can
 recheck seven daily windows, for 28 windows across the pilot. Each window

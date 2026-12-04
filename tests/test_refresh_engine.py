@@ -1,15 +1,17 @@
 """Refresh uses the actual local control API, runner and SQL evidence."""
 
 import asyncio
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta, tzinfo
 from pathlib import Path
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
 from prefect.client.orchestration import PrefectClient
 from prefect.client.schemas.schedules import IntervalSchedule, RRuleSchedule
 
+from nima.orchestration import refresh_control
 from nima.orchestration.refresh import Policy, business_date
 from nima.orchestration.refresh_control import change_schedule, tick
 from nima.storage.refresh import RefreshStore
@@ -55,6 +57,18 @@ def test_pilot_replaces_armed_schedule_on_real_prefect(
         asyncio.run(change_schedule(policy_id, enabled=True))
         asyncio.run(change_schedule(policy_id, enabled=False))
         retire(store.dsn, policy_id, "operator_stop")
+
+        # Keep the Prefect server's real calendar in the future while exercising
+        # both sides of the control's first-tick cutoff.
+        first_tick = datetime.combine(day + timedelta(days=1), time(8), ZoneInfo("Europe/Athens"))
+
+        class ControlClock:
+            @staticmethod
+            def now(tz: tzinfo | None = None) -> datetime:
+                return clock.astimezone(tz)
+
+        clock = first_tick - timedelta(minutes=5)
+        monkeypatch.setattr(refresh_control, "datetime", ControlClock)
         asyncio.run(change_schedule(replacement, enabled=True))
 
         async def check_schedule() -> None:
@@ -73,6 +87,11 @@ def test_pilot_replaces_armed_schedule_on_real_prefect(
         asyncio.run(check_schedule())
         assert show(store, policy_id, day)["retired"]
         assert show(store, replacement, day)["state"] == "enabled"
+        asyncio.run(change_schedule(replacement, enabled=False))
+        clock = first_tick
+        with pytest.raises(WorkflowError, match="pilot_window"):
+            asyncio.run(change_schedule(replacement, enabled=True))
+        assert show(store, replacement, day)["state"] == "paused"
         assert not (tmp_path / "calls").exists()
     finally:
         stop(worker)
