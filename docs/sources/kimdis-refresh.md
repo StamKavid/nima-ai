@@ -53,11 +53,13 @@ Run the host preflight from the checkout as a regular Ubuntu/WSL user with
 bash scripts/check-refresh-pilot.sh
 ```
 
-It creates and removes a PostgreSQL cluster on a private Unix socket, starts
-a loopback Prefect server for schedule registration and tests a rejected
-loopback proxy connection. A pass ends with `Source requests: 0.` The actual
-pilot proxy configuration and host availability at 04:00 need a separate check
-before arming the real policy.
+It creates and removes a PostgreSQL cluster on a private Unix socket. It uses
+loopback Prefect to verify the finite schedule registration, scheduled dispatch,
+duplicate tick handling, runner restart and pause. The dispatch tests use a
+synthetic provider response. The pilot checks also exercise a failed loopback
+proxy connection. A pass ends with `Source requests: 0.` Verify the actual
+proxy route and host availability at the policy's configured Athens hour
+before arming an approved live policy.
 
 ### Start the local WSL runner
 
@@ -81,11 +83,25 @@ policies. Keep the terminal open while the services are needed. Ctrl+C stops
 the services. Run the same command after restarting WSL to reuse the existing
 state. The launcher does not add a Windows startup task or change sleep settings.
 
-Save one [refresh health report](../operations/refresh-health.md) after each
-cycle. Check the local business date, the completed windows, the newest source
-observation times and the reserved-attempt totals. Record any gaps or
-quarantines with the run evidence. A stopped or missed pilot requires a fresh
-scoped plan and authorization to collect again.
+### Verify the first scheduled cycle
+
+1. Before the approved tick, confirm the runner is registered, the host will
+   stay awake and the active Prefect schedule matches the selected policy and
+   expected Athens time. Record the expected business date and query window.
+2. After the tick, record the scheduled coordinator run and its final state in
+   the local Prefect UI. Use `refresh show POLICY_UUID` to match the policy and
+   `cycle_business_date`, and check that `last_tick_at` is populated,
+   `recent_status` is `complete`, and the expected query dates have no gaps.
+   A manually started run does not count towards this scheduled observation.
+3. Save a private [refresh health report](../operations/refresh-health.md).
+   Check its child and observation evidence against the expected windows and
+   configured budget. Verify the referenced run's [originals](../operations/backup-restore.md).
+   Record empty windows, quarantines and coverage limitations alongside the
+   result. A reconciled empty window is a completed observation of that window.
+4. If the run is absent, incomplete or blocked, preserve both engine and SQL
+   observations with the failure reason. A stopped or missed finite pilot needs
+   a fresh scoped plan and authorization before collection resumes. Track
+   seven consecutive observed cycles to close the scheduled-operation gate.
 
 ## Source and framework evidence
 

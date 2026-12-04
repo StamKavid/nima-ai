@@ -16,12 +16,11 @@ SSH access and cleanup (#265–#269). All three hosted PR checks passed for
 | Operations | Same-host recovery drills, synthetic persisted-scale results, and a finite KIMDIS WSL policy scheduled for 08:00 Athens. The owner's 3 December check recorded a missed first tick and no completed cycle. | Consecutive observed cycles, off-host recovery and a clean release-host rehearsal. |
 | Graph and AI | Rebuildable bounded graph export and a fictional relationship-view prototype. | Interactive real-data graph, broader registry-derived edges and evaluated AI. |
 
-The owner paused feature implementation for this review. The
-[company-first roadmap](product/company-first-roadmap.md) and
-[profile field specification](product/company-profile-data.md) describe the
-first proposed vertical slice. Start there when work resumes. The
-[release scorecard](roadmap/release-scorecard.md) records the release evidence
-and open criteria.
+On 2026-12-04 the owner resumed delivery in [data-first order](roadmap/v1.0.md).
+The next evidence is a [completed scheduled KIMDIS cycle](sources/kimdis-refresh.md#verify-the-first-scheduled-cycle).
+The [profile field specification](product/company-profile-data.md) defines the
+later company workspace inputs. The [release scorecard](roadmap/release-scorecard.md)
+records the remaining acceptance criteria.
 
 ## Historical delivery checkpoints (retain their original dates and scope)
 

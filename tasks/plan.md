@@ -1,10 +1,10 @@
 # Delivery plan
 
-**Owner pause · 2026-12-03.** Feature implementation is paused for product
-review. See [current progress](../docs/progress.md) for merged work and
-remaining proof. When the owner resumes delivery, begin with the
-[company profile data checkpoint](../docs/product/company-profile-data.md).
-The earlier work plans below record their original scope.
+**Owner direction · 2026-12-04.** Resume with the data foundation in the
+[product roadmap](../docs/roadmap/v1.0.md). First verify the offline Prefect
+preflight and prepare the [scheduled KIMDIS observation](../docs/sources/kimdis-refresh.md#verify-the-first-scheduled-cycle).
+Then complete the agreed KIMDIS, Diavgeia and GEMI source gates before
+certifying analytics. The earlier plans below record their original scope.
 
 ## Delivered implementation: local buyer dossier API and browser journey
 
