@@ -51,8 +51,8 @@ depends on participant access and capture fitness.
   rework. Retained history and reliable reviewed links can strengthen that
   advantage over time.
 
-Feature implementation remains paused. These choices define the next product
-test and leave the existing release gates in place.
+The [data-first roadmap](../roadmap/v1.0.md) schedules this product test after
+the source pipelines and certified analytics are ready.
 
 ## User journeys
 

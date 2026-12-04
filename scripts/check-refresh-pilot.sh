@@ -69,6 +69,8 @@ raise SystemExit(pytest.main([
     "tests/test_dependency_graph.py",
     "tests/test_refresh_pilot.py",
     "tests/test_refresh_engine.py::test_pilot_replaces_armed_schedule_on_real_prefect",
+    "tests/test_refresh_engine.py::test_real_scheduler_runs_coordinator_without_extra_child_budget",
+    "tests/test_refresh_engine.py::test_real_schedule_tick_duplicate_and_runner_restart",
 ]))
 PY
 printf '%s\n' 'KIMDIS pilot preflight passed. Source requests: 0.'
