@@ -12,7 +12,7 @@ Package version `0.0.1`.
 | Source evidence | Bounded KIMDIS captures and GEMI pilot lookups. Exact Diavgeia lookup and citation admission reached main in #251–#252. Four retained exact-ΑΔΑ citations resolved with originals on both sides. The selected cohort's acceptance remained limited by cancelled records. | Representative cross-source reconciliation and wider company coverage. |
 | Semantics and analytics | U1–U4 readouts, per-use fitness, cited originals, and the first U3 insight. The U3 definition is provisionally reviewed. | Human real-source reconciliation and four certified metrics. |
 | Serving | Read-only saved buyer dossiers, direct original downloads, and the fictional WSL access and key-revocation rehearsal. | Company-name search and sourced company profiles are design-only. The independent analyst task and private hosted pilot remain open. |
-| Operations | Same-host recovery drills and synthetic persisted-scale results. The owner observed one scheduled KIMDIS cycle on macOS at 11:00 Athens on 4 December. | Independent archive verification of this run, seven consecutive observed cycles, off-host recovery and a clean release-host rehearsal. |
+| Operations | Same-host recovery drills and synthetic persisted-scale results. The owner observed one scheduled KIMDIS cycle on macOS at 11:00 Athens on 4 December and verified its committed archive page. | Seven consecutive observed cycles, off-host recovery and a clean release-host rehearsal. |
 | Graph and AI | Rebuildable bounded graph export and a fictional relationship-view prototype. | Interactive real-data graph, broader registry-derived edges and evaluated AI. |
 
 On 2026-12-04 the owner resumed delivery in [data-first order](roadmap/v1.0.md).
@@ -22,8 +22,9 @@ arming candidate in [#274](https://github.com/StamKavid/nima-ai/pull/274). The
 owner reported Prefect completion. The supplied SQL readout recorded the tick at
 11:00:00 Athens, observation of the 3 December query window at 11:00:03, a
 completed and reconciled child, zero missing days, and an acknowledged pause.
-Verify the archive and attempt journal on the Mac before claiming their
-independent corroboration.
+The operator's workflow readout recorded one attempt, one execution and six
+normalized records with zero quarantines. The separate read-only archive check
+returned `verified_committed_pages` for one 25,673-byte page and one object.
 The [profile field specification](product/company-profile-data.md) defines the
 later company workspace inputs. The [release scorecard](roadmap/release-scorecard.md)
 records the remaining acceptance criteria.
