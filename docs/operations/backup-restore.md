@@ -201,10 +201,27 @@ scoped reader. The historical checkout was used to read the restored schema.
 | Buyer readout | Byte-identical to the retained original |
 | Source requests | Zero |
 
-This establishes off-host restore for the historical KIMDIS pilot bundle.
-The current release schema and all active source archives need their own
-clean-host rehearsal. Set and test retention and recovery objectives for the
-intended deployment. The owner retains the bundle and command output privately.
+This establishes off-host restore for the historical KIMDIS pilot bundle. The
+owner retains the bundle and command output privately.
+
+### Current-schema KIMDIS and Diavgeia bundle
+
+In a second Cloud-to-Mac rehearsal on 4 December 2026, the operator restored the
+retained two-source bundle into a fresh PostgreSQL 17 cluster using Nima
+`e3b1efb`. The verifier checked 58 files totaling 7,728,425 bytes against the
+retained manifest pin. All 15 migration checksums matched the checkout and all
+39 tables in `nima`, `nima_processing` and `nima_validation` were present.
+
+Scoped readers verified 27 committed pages and reproduced the four resolved
+citations, the acceptance assessment and its stored journal payload and body
+exactly. The assessment retained its `limited` fitness for citation inspection.
+The operator reported zero source requests. Bundle paths, identifiers and
+originals remain private.
+
+This rehearsal covers the two source archives and the journal in the bundle.
+Completing the release rehearsal still requires authenticated GEMI evidence,
+agreed retention and recovery objectives, and verification on the intended
+release host.
 
 Primary references: [pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html),
 [pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html) and
