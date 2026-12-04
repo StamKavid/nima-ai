@@ -1,9 +1,10 @@
 # PostgreSQL and original-evidence restore drill
 
 This operator procedure continues the owner-authorized DataOps work after #123.
-It verifies a bounded private pilot restore on an isolated local PostgreSQL 17
-cluster. It is not a scheduled backup service, off-host recovery, point-in-time
-recovery or an automatic source/workflow failover command.
+It covers a bounded private pilot restore on an isolated PostgreSQL 17
+cluster, including a [transfer to a separate Mac](#mac-off-host-rehearsal).
+Scheduled retention, point-in-time recovery and workflow failover are separate
+operational capabilities.
 
 ## Contract and acceptance
 
@@ -178,11 +179,32 @@ A blob-store port, normalizer-version replay and refresh recovery remain separat
 
 ## Limits and continued operation
 
-This is one bounded local restore. It does not prove an off-host copy, encryption
-policy, retention schedule, disaster RPO/RTO, production volume, operating-system
-recovery or restored external orchestration state. Quiescence is an operational
-precondition, not a new backup coordinator. A future deployment needs separately
-owned off-host retention and periodic drills before relying on it for recovery.
+The original same-host drill and the Mac rehearsal cover one bounded bundle.
+Quiesce writers while exporting a backup. Deployment acceptance also requires
+an owned retention process, recovery objectives, and periodic drills using the
+current workload and admitted sources. External orchestration state and
+operating-system recovery require their own procedures.
+
+## Mac off-host rehearsal
+
+On 4 December 2026 the owner transferred the retained Cloud KIMDIS pilot bundle
+to a Mac and ran the isolated restore. The received copy passed the pinned
+manifest check for 18 files and 1,056,380 bytes. The destination used a fresh
+PostgreSQL 17 cluster, a private Unix socket, a NOLOGIN application owner and a
+scoped reader. The historical checkout was used to read the restored schema.
+
+| Check | Result reported by the Mac operator |
+|---|---|
+| Ordered table digests | 26 matched |
+| Sequence state | Three matched |
+| Relocated evidence | Two runs and three committed pages verified |
+| Buyer readout | Byte-identical to the retained original |
+| Source requests | Zero |
+
+This establishes off-host restore for the historical KIMDIS pilot bundle.
+The current release schema and all active source archives need their own
+clean-host rehearsal. Set and test retention and recovery objectives for the
+intended deployment. The owner retains the bundle and command output privately.
 
 Primary references: [pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html),
 [pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html) and
