@@ -79,6 +79,31 @@ in its operator process until the dump finishes.
 Check exit status and retain stderr privately. Never execute a dump from an
 untrusted source as though it were inert data.
 
+## Verify the received bundle before restoring
+
+Keep the manifest SHA-256 in the original private control record and retrieve
+it separately from the received copy. From a Nima checkout, run:
+
+```sh
+uv run --frozen python -m scripts.verify_backup_bundle \
+  --bundle /absolute/private/received-backup \
+  --manifest-sha256 "$NIMA_BACKUP_MANIFEST_SHA256"
+```
+
+The verifier uses the local drill's `manifest.json` format, a mapping from
+relative file names to `bytes` and `sha256` entries. The manifest includes
+`nima.dump` and every other payload file. The received tree must be owned by
+the operator with 0700 directories and 0600 files. The check rejects missing,
+extra, linked, or altered files and returns counts without printing private
+paths. It opens no database connection and makes no source requests. Keep the
+bundle unchanged between this check and the isolated restore.
+
+The retained local drill passed this check for 18 files totaling 1,056,380
+bytes, including the dump and archived evidence. A relocated copy matched the
+same pin. Flipping one byte in the copied dump caused a refusal. These checks
+cover transfer integrity. The isolated restore and off-host custody have their
+own acceptance steps.
+
 ## Restore into an isolated destination
 
 Initialize a fresh owned data directory with SCRAM authentication on loopback,
