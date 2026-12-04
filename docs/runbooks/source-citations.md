@@ -101,6 +101,9 @@ Moving archives changes only request binding roots; hashes exclude their physica
 locations. Preserve run IDs, original bytes and observation times when restoring SQL.
 The earlier four-positive real pilot remains pending its actual private originals
 and SQL snapshot; synthetic tests do not certify those joins or the metrics.
+The [retained follow-up reconciliation](../verification/retained-citation-reconciliation.md)
+records separate real-capture proof for four later exact lookup targets and
+explains the cohort's cancellation limitation.
 
 ## Exact ADA metadata captures
 
