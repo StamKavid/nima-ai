@@ -14,7 +14,7 @@ from nima.ingestion.config import PILOT_DAYS
 from nima.orchestration.config import local_config
 from nima.orchestration.dispatch import dispatch_request
 from nima.orchestration.pilot_proxy import pilot_client
-from nima.orchestration.refresh import CRON, TIMEZONE, Policy, business_date
+from nima.orchestration.refresh import CRON, TIMEZONE, Policy
 from nima.orchestration.refresh_pilot import run_day
 from nima.storage.refresh import RefreshStore
 from nima.storage.refresh_progress import reconcile, show
@@ -37,10 +37,12 @@ async def change_schedule(policy_id: UUID, *, enabled: bool) -> None:
     config = local_config()
     store = RefreshStore(config.dsn)
     with store.lease(policy_id) as session:
+        expected = refresh_schedule(session.policy)
         if enabled:
             session.require_execution()
-            if session.policy.pilot:
-                if business_date(datetime.now(UTC)) > session.policy.start:
+            if isinstance(expected, RRuleSchedule):
+                first_tick = next(iter(expected.to_rrule()))
+                if datetime.now(UTC) >= first_tick:
                     raise WorkflowError("pilot_window")
                 # Construction validates independent proxy configuration without traffic.
                 pilot_client().close()
@@ -55,7 +57,6 @@ async def change_schedule(policy_id: UUID, *, enabled: bool) -> None:
                 if len(matches) > 1:
                     raise WorkflowError("schedule_conflict")
                 parameters = {"policy_id": str(policy_id)}
-                expected = refresh_schedule(session.policy)
                 if not matches and enabled:
                     matches = await client.create_deployment_schedules(
                         deployment.id,
