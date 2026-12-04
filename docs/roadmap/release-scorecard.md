@@ -3,10 +3,9 @@
 Check the [release contract](../specs/SPEC-release-v1.0.md) against evidence, not
 PR counts or test coverage. No gate is Passed and the package remains `0.0.1`.
 
-**Snapshot · 2026-12-03**, main `2de13d2` after #270. See
-[current progress](../progress.md) for the merged baseline. The fictional WSL
-dossier access and revocation rehearsal passed. The owner has paused feature
-implementation while the company-profile specification is reviewed.
+**Snapshot · 2026-12-04**, merged baseline `bb69d53` after #273. See
+[current progress](../progress.md) for the owner-observed macOS cycle and
+the remaining data-first work.
 
 ## Status meanings
 
@@ -23,7 +22,7 @@ outcome, internal metric certification and analyst usefulness are different clai
 | R1 Acquisition | Partial | KIMDIS bounded collector and adapter, approved 16-publication buyer/day capture including one company-key match; Diavgeia award/commitment adapters and [prior real pilots](../verification/diavgeia-r2-replay.md); GEMI profile/AFM paths and prior live proof | Four retained exact-ΑΔΑ pairs are available. Representative source coverage, registry linkage and current freshness remain open |
 | R2 Evidence and lineage | Mostly | Immutable originals/versions, hash/pointer verification, archive replay, preserved 77-record pilot pack and current isolated SQL-plus-archive reproduction | Off-host restore and declared recovery objectives; lost originals for older runs cannot be inferred from their SQL hashes |
 | R3 Quality and deduplication | Partial | Five per-use acceptance consumers, injected-failure proof, citation history #235, four resolved exact ΑΔΑ links (#251–#252), limited acceptance for the retained citation cohort due to cancelled records; real U4 pair with nine ordering-only changes | Representative two-feed review and additional real value, missing and conflict cases |
-| R4 DataOps | Partial | Journal/health, bounded refresh recovery and the WSL runner (#253, #257–#259). The first scheduled Athens tick was missed | Seven observed daily cycles per activated feed, freshness and late-change evidence, and operational recovery observation |
+| R4 DataOps | Partial | Journal/health, bounded refresh recovery and the WSL runner (#253, #257–#259). After a missed WSL tick, the owner observed one completed scheduled KIMDIS cycle on macOS on 4 December with one reconciled query date and zero gaps | Independently verify the cycle's evidence and attempt journal. Observe seven consecutive scheduled daily cycles per activated daily feed and document late-change behavior and operational recovery |
 | R5 Four certified metrics | Partial | U1/U2/U4 draft and U3 provisionally reviewed providers, reference SQL and readouts; real U1-U3 arithmetic, U4 negative control and actual same-query 0/9/0/7 comparison reconciled; [catalogue](../semantics/metric-catalogue.md) | All four remain uncertified: real-source hand reconciliation, remaining definition/case review and recorded certification. Content changes here are ordering diagnostics, not economic events |
 | R6 Insights | Partial | First versioned U3 insight library/CLI/export delivered in #242, fresh verification, tied/overlapping participation and explicit no-answer states; real ready/draft and limited cohorts reproduce after restore | Human certification; remaining insight families and product usefulness. Draft/reviewed definition-policy compatibility is delivered in #248/#249. Certified positive composition is fixture-only |
 | R7 Serving | Partial | Bounded CLI/export and local read-only buyer dossiers, selector, direct original downloads and owner UAT (#260, #262–#264, #270) | Company search/profile, broader serving scope and actual analyst task navigation |
