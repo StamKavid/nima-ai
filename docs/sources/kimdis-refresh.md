@@ -210,7 +210,7 @@ it may be missed. Retain old evidence and report those limits.
 ## Stack, structure and style
 
 Retain Python 3.12, Prefect 3.9.2, PostgreSQL 17, HTTPX and Psycopg; no new package
-or service. Keep pure calendar/selection logic in `nima.orchestration.refresh`,
+or service. Keep pure calendar/selection logic in `nima.refresh`,
 SQL policy/cycle state in `nima.storage.refresh`, and SDK/CLI integration separate.
 Add migration `src/nima/storage/migrations/0006.sql` and focused tests alongside
 existing workflow tests. Update README and verification evidence after implementation.

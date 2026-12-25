@@ -4,6 +4,8 @@ import math
 from dataclasses import dataclass
 from datetime import date
 
+from nima.refresh import PILOT_DAYS
+
 CONNECTOR_VERSION = "kimdis-contract-v1"
 
 
@@ -56,7 +58,6 @@ class Limits:
 
 
 PILOT_VERSION = "kimdis-refresh-pilot-v1"
-PILOT_DAYS = 7
 PILOT_LIMITS = Limits(max_pages=2, max_attempts=1)
 PILOT_ATTEMPTS = sum(range(1, PILOT_DAYS + 1)) * PILOT_LIMITS.max_pages
 

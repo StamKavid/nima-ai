@@ -2,7 +2,8 @@
 
 from uuid import UUID
 
-from nima.ingestion.config import PILOT_ATTEMPTS, PILOT_DAYS, PILOT_VERSION
+from nima.ingestion.config import PILOT_ATTEMPTS, PILOT_VERSION
+from nima.refresh import PILOT_DAYS
 from nima.storage.connection import Connection
 
 

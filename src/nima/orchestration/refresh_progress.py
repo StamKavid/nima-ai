@@ -4,9 +4,8 @@ from datetime import date, datetime, timedelta
 from typing import cast
 from uuid import UUID
 
-from nima.ingestion.config import PILOT_DAYS
 from nima.orchestration.pipeline import finalize_request
-from nima.orchestration.refresh import select_dates
+from nima.refresh import coverage_day, pilot_end, recent_dates
 from nima.storage.refresh import RefreshSession, RefreshStore, missing_dates
 from nima.storage.refresh_lifecycle import policy_links, retirement
 from nima.storage.workflows import RequestStore, WorkflowError, _db
@@ -65,9 +64,9 @@ def reconcile(session: RefreshSession) -> bool:
 def show(store: RefreshStore, policy_id: UUID, day: date) -> dict[str, object]:
     policy = store.options(policy_id)
     compatibility = store.compatibility(policy_id)
-    cutoff = policy.start + timedelta(days=PILOT_DAYS) if policy.pilot else None
-    coverage_day = min(day, cutoff) if cutoff else day
-    end = coverage_day - timedelta(days=1)
+    cutoff = pilot_end(policy.start) if policy.pilot else None
+    covered = coverage_day(policy.start, day, pilot=policy.pilot)
+    end = covered - timedelta(days=1)
     with _db(store.dsn) as connection, connection.transaction():
         connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         state = connection.execute(
@@ -85,7 +84,7 @@ def show(store: RefreshStore, policy_id: UUID, day: date) -> dict[str, object]:
             (policy_id, policy.start, end),
         ).fetchone()
         successful = cast(tuple[int], count)[0]
-        recent_days = select_dates(policy, coverage_day, ())
+        recent_days = recent_dates(policy.start, covered)
         rows = connection.execute(
             "SELECT w.query_date,max(w.source_observed_at),max(c.business_date) "
             "FROM nima.refresh_windows w JOIN nima.refresh_cycles c USING(cycle_id,policy_id) "

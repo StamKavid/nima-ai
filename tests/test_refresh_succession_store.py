@@ -131,7 +131,7 @@ def test_truthy_values_are_not_explicit_boolean_authorization(authorized: bool) 
 def test_database_rejects_unapproved_or_used_or_different_scope_target(
     pg_dsn: str, tmp_path: Path, fault: str
 ) -> None:
-    from nima.orchestration.refresh import Policy
+    from nima.refresh import Policy
     from nima.storage.refresh import RefreshStore
     from tests.test_refresh_store import DAY
 

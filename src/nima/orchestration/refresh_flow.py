@@ -6,8 +6,8 @@ from uuid import UUID
 from prefect import flow
 from prefect.runtime import flow_run
 
-from nima.orchestration.refresh import business_date
 from nima.orchestration.refresh_control import tick
+from nima.refresh import business_date
 from nima.storage.workflows import WorkflowError
 
 

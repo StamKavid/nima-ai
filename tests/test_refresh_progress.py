@@ -14,7 +14,7 @@ from nima.orchestration.pipeline import (
     prepare_request,
     project_request,
 )
-from nima.storage.refresh_progress import reconcile, show
+from nima.orchestration.refresh_progress import reconcile, show
 from tests.test_collection import Clock, body
 from tests.test_refresh_store import DAY, new_policy
 

@@ -13,7 +13,7 @@ from psycopg.types.json import Jsonb
 
 from nima.ingestion.config import CONNECTOR_VERSION, PILOT_LIMITS, PILOT_VERSION, Query
 from nima.intent import IntentError, RefreshIntent, refresh_intent
-from nima.orchestration.refresh import CRON, TIMEZONE, VERSION, Policy, pilot_dates, select_dates
+from nima.refresh import CRON, RECENT_DAYS, TIMEZONE, VERSION, Policy, pilot_dates, select_dates
 from nima.storage.postgres import NORMALIZER_VERSION, Connection
 from nima.storage.refresh_lifecycle import policy_links, retirement
 from nima.storage.refresh_lock import policy_session
@@ -41,10 +41,22 @@ def policy_parameters(policy: Policy) -> dict[str, object]:
         "normalizer_version": NORMALIZER_VERSION,
         "cron": policy.cron if policy.pilot else CRON,
         "timezone": TIMEZONE,
-        "overlap": 7,
+        "overlap": RECENT_DAYS,
         "lag": 1,
         "child_cap": 14,
     }
+
+
+def execution_failure(saved: RefreshIntent) -> str | None:
+    """Why the installed processing and schedule must not execute a saved policy, if at all."""
+    pilot = saved.format_version == PILOT_VERSION
+    return saved.failure(
+        CONNECTOR_VERSION,
+        NORMALIZER_VERSION,
+        PILOT_VERSION if pilot else VERSION,
+        saved.cron if pilot else CRON,
+        TIMEZONE,
+    )
 
 
 def configuration_digest(value: dict[str, object]) -> str:
@@ -143,9 +155,7 @@ class RefreshStore:
     def compatibility(self, policy_id: UUID) -> dict[str, object]:
         saved = self.saved(policy_id)
         pilot = saved.format_version == PILOT_VERSION
-        version = PILOT_VERSION if pilot else VERSION
-        cron = saved.cron if pilot else CRON
-        failure = saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, cron, TIMEZONE)
+        failure = execution_failure(saved)
         return {
             "format_version": saved.format_version,
             "connector_version": saved.connector_version,
@@ -207,9 +217,7 @@ class RefreshSession:
     def require_execution(self) -> None:
         if retirement(self.connection, self.policy_id) is not None:
             raise WorkflowError("policy_retired")
-        version = PILOT_VERSION if self.policy.pilot else VERSION
-        cron = self.policy.cron if self.policy.pilot else CRON
-        failure = self.saved.failure(CONNECTOR_VERSION, NORMALIZER_VERSION, version, cron, TIMEZONE)
+        failure = execution_failure(self.saved)
         if failure:
             raise WorkflowError(failure)
 
