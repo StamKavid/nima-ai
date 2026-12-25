@@ -43,9 +43,10 @@ National coverage, wrongdoing scores, legal identity claims, spend estimates,
 multi-user tenancy, a graph database, a vector store or an AI chat interface. The
 [release contract](specs/SPEC-release-v1.0.md) is the authority on release scope.
 
-## Open questions for the owner
+## Owner answers · 2026-12-25
 
-- **First user.** The company-first roadmap names the bids lead. The release contract
-  names researchers and procurement analysts. This page follows the newer roadmap.
-- **GEMI.** The release contract makes registry data optional. The
-  [v1.0 roadmap](roadmap/v1.0.md) puts it ahead of certifying analytics.
+- **First user.** The bids lead at a Greek SME. This settles the difference between the
+  company-first roadmap and the release contract.
+- **GEMI.** Registry data waits until the first metric certification is recorded.
+- **Sole traders.** Their tax numbers are masked before anyone else sees real data. How to
+  tell a sole trader from a company is still open.

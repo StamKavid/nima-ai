@@ -69,8 +69,9 @@ page before any of those ships.
 ## Open gaps
 
 - **Personal tax numbers.** Any nine-digit Greek supplier identifier can become a key and
-  appear in the dossier, including a sole trader's. A display and retention rule is needed
-  before showing real data to a participant.
+  appear in the dossier, including a sole trader's. The owner decided on 2026-12-25 to mask
+  sole traders before anyone else sees real data. Nothing masks them yet, and the rule for
+  recognising one is not decided.
 - **Branch protection.** `main` had no effective rules when checked on 2026-12-25.
 - **Dependency advisories.** `orjson` 3.13.0, which arrives through Prefect, has four
   published advisories and no fixed release. The owner accepted a temporary exception on
