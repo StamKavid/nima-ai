@@ -15,9 +15,9 @@ from uuid import UUID, uuid4
 import httpx
 import psycopg
 
+from nima.collection.collector import collect
 from nima.dataops.replay import prepare_replay
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
 from nima.ingestion.config import Limits
 from nima.sources.base import (
     DEFAULT_MAX_BYTES,

@@ -43,8 +43,8 @@ def test_pilot_pins_calendar_and_child_limits(pg_dsn: str, tmp_path: Path) -> No
 def test_pilot_restart_cannot_repeat_incomplete_collection(pg_dsn: str, tmp_path: Path) -> None:
     import httpx
 
-    from nima.ingestion.collector import RunError
-    from nima.ingestion.resume import resume
+    from nima.collection.collector import RunError
+    from nima.collection.resume import resume
     from nima.ingestion.transport import CollectionStopped
     from nima.orchestration.pipeline import prepare_request
 

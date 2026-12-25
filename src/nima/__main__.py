@@ -13,6 +13,8 @@ from uuid import UUID
 import httpx
 import psycopg
 
+from nima.collection.collector import RunError, collect
+from nima.collection.resume import resume
 from nima.graph.commands import configure as configure_graph
 from nima.graph.commands import run as run_graph
 from nima.identity import ComparisonError
@@ -23,7 +25,6 @@ from nima.identity.review_inputs import read_report, read_request
 from nima.identity.review_store import review as record_review
 from nima.identity.review_types import ReviewError
 from nima.ingestion.archive import Archive, ArchiveError
-from nima.ingestion.collector import RunError, collect
 from nima.ingestion.config import Limits, Query
 from nima.ingestion.diavgeia_lookup import LookupSource
 from nima.ingestion.diavgeia_lookup import lookup as lookup_decisions
@@ -35,7 +36,6 @@ from nima.ingestion.gemi import (
     validate_inputs,
 )
 from nima.ingestion.gemi import collect as collect_gemi
-from nima.ingestion.resume import resume
 from nima.projections.worker import PROJECTION_VERSION, ProjectionFailure, drain
 from nima.publication import PublicationError
 from nima.sources.diavgeia import (

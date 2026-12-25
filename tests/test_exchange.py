@@ -15,7 +15,7 @@ from tests.test_collection import Clock
 from tests.test_diavgeia_lookup import ADA, lookup, raw
 from tests.test_gemi_collection import SOURCES, good, run
 
-INGESTION = Path(__file__).resolve().parents[1] / "src" / "nima" / "ingestion"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "nima"
 ASK = SourceRequest("GET", "https://source.example/item", {}, None, "application/json")
 SECRET = "synthetic-secret"
 
@@ -44,7 +44,8 @@ def test_only_the_exchange_sends_a_request() -> None:
     senders = {"stream", "send", "request", "get", "post", "build_request"}
     found = {
         (path.name, node.func.attr)
-        for path in INGESTION.glob("*.py")
+        for package in ("ingestion", "collection")
+        for path in (SOURCE / package).glob("*.py")
         for node in ast.walk(ast.parse(path.read_text()))
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)

@@ -7,9 +7,9 @@ from uuid import UUID
 
 import httpx
 
+from nima.collection.collector import RunError
+from nima.collection.resume import resume
 from nima.ingestion.archive import Archive, ArchiveError
-from nima.ingestion.collector import RunError
-from nima.ingestion.resume import resume
 from nima.ingestion.transport import Clock, SystemClock
 from nima.orchestration.events import StageEvents, workflow_stage
 from nima.orchestration.pilot_proxy import pilot_client

@@ -15,7 +15,7 @@ when v1.0 is real. Principles: [product](../docs/PRODUCT.md),
 | A2 | One bounded HTTP exchange instead of three copies ([ADR-0007 amendment](../docs/decisions/0007-source-adapter-boundary.md#amendment-2026-12-25)) | Delivered in #283. Every source now sees the same User-Agent |
 | A3 | One place that closes and shapes the analytics readouts ([ADR-0010](../docs/decisions/0010-shared-readout-verification.md)) | Delivered in #284 |
 | A4 | The private publisher is a leaf module, no longer inside `identity` ([ADR-0011](../docs/decisions/0011-publisher-leaf-module.md)) | Delivered in #285 |
-| A5 | One home for the refresh rules, then no package cycle ([ADR-0012](../docs/decisions/0012-refresh-rules-and-package-cycle.md)) | First of two PRs implemented, awaiting merge. Second: move collection and resume out of `ingestion` |
+| A5 | One home for the refresh rules, then no package cycle ([ADR-0012](../docs/decisions/0012-refresh-rules-and-package-cycle.md)) | Rules delivered in #286. Collection package implemented, awaiting merge |
 | A6 | The CI job for the paused egress work | Not started. It conflicts with a recorded decision, so it needs its own owner approval |
 
 ### Evidence, in parallel

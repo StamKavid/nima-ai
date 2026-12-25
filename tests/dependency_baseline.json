@@ -23,11 +23,5 @@
       "nima.sources.kimdis_contracts"
     ]
   ],
-  "package_cycles": [
-    [
-      "nima.ingestion",
-      "nima.intent",
-      "nima.storage"
-    ]
-  ]
+  "package_cycles": []
 }

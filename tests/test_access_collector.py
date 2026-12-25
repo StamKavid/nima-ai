@@ -12,13 +12,13 @@ import psycopg
 import pytest
 from psycopg import sql
 
+from nima.collection.collector import RunError, collect
+from nima.collection.resume import resume
 from nima.dataops import access_audit as aa
 from nima.dataops import access_audit_store as store
 from nima.dataops import access_contract as ac
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import RunError, collect
 from nima.ingestion.config import Limits, Summary
-from nima.ingestion.resume import resume
 from nima.storage.postgres import migrate
 from nima.storage.runs import RunStore
 from tests.test_access_audit_store import apply_printed_grants, new_role

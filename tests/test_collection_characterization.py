@@ -18,8 +18,8 @@ from typing import cast
 
 import httpx
 
+from nima.collection.collector import collect
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
 from nima.ingestion.config import Limits
 from tests.test_collection import QUERY, Clock, body
 

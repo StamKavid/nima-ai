@@ -9,8 +9,8 @@ from pathlib import Path
 import httpx
 import pytest
 
+from nima.collection.collector import collect
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
 from nima.ingestion.config import Limits, Query
 from nima.ingestion.transport import retry_delay
 from tests.test_collection import QUERY, Clock, body

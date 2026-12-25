@@ -11,8 +11,8 @@ import httpx
 import psycopg
 import pytest
 
-from nima.ingestion.collector import RunError
-from nima.ingestion.resume import resume
+from nima.collection.collector import RunError
+from nima.collection.resume import resume
 from nima.storage.postgres import migrate
 from nima.storage.runs import inspect_run
 from tests.test_collection import Clock, body
@@ -23,7 +23,7 @@ import os, signal
 from pathlib import Path
 import httpx
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
+from nima.collection.collector import collect
 from nima.ingestion.config import Limits
 from tests.test_collection import QUERY, Clock, body
 def handle(request):

@@ -8,8 +8,8 @@ import httpx
 import psycopg
 import pytest
 
+from nima.collection.collector import RunError, collect
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import RunError, collect
 from nima.ingestion.config import Limits
 from nima.storage.postgres import CheckpointError, PageStore, migrate
 from nima.storage.runs import inspect_run

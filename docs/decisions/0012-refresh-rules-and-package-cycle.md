@@ -2,8 +2,7 @@
 
 ## Status
 
-Accepted by the owner, 2026-12-25 (architecture review, candidate 5, option B). Step 1 is
-implemented; step 2 is planned.
+Accepted by the owner, 2026-12-25 (architecture review, candidate 5, option B).
 
 ## Context
 
@@ -22,15 +21,21 @@ Step 1:
 - `nima.storage.refresh.execution_failure` is the one compatibility check for saved policies.
 - `refresh_progress` moves from storage to orchestration, because it finishes requests.
 
-Step 2, in its own change: move `collector` and `resume` out of `ingestion`. They are its only
-modules that import storage, so the remaining cycle of `ingestion`, `intent` and `storage`
-ends. `ENGINE_PREFIXES` in `scripts/dependency_graph.py` must cover their new package, or the
-rule against importing a concrete source would stop applying to them.
+Step 2:
+
+- `nima.collection` owns `collector` and `resume`. They were the only `ingestion` modules that
+  import storage, so moving them ends the remaining cycle.
+- `ENGINE_PREFIXES` in `scripts/dependency_graph.py` covers the new package. Without that, the
+  rule against importing a concrete source would have stopped applying to the collector.
+- The check that only `transport.py` sends source requests also covers the new package.
 
 ## Consequences
 
 `nima.intent` keeps its own frozen versions and schedule. This repetition is deliberate: a
 saved policy must stay readable, and be refused with a reason, after the current rules change.
+
+No package cycle is recorded any more, and a test fails if one returns. Two module-level cycles
+remain recorded: `egress.bootstrap`/`gateway` and `kimdis`/`kimdis_contracts`.
 
 Saved policies, their digests, commands and reports are unchanged. Do not install a new
 version on a machine while its seven-day pilot is running.

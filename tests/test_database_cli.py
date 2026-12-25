@@ -8,7 +8,7 @@ import psycopg
 import pytest
 
 from nima.__main__ import main
-from nima.ingestion.collector import RunError
+from nima.collection.collector import RunError
 from tests.test_cli import arguments
 from tests.test_collection import body
 

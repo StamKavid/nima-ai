@@ -11,10 +11,10 @@ import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
 
+from nima.collection.collector import RunError
+from nima.collection.resume import resume
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import RunError
 from nima.ingestion.config import Limits
-from nima.ingestion.resume import resume
 from nima.storage.postgres import CheckpointError, migrate
 from nima.storage.runs import RunBusy, RunStore, inspect_run
 from tests.test_collection import QUERY, Clock, body
