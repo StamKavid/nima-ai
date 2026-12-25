@@ -1,24 +1,20 @@
 """Read, verify against originals, evaluate and privately publish one CPV-by-period readout."""
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import cast
 
 from nima.analytics.cpv_request import CpvRequest, read_cpv_request
 from nima.analytics.metric_readout import (
-    cohort_hash,
-    definition_hash,
-    encode_artifact,
+    exporting,
+    report,
     require_sql_parity,
     selection_label,
+    verifying,
 )
 from nima.analytics.reconcile import ReconciliationError, VerifiedPage, verify_pages
-from nima.analytics.request import RequestError
-from nima.analytics.result import ReadoutError
-from nima.analytics.snapshot import SnapshotError, read_cohort
-from nima.graph.pilot_archive import PilotArchiveError
-from nima.identity import AssessmentError
+from nima.analytics.snapshot import read_cohort
 from nima.identity.artifacts import encode, publish
 from nima.semantics.cpv_period import (
     CpvAssertion,
@@ -30,7 +26,7 @@ from nima.semantics.cpv_period import (
     reference_sql,
     sql_rows,
 )
-from nima.sources.metadata_extract import MetadataError, kimdis_metadata
+from nima.sources.metadata_extract import kimdis_metadata
 
 
 @dataclass(frozen=True)
@@ -137,40 +133,34 @@ def _body(
                 "selection": _selection(observation, result),
             }
         )
-    body = {
-        "version": "nima-cpv-period-v1",
-        "source": "kimdis.contract",
-        "metric": {
-            "definition": policy,
-            "definition_sha256": definition_hash(policy),
-            "result": result.payload(),
-        },
-        "request": request.semantic_payload(),
-        "request_sha256": request.request_sha256,
-        "cohort_sha256": cohort_hash(document),
-        "quality": {
+    return report(
+        "nima-cpv-period-v1",
+        policy,
+        result,
+        request,
+        document,
+        pages,
+        quality={
             "raw_bytes": "verified_against_archived_bytes",
             "cpv": "re_extracted_from_archived_bytes_not_checked_against_taxonomy",
             "coverage": "selected_complete_runs_only",
             "source_current": "not_established",
             "lineage": "record_to_original_not_field_level",
         },
-        "interpretation_limits": [
+        interpretation_limits=[
             "Counts distinct captured contract-publication records, not awards or payments.",
             "A reported CPV code is as published and is not checked against the CPV taxonomy.",
             "The period is the month of the reported submission date, not an effective date.",
             "Selected complete runs do not establish national or market completeness.",
             "Latest observed revisions are not verified source-current revisions.",
         ],
-        "verified_pages": [{**asdict(page), "run_id": str(page.run_id)} for page in pages],
-        "evidence": evidence,
-    }
-    return encode_artifact(body)
+        evidence=evidence,
+    )
 
 
 def prepare_cpv_result(dsn: str, request: CpvRequest) -> PreparedCpvReadout:
     """Reconstruct and validate without publishing or writing SQL/source evidence."""
-    try:
+    with verifying(SemanticError):
         cohort = read_cohort(dsn, request.run_ids)
         pages, bodies = verify_pages(cohort.document, request.archive_bindings)
         observations, cited = _observations(cohort.document, bodies)
@@ -200,18 +190,6 @@ def prepare_cpv_result(dsn: str, request: CpvRequest) -> PreparedCpvReadout:
             observations,
             pages,
         )
-    except ReadoutError:
-        raise
-    except (SnapshotError, ReconciliationError, RequestError) as error:
-        raise ReadoutError(error.reason) from None
-    except PilotArchiveError:
-        raise ReadoutError("analytics_archive") from None
-    except SemanticError:
-        raise ReadoutError("analytics_input") from None
-    except (MetadataError, KeyError, TypeError, ValueError, IndexError):
-        raise ReadoutError("analytics_evidence") from None
-    except OSError:
-        raise ReadoutError("analytics_output") from None
 
 
 def prepare_cpv_readout(dsn: str, request: CpvRequest) -> tuple[bytes, MetricResult]:
@@ -222,16 +200,8 @@ def prepare_cpv_readout(dsn: str, request: CpvRequest) -> tuple[bytes, MetricRes
 
 def export_cpv_readout(dsn: str, request_file: Path, output_directory: Path) -> CpvExport:
     """No network, SQL writes or original repair; validate fully before publication."""
-    try:
+    with exporting():
         request = read_cpv_request(request_file)
         body, result = prepare_cpv_readout(dsn, request)
         digest = publish(output_directory, body)
         return CpvExport(digest, result.coverage.selected_records, len(result.cells), result.status)
-    except RequestError as error:
-        raise ReadoutError(error.reason) from None
-    except AssessmentError as error:
-        raise ReadoutError(
-            "analytics_limit" if error.reason == "assessment_limit" else "analytics_output"
-        ) from None
-    except OSError:
-        raise ReadoutError("analytics_output") from None
