@@ -40,6 +40,7 @@ source (HTTPS)  ->  engine (transport, archive, checkpoint)  ->  adapter (parse)
 - The **engine owns how it is asked and what happens to the answer**: timeouts, size limit,
   identity encoding, user agent, retry and rate limit, archive-before-parse, receipts,
   checkpointing, resume, replay.
+  `Exchange` in `ingestion/transport.py` is the only code there that sends a request.
 - `checked_request` refuses, before any run, file or network call, a URL that is not `https`,
   carries credentials, query or fragment, differs from the declared endpoint, or a GET with a
   body. The refusal text is fixed and never echoes input.

@@ -31,3 +31,16 @@ replays but does not flow onward until a spec names a dataset. Cursor-paged requ
 per-source CLI and machine-comparable licences are deferred with triggers in
 `docs/specs/SPEC-source-neutral-collection.md`. Alternative rejected: a `source` column on runs, which
 needs a migration and gains nothing while `connector_version` identifies the adapter.
+
+## Amendment, 2026-12-25
+
+Accepted by the owner. The decision named the engine as owner of how a request is made, but
+three copies of that code existed: paged collection, GEMI lookups and Diavgeia lookups. Only
+the first identified Nima; the other two sent the HTTP library's default name.
+
+`Exchange` in `ingestion/transport.py` is now the only code in `ingestion` that sends a
+request. It owns pacing, the time and size budgets, identity encoding, the refusal to follow
+redirects, archive-before-parse and one User-Agent for every source. Callers keep their
+receipts, retry rules and the meaning of a status, because those differ by source. A
+credential is passed to `Exchange.send` beside the `SourceRequest`, never inside it, so a
+request can be printed or stored without exposing a key.

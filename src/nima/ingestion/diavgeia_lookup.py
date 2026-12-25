@@ -15,7 +15,8 @@ from pathlib import Path
 import httpx
 
 from nima.ingestion.archive import Archive, ArchiveError
-from nima.ingestion.transport import Clock, CollectionStopped, SystemClock
+from nima.ingestion.transport import Clock, CollectionStopped, Exchange, SystemClock
+from nima.sources.base import SourceRequest
 
 MAX_ADAS = 15
 MAX_BODY = 1024 * 1024
@@ -84,7 +85,7 @@ def lookup(
     limits = limits if limits is not None else LookupLimits()
     clock = clock if clock is not None else SystemClock()
     archive = Archive(archive_dir)
-    deadline = clock.monotonic() + limits.run_timeout
+    exchange = Exchange(client, archive, limits, clock)
     summary = LookupSummary(requested=len(unique))
     receipts: list[dict[str, object]] = []
     outcomes: dict[str, str] = {}
@@ -105,21 +106,9 @@ def lookup(
         manifest["summary"] = asdict(summary)
         archive.write_manifest(run, manifest)
 
-    def remaining() -> float:
-        left = deadline - clock.monotonic()
-        if left <= 0:
-            raise CollectionStopped("time_budget")
-        return left
-
-    previous: float | None = None
     try:
         for ada in unique:
-            if previous is not None:
-                pause = max(0.0, 60 / limits.requests_per_minute - (clock.monotonic() - previous))
-                if pause >= remaining():
-                    raise CollectionStopped("time_budget")
-                clock.sleep(pause)
-            remaining()
+            exchange.pace()
             receipt: dict[str, object] = {
                 "ada": ada,
                 "state": "started",
@@ -128,49 +117,22 @@ def lookup(
             }
             receipts.append(receipt)
             save()  # The pending attempt is persisted before the request.
-            previous = clock.monotonic()
             try:
-                with client.stream(
-                    "GET",
-                    urls[ada],
-                    headers={"Accept": "application/json", "Accept-Encoding": "identity"},
-                    timeout=min(limits.request_timeout, remaining()),
-                    follow_redirects=False,
-                ) as response:
-                    receipt["status"] = response.status_code
-                    if response.headers.get("content-encoding", "identity").strip().lower() != (
-                        "identity"
-                    ):
-                        raise CollectionStopped("unsupported_encoding")
-                    body = bytearray()
-                    for chunk in response.iter_bytes():
-                        remaining()
-                        if len(body) + len(chunk) > limits.max_bytes:
-                            raise CollectionStopped("response_size")
-                        body.extend(chunk)
-                    raw = bytes(body)
-                    receipt.update(
-                        sha256=archive.store(raw),
-                        bytes=len(raw),
-                        body_complete=True,
-                        observed_at=datetime.now(UTC).isoformat(),
-                    )
-                    status = response.status_code
-            except (httpx.TransportError, httpx.DecodingError):
-                receipt["failure"] = "transport"
-                raise CollectionStopped("transport") from None
+                answer = exchange.send(
+                    SourceRequest("GET", urls[ada], {}, None, "application/json"), receipt
+                )
             except CollectionStopped as stop:
                 receipt["failure"] = str(stop)
                 raise
             finally:
                 receipt.update(state="finished", finished_at=datetime.now(UTC).isoformat())
                 save()
-            if status == 404:
+            if answer.status == 404:
                 outcomes[ada] = "not_found_at_observation"
                 summary.not_found += 1
-            elif status == 200:
+            elif answer.status == 200:
                 try:
-                    facts = source.summarize(raw, ada, limits.max_bytes)
+                    facts = source.summarize(answer.body, ada, limits.max_bytes)
                 except source.invalid as bad:
                     archive.append(
                         run,
@@ -186,7 +148,7 @@ def lookup(
                     outcomes[ada] = "found"
                     summary.found += 1
             else:
-                raise CollectionStopped(f"http_{status}")
+                raise CollectionStopped(f"http_{answer.status}")
             save()
         summary.collection_complete = True  # every requested ADA has an outcome
         summary.status = "quarantined" if summary.quarantined else "complete"
