@@ -309,6 +309,25 @@ def test_export_failures_never_fake_success(
         adapter.export_buyer_acceptance("fixture", selection, report, output)
 
 
+def test_export_reports_the_policy_that_was_applied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.buyer_acceptance_samples import request_file
+
+    request, fresh = producer((observation(),))
+    monkeypatch.setattr(adapter, "prepare_buyer_result", lambda *_: fresh)
+    output = tmp_path / "output"
+    exported = adapter.export_buyer_acceptance(
+        "fixture",
+        request_file(request, tmp_path / "request.json"),
+        subject(tmp_path / "reports", fresh.body),
+        output,
+    )
+    sidecar = json.loads((output / f"{exported.artifact_sha256}.json").read_bytes())
+    assert exported.policy_sha256 == sidecar["policy"]["definition_sha256"]
+    assert exported.policy_sha256 == sidecar["assessment"]["policy_sha256"]
+
+
 @pytest.mark.parametrize(
     "case",
     [

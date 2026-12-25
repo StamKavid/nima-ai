@@ -8,7 +8,6 @@ from nima.analytics.buyer_request import BuyerRequest, decode_buyer_request, rea
 from nima.analytics.metric_readout import cohort_hash, selection_label
 from nima.analytics.result import MAX_RESULT_BYTES, ReadoutError
 from nima.contracts import acceptance as policy
-from nima.contracts.acceptance_history import POLICY_SHA256
 from nima.contracts.u3_profiles import resolve_profile
 from nima.dataops.acceptance_files import AcceptanceError
 from nima.dataops.captured_report import (
@@ -356,6 +355,4 @@ def export_buyer_acceptance(
         request = read_request_file(request_file, output_directory, read_buyer_request)
         prepared = prepare_buyer_acceptance(dsn, request, report)
         digest = published(lambda: publish(output_directory, prepared.body))
-    return BuyerAcceptanceExport(
-        digest, prepared.subject_sha256, prepared.assessment.status, POLICY_SHA256
-    )
+    return BuyerAcceptanceExport.of(digest, prepared)
