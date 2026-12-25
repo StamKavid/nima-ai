@@ -20,6 +20,22 @@ from tests.change_acceptance_samples import captures, producer, request_file
 from tests.test_citation_acceptance import subject
 
 
+def test_stored_query_must_match_the_compared_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request, fresh = producer(*captures())
+    cohort = json.loads(cast(str, fresh.cohort_json))
+    cohort["runs"][0]["query"] = {"changed": "after comparison"}
+    body = json.loads(fresh.body)
+    body["cohort_sha256"] = cohort_hash(cohort)
+    fresh = replace(fresh, body=encode(body), cohort_json=encode(cohort).decode())
+    monkeypatch.setattr(adapter, "prepare_change_result", lambda *_: fresh)
+    with pytest.raises(ChangeAcceptanceError, match="^acceptance_contract$"):
+        adapter.prepare_change_acceptance(
+            "fixture", request, subject(tmp_path / "reports", fresh.body)
+        )
+
+
 @pytest.mark.parametrize(
     "fault",
     [
