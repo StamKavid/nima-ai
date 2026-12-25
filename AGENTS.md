@@ -45,14 +45,16 @@ decisions. The upstream project policy was not copied into this repository.
 
 ## Git identity
 
-For this user's automation, authenticated pushes and commit attribution must use
-`StamKavid`. Configure repository-local Git identity with
-`69797374+StamKavid@users.noreply.github.com`; do not inherit an unverified global
-email or change global settings. Check `git var GIT_AUTHOR_IDENT`,
-`git var GIT_COMMITTER_IDENT`, and the authenticated GitHub login before committing.
-After the first push, verify GitHub's resolved author/committer accounts. Other
-contributors and dependency bots retain their own legitimate attribution.
-Published history correction needs a content-identical preview and user approval.
+The owner decided on 2026-12-25 that commits made by Claude Code sessions are authored and
+signed as `Claude <noreply@anthropic.com>`, so GitHub shows them as Verified. Configure that
+identity in the repository only; do not change global settings or turn signing off. The owner's
+own commits, other contributors and dependency bots keep their own attribution.
+
+Pushes and pull requests still go through the owner's authorized GitHub access. Check
+`git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` before committing, and after the
+first push confirm that GitHub reports the commit as verified. Commits already published as
+`StamKavid` stay as they are: correcting published history needs a content-identical preview
+and user approval.
 
 ## Data integrity
 
