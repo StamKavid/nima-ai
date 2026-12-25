@@ -23,7 +23,6 @@ from nima.dataops.captured_report import (
 )
 from nima.dataops.data_fitness import (
     CHECKS,
-    MAX_ACCEPTANCE_BYTES,
     AcceptanceExport,
     PreparedAcceptance,
     Statement,
@@ -39,6 +38,9 @@ from nima.dataops.data_fitness import (
     rows,
     seal,
     text,
+)
+from nima.dataops.data_fitness import (
+    MAX_ACCEPTANCE_BYTES as MAX_ACCEPTANCE_BYTES,
 )
 from nima.identity.artifacts import encode, publish
 from nima.semantics.observed_change import CapturedVersion, MetricResult, sql_rows

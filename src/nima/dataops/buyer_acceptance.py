@@ -23,7 +23,9 @@ from nima.dataops.captured_report import (
     single_capture_facts,
 )
 from nima.dataops.data_fitness import (
-    MAX_ACCEPTANCE_BYTES,
+    MAX_ACCEPTANCE_BYTES as MAX_ACCEPTANCE_BYTES,
+)
+from nima.dataops.data_fitness import (
     AcceptanceExport,
     PreparedAcceptance,
     Statement,

@@ -18,7 +18,6 @@ from nima.contracts.history import valid_digest
 from nima.dataops.acceptance_files import AcceptanceError
 from nima.dataops.data_fitness import (
     CHECKS,
-    MAX_ACCEPTANCE_BYTES,
     AcceptanceExport,
     PreparedAcceptance,
     Statement,
@@ -36,6 +35,9 @@ from nima.dataops.data_fitness import (
     requested,
     seal,
     text,
+)
+from nima.dataops.data_fitness import (
+    MAX_ACCEPTANCE_BYTES as MAX_ACCEPTANCE_BYTES,
 )
 from nima.identity.artifacts import publish
 from nima.semantics.citations import MAX_OUTPUT_BYTES, OUTCOMES, CitationResult
