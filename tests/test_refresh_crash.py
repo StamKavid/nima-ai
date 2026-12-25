@@ -10,7 +10,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from nima.storage.refresh_progress import reconcile, show
+from nima.orchestration.refresh_progress import reconcile, show
 from tests.test_refresh_progress import finish
 from tests.test_refresh_store import DAY, new_policy
 from tests.test_workflow_engine import stop, wait
@@ -21,7 +21,7 @@ from pathlib import Path
 from uuid import UUID
 import psycopg
 from nima.storage.refresh import RefreshStore
-from nima.storage.refresh_progress import reconcile
+from nima.orchestration.refresh_progress import reconcile
 def pause():
     Path(os.environ['NIMA_REFRESH_READY']).write_text('ready')
     signal.pause()

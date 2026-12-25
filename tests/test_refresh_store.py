@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import psycopg
 import pytest
 
-from nima.orchestration.refresh import Policy
+from nima.refresh import Policy
 from nima.storage.postgres import migrate
 from nima.storage.refresh import RefreshStore
 from nima.storage.workflows import RequestStore, WorkflowError

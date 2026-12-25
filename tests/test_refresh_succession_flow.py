@@ -12,9 +12,9 @@ import pytest
 from nima.__main__ import main
 from nima.ingestion.resume import resume
 from nima.orchestration.pipeline import prepare_request
+from nima.orchestration.refresh_progress import reconcile, show
 from nima.storage.refresh import RefreshStore
 from nima.storage.refresh_lifecycle import retire
-from nima.storage.refresh_progress import reconcile, show
 from nima.storage.refresh_succession import supersede
 from nima.storage.workflows import RequestStore, WorkflowError
 from tests.test_collection import Clock, body
@@ -151,7 +151,7 @@ def test_expired_generation_stays_failed_while_new_observation_reconciles(
 def test_lineage_uses_the_read_snapshot_and_never_traverses_a_chain(
     pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nima.storage import refresh_progress
+    from nima.orchestration import refresh_progress
     from nima.storage.connection import Connection
     from nima.storage.refresh_lifecycle import policy_links
 

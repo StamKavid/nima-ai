@@ -102,8 +102,8 @@ def test_complete_today_with_verified_empty_capture_can_pass(
 ) -> None:
     from datetime import UTC, datetime, timedelta
 
-    from nima.orchestration.refresh import business_date
-    from nima.storage.refresh_progress import reconcile
+    from nima.orchestration.refresh_progress import reconcile
+    from nima.refresh import business_date
     from tests.test_refresh_progress import finish
     from tests.test_refresh_store import new_policy
 

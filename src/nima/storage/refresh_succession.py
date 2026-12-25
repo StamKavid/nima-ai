@@ -6,7 +6,7 @@ from psycopg.types.json import Jsonb
 
 from nima.ingestion.config import PILOT_VERSION
 from nima.intent import IntentError, refresh_intent
-from nima.orchestration.refresh import Policy
+from nima.refresh import Policy
 from nima.storage.connection import Connection
 from nima.storage.refresh import configuration_digest, policy_parameters
 from nima.storage.refresh_lifecycle import policy_links, retirement

@@ -80,8 +80,8 @@ def test_historical_request_stays_visible_but_cannot_dispatch_or_take_source_lea
 def test_old_refresh_policy_is_inspectable_and_pausable_but_cannot_activate(
     pin: str, pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from nima.orchestration.refresh_progress import show
     from nima.storage import refresh
-    from nima.storage.refresh_progress import show
     from tests.test_refresh_store import DAY, new_policy
 
     store, policy_id = new_policy(pg_dsn, tmp_path / "raw")

@@ -12,11 +12,11 @@ from prefect.client.orchestration import PrefectClient
 from prefect.client.schemas.schedules import IntervalSchedule, RRuleSchedule
 
 from nima.orchestration import refresh_control
-from nima.orchestration.refresh import Policy, business_date
 from nima.orchestration.refresh_control import change_schedule, tick
+from nima.orchestration.refresh_progress import show
+from nima.refresh import Policy, business_date
 from nima.storage.refresh import RefreshStore
 from nima.storage.refresh_lifecycle import retire
-from nima.storage.refresh_progress import show
 from nima.storage.workflows import WorkflowError
 from tests.test_workflow_engine import engine as engine
 from tests.test_workflow_engine import runner, stop, wait

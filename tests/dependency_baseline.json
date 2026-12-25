@@ -27,8 +27,6 @@
     [
       "nima.ingestion",
       "nima.intent",
-      "nima.orchestration",
-      "nima.projections",
       "nima.storage"
     ]
   ]

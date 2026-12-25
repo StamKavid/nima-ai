@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from nima.dataops.health import HealthError, HealthResult
-from nima.ingestion.config import PILOT_ATTEMPTS, PILOT_DAYS, PILOT_LIMITS
-from nima.orchestration.refresh import business_date
+from nima.ingestion.config import PILOT_ATTEMPTS, PILOT_LIMITS
 from nima.publication import encode
+from nima.refresh import business_date, coverage_day, pilot_end, recent_dates
 from nima.workflows.recovery import RecoveryBudget
 
 
@@ -71,13 +71,6 @@ def validate_ages(tick: int, observation: int) -> None:
         raise HealthError("refresh_health_configuration")
 
 
-def recent_dates(start: date, day: date) -> tuple[date, ...]:
-    return tuple(
-        date.fromordinal(n)
-        for n in range(max(start.toordinal(), day.toordinal() - 7), day.toordinal())
-    )
-
-
 def _iso(value: datetime | None) -> str | None:
     if value is not None and value.utcoffset() is None:
         raise HealthError("refresh_health_evidence")
@@ -107,16 +100,17 @@ def assess(
     s = sample
     _iso(s.sampled_at)
     day = business_date(s.sampled_at)
-    last_pilot_day = s.start + timedelta(days=PILOT_DAYS) if s.pilot_attempts is not None else None
-    coverage_day = min(day, last_pilot_day) if last_pilot_day else day
-    due = recent_dates(s.start, coverage_day)
+    pilot = s.pilot_attempts is not None
+    last_pilot_day = pilot_end(s.start) if pilot else None
+    covered = coverage_day(s.start, day, pilot=pilot)
+    due = recent_dates(s.start, covered)
     if (
         s.state not in {"enabled", "paused", "pending"}
         or [r.query_date for r in s.recent] != list(due)
-        or not 0 <= s.missing_days <= max(0, (coverage_day - s.start).days)
+        or not 0 <= s.missing_days <= max(0, (covered - s.start).days)
         or len(s.oldest_missing) != min(7, s.missing_days)
         or tuple(sorted(set(s.oldest_missing))) != s.oldest_missing
-        or any(not s.start <= d < coverage_day for d in s.oldest_missing)
+        or any(not s.start <= d < covered for d in s.oldest_missing)
     ):
         raise HealthError("refresh_health_evidence")
     flags: set[str] = set()
@@ -244,7 +238,7 @@ def assess(
             },
             "coverage": {
                 "start": s.start.isoformat(),
-                "through": (coverage_day - timedelta(days=1)).isoformat(),
+                "through": (covered - timedelta(days=1)).isoformat(),
                 "missing_days": s.missing_days,
                 "oldest_missing_dates": [d.isoformat() for d in s.oldest_missing],
             },

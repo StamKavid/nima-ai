@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from nima.orchestration.refresh import Policy, business_date, select_dates
+from nima.refresh import Policy, business_date, select_dates
 
 
 @pytest.mark.parametrize(

@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import pytest
 
-from nima.orchestration.refresh import Policy, business_date
+from nima.refresh import Policy, business_date
 from nima.storage.postgres import migrate
 from nima.storage.refresh import RefreshStore
 from nima.storage.workflows import RequestStore, WorkflowError
@@ -141,7 +141,7 @@ def test_pilot_sequential_completion_and_cutoff(
     from nima.dataops.refresh_health_store import read_snapshot
     from nima.orchestration import pipeline
     from nima.orchestration.refresh_pilot import run_day
-    from nima.storage.refresh_progress import show
+    from nima.orchestration.refresh_progress import show
     from tests.test_collection import Clock, body
 
     migrate(pg_dsn)

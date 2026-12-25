@@ -13,9 +13,9 @@ import psycopg
 import pytest
 
 from nima.orchestration.recovery import recover_child
-from nima.orchestration.refresh import Policy
+from nima.orchestration.refresh_progress import reconcile, show
+from nima.refresh import Policy
 from nima.storage.refresh import RefreshStore
-from nima.storage.refresh_progress import reconcile, show
 from nima.storage.workflows import RequestStore
 from tests.test_refresh_store import DAY
 from tests.test_workflow_engine import engine as engine

@@ -12,8 +12,8 @@ import pytest
 
 from nima.__main__ import main
 from nima.orchestration import dispatch, recovery, refresh_control
+from nima.orchestration.refresh_progress import show
 from nima.storage.refresh_lifecycle import retire
-from nima.storage.refresh_progress import show
 from nima.storage.workflows import RequestStore, WorkflowError
 from tests.test_collection import QUERY
 from tests.test_refresh_recovery_control import child, configuration
@@ -149,7 +149,7 @@ def test_inspection_keeps_one_snapshot_across_concurrent_retirement(
 ) -> None:
     from datetime import date
 
-    from nima.storage import refresh_progress
+    from nima.orchestration import refresh_progress
     from nima.storage.connection import Connection
     from nima.storage.refresh import missing_dates
 
