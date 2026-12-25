@@ -11,7 +11,7 @@ from nima.analytics.request import ReadoutRequest
 from nima.analytics.result import build_result
 from nima.analytics.snapshot import ReadoutSnapshot
 from nima.graph.pilot_archive import ArchiveBinding
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.semantics import participation as model
 from tests.test_semantics import TAX
 

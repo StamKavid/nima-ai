@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from nima.dataops.health import HealthError, HealthResult
-from nima.identity.artifacts import encode
 from nima.ingestion.config import PILOT_ATTEMPTS, PILOT_DAYS, PILOT_LIMITS
 from nima.orchestration.refresh import business_date
+from nima.publication import encode
 from nima.workflows.recovery import RecoveryBudget
 
 

@@ -14,7 +14,7 @@ from nima.dataops import access_audit as aa
 from nima.dataops import access_cli as cli
 from nima.dataops import access_contract as ac
 from nima.dataops.health import HealthError
-from nima.identity import AssessmentError
+from nima.publication import PublicationError
 from nima.storage.postgres import migrate
 from tests.test_access_audit import clean
 from tests.test_access_audit_store import apply_printed_grants, new_role
@@ -202,7 +202,7 @@ def test_failures_use_fixed_codes_and_never_publish_or_leak(
     assert events(err)[-1]["reason"] == reason
 
 
-@pytest.mark.parametrize("error", [OSError("/private/path"), AssessmentError("assessment_limit")])
+@pytest.mark.parametrize("error", [OSError("/private/path"), PublicationError("assessment_limit")])
 def test_output_failure_is_fixed_and_exposes_nothing(
     environment: None,
     monkeypatch: pytest.MonkeyPatch,

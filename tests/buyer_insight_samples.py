@@ -48,7 +48,7 @@ def certified(
     import json
 
     from nima.analytics.metric_readout import definition_hash
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     report, sidecar = json.loads(parent), json.loads(fresh.body)
     report["metric"]["definition"]["status"] = "certified"

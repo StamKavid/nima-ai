@@ -312,7 +312,7 @@ def test_unknown_snapshot_format_does_not_look_like_no_match(pg_dsn: str, tmp_pa
 
     from psycopg.types.json import Jsonb
 
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     root = tmp_path / "archive"
     run = kimdis_run(pg_dsn, root)

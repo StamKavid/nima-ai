@@ -18,7 +18,7 @@ from nima.dataops.citation_acceptance import (
     export_citation_acceptance,
     prepare_citation_acceptance,
 )
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.storage.connection import connect
 from tests.test_analytics_snapshot import reader, state
 from tests.test_citation_acceptance import subject

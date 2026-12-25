@@ -15,7 +15,7 @@ from typing import Protocol, cast
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import ParseError, iterparse
 
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.sources.metadata_extract import MetadataError
 
 VERSION = "cpv-reference-v1"

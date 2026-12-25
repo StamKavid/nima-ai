@@ -20,9 +20,9 @@ from nima.dataops.buyer_acceptance import (
     prepare_buyer_acceptance,
 )
 from nima.graph.pilot_archive import ArchiveBinding
-from nima.identity.artifacts import encode
 from nima.ingestion.archive import Archive
 from nima.ingestion.config import Limits, Summary
+from nima.publication import encode
 from nima.storage.connection import connect
 from nima.storage.postgres import migrate
 from nima.storage.runs import RunStore

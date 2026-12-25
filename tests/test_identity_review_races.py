@@ -11,7 +11,6 @@ import psycopg
 import pytest
 
 from nima.identity import review_evidence, review_store
-from nima.identity.artifacts import encode
 from nima.identity.review_inputs import decode_request
 from nima.identity.review_state import fold_events
 from nima.identity.review_types import (
@@ -22,6 +21,7 @@ from nima.identity.review_types import (
     ReviewRequest,
     ReviewSubject,
 )
+from nima.publication import encode
 from nima.storage.postgres import Connection
 from tests.test_identity_review_accept import ledger, request
 from tests.test_identity_review_evidence import report, seed_report

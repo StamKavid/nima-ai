@@ -18,8 +18,7 @@ from nima.dataops.buyer_acceptance import (
     PreparedBuyerAcceptance,
     prepare_buyer_acceptance,
 )
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
+from nima.publication import PublicationError, encode, publish
 from nima.semantics.parties import buyer_key
 
 FORMAT = "nima-buyer-participation-insight-v1"
@@ -143,7 +142,7 @@ def _compose(
         return _render(request, report, sidecar, fresh)
     except InsightError:
         raise
-    except AssessmentError:
+    except PublicationError:
         raise InsightError("insight_limit") from None
     except (ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError):
         raise InsightError("insight_contract") from None
@@ -333,6 +332,6 @@ def export_buyer_insight(
     prepared = prepare_buyer_insight(dsn, request, report)
     try:
         digest = publish(output_dir, prepared.body)
-    except (OSError, AssessmentError):
+    except (OSError, PublicationError):
         raise InsightError("insight_output") from None
     return InsightExport(digest, prepared.status, prepared.subject_sha256)

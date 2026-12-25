@@ -10,10 +10,10 @@ from uuid import uuid4
 import pytest
 
 from nima.identity import review_export, review_snapshot, review_store
-from nima.identity.artifacts import encode, publish
 from nima.identity.review_inputs import decode_report
 from nima.identity.review_state import fold_events
 from nima.identity.review_types import ReviewError, ReviewSubject
+from nima.publication import encode, publish
 from nima.storage.postgres import Connection, _connect
 from tests.test_identity_review_accept import request
 from tests.test_identity_review_evidence import seed_report
@@ -60,10 +60,10 @@ def test_exact_export_byte_limit_precedes_publication(
     snapshot = unreviewed()
     body = encode(review_export.build_resolution(snapshot))
     monkeypatch.setattr(review_export, "read_snapshot", lambda *args, **kwargs: snapshot)
-    monkeypatch.setattr("nima.identity.artifacts.MAX_REPORT_BYTES", len(body))
+    monkeypatch.setattr("nima.publication.MAX_REPORT_BYTES", len(body))
     result = review_export.export_resolution("unused", snapshot.report, tmp_path / "exact")
     assert (tmp_path / "exact" / (str(result["report_sha256"]) + ".json")).read_bytes() == body
-    monkeypatch.setattr("nima.identity.artifacts.MAX_REPORT_BYTES", len(body) - 1)
+    monkeypatch.setattr("nima.publication.MAX_REPORT_BYTES", len(body) - 1)
     with pytest.raises(ReviewError, match="^review_limit$"):
         review_export.export_resolution("unused", snapshot.report, tmp_path / "too-large")
     assert not (tmp_path / "too-large").exists()
@@ -152,7 +152,7 @@ def test_output_bounds_and_tampered_artifact_fail_without_replacing_it(
     parsed = seed_report(pg_dsn, tmp_path)
     output = tmp_path / "exports"
     with monkeypatch.context() as patch:
-        patch.setattr("nima.identity.artifacts.MAX_REPORT_BYTES", 1)
+        patch.setattr("nima.publication.MAX_REPORT_BYTES", 1)
         # In-memory report validation uses the same bounded canonical encoder.
         with pytest.raises(ReviewError, match="^review_limit$"):
             review_export.export_resolution(pg_dsn, parsed, output)

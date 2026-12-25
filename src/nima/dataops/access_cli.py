@@ -14,8 +14,7 @@ from nima.dataops.access_contract import ContractError, get_profile
 from nima.dataops.access_grants import GrantError, render_grants
 from nima.dataops.health import HealthError
 from nima.dataops.health_store import validate_path
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
+from nima.publication import PublicationError, encode, publish
 
 REPORT_VERSION = "access-audit-v1"
 
@@ -78,7 +77,7 @@ def run_audit(argv: list[str]) -> int:
         reason = str(error)
     except AuditError:
         reason = "access_audit_evidence"
-    except (AssessmentError, OSError):
+    except (PublicationError, OSError):
         reason = "access_audit_output"
     except KeyboardInterrupt:
         reason = "access_audit_interrupted"

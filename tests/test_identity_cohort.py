@@ -12,11 +12,11 @@ from psycopg.abc import Params
 from psycopg.pq import TransactionStatus
 from psycopg.sql import SQL, Composed
 
-from nima.identity import MAX_REPORT_BYTES, AssessmentError
-from nima.identity.artifacts import encode
+from nima.identity import AssessmentError
 from nima.identity.cohort import read_cohort, read_cohort_in_transaction
 from nima.identity.report import build_report
 from nima.projections.worker import PROJECTION_VERSION, drain
+from nima.publication import MAX_REPORT_BYTES, encode
 from nima.storage.postgres import Connection, _connect
 from tests.test_collection import QUERY, body
 from tests.test_identity_report import seed

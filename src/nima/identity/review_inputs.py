@@ -10,14 +10,7 @@ from typing import NoReturn, cast
 from uuid import UUID
 
 from nima.evidence import EvidenceError, artifacts
-from nima.identity import (
-    MAX_COMPARISON_MENTIONS,
-    MAX_REGISTRY_OBSERVATIONS,
-    MAX_REPORT_BYTES,
-    AssessmentError,
-    ComparisonError,
-)
-from nima.identity.artifacts import encode
+from nima.identity import MAX_COMPARISON_MENTIONS, MAX_REGISTRY_OBSERVATIONS, ComparisonError
 from nima.identity.registry_cohort import (
     ComparisonCohort,
     ImportEvidence,
@@ -41,6 +34,7 @@ from nima.identity.review_types import (
 )
 from nima.ingestion.config import CONNECTOR_VERSION
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import MAX_REPORT_BYTES, PublicationError, encode
 from nima.sources.gemi import NORMALIZER_VERSION as GEMI_VERSION
 from nima.sources.gemi import registry_number
 from nima.storage.gemi import IMPORT_VERSION
@@ -412,7 +406,7 @@ def decode_report(body: bytes) -> ReviewReport:
         if encode(build_report(cohort)) != body:
             raise ReviewError("review_input")
         return ReviewReport(hashlib.sha256(body).hexdigest(), cohort)
-    except (KeyError, ValueError, ComparisonError, AssessmentError, RecursionError):
+    except (KeyError, ValueError, ComparisonError, PublicationError, RecursionError):
         raise ReviewError("review_input") from None
 
 

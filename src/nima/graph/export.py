@@ -6,10 +6,9 @@ from uuid import UUID
 from nima.graph import GraphError
 from nima.graph.build import build_graph
 from nima.graph.snapshot import read_snapshot
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
 from nima.identity.review_state import MAX_REVIEW_EVENTS
 from nima.identity.review_types import ReviewReport
+from nima.publication import PublicationError, encode, publish
 
 
 def export_graph(
@@ -26,11 +25,11 @@ def export_graph(
     try:
         graph = build_graph(snapshot, entity_id=entity_id)
         body = encode(graph)
-    except AssessmentError:
+    except PublicationError:
         raise GraphError("graph_limit") from None
     try:
         digest = publish(output, body)
-    except (AssessmentError, OSError, ValueError):
+    except (PublicationError, OSError, ValueError):
         raise GraphError("graph_output") from None
     return {
         "status": "complete",

@@ -5,11 +5,10 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import TypedDict
 
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
 from nima.identity.registry_report import build_report
 from nima.identity.review_snapshot import ResolutionSnapshot, read_snapshot
 from nima.identity.review_types import REVIEW_POLICY_VERSION, ReviewError, ReviewReport
+from nima.publication import PublicationError, encode, publish
 
 
 class Resolution(TypedDict):
@@ -128,11 +127,11 @@ def export_resolution(
     try:
         data = build_resolution(snapshot)
         body = encode(data)
-    except AssessmentError:
+    except PublicationError:
         raise ReviewError("review_limit") from None
     try:
         digest = publish(output, body)
-    except (AssessmentError, OSError, ValueError):
+    except (PublicationError, OSError, ValueError):
         raise ReviewError("review_output") from None
     return {
         "status": "complete",

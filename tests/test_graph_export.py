@@ -11,13 +11,14 @@ from uuid import UUID
 
 import pytest
 
+from nima import publication as artifacts
 from nima.graph import GraphError, export, snapshot
 from nima.graph.build import InvestigationGraph, build_graph
 from nima.graph.snapshot import GraphSnapshot
-from nima.identity import artifacts, review_store
-from nima.identity.artifacts import encode, publish
+from nima.identity import review_store
 from nima.identity.registry_cohort import read_comparison_cohort
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import encode, publish
 from nima.storage.postgres import Connection, _connect
 from tests.test_graph_support import database_snapshot
 from tests.test_identity_report import seed

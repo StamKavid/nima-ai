@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from nima.evidence import artifacts
-from nima.identity import AssessmentError
+from nima.publication import PublicationError
 from nima.views import buyer_evidence as view
 from nima.views import html
 from nima.views.request import ViewError
@@ -31,7 +31,7 @@ def config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.mark.parametrize(
     "error,reason",
     [
-        (AssessmentError("assessment_limit"), "limit"),
+        (PublicationError("assessment_limit"), "limit"),
         (ViewError("view_limit"), "limit"),
         (KeyError("private"), "contract"),
         (OSError("private"), "contract"),

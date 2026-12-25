@@ -42,7 +42,7 @@ from nima.dataops.data_fitness import (
     text,
     texts,
 )
-from nima.identity.artifacts import encode, publish
+from nima.publication import encode, publish
 from nima.semantics.participation import MetricResult
 
 FORMAT = "nima-participation-acceptance-v1"

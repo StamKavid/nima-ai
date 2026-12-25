@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from nima.identity.artifacts import encode
+from nima.publication import encode
 
 VERSION = "dataops-health-v1"
 

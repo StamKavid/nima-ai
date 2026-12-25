@@ -8,14 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from nima.identity import AssessmentError
-from nima.identity.artifacts import publish
+from nima.publication import PublicationError, publish
 from tests.test_postgres_crash import wait_until
 
 WORKER = """
 import os, signal
 from pathlib import Path
-from nima.identity.artifacts import publish
+from nima.publication import publish
 original = os.link
 def boundary(*args, **kwargs):
     if not args[1].endswith('.json'):
@@ -75,6 +74,6 @@ def test_relative_output_cannot_write_inside_git_internals(
     internal = tmp_path / ".git"
     internal.mkdir(mode=0o700)
     monkeypatch.chdir(internal)
-    with pytest.raises(AssessmentError, match="output_path"):
+    with pytest.raises(PublicationError, match="output_path"):
         publish(Path("reports"), b'{"synthetic":true}')
     assert not (internal / "reports").exists()

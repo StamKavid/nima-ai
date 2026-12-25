@@ -12,10 +12,10 @@ from uuid import UUID
 
 from nima.graph import GraphError
 from nima.graph.snapshot import MAX_OCCURRENCES, ContractKey, GraphSnapshot
-from nima.identity import MAX_REGISTRY_OBSERVATIONS, AssessmentError
-from nima.identity.artifacts import encode
+from nima.identity import MAX_REGISTRY_OBSERVATIONS
 from nima.identity.review_export import Resolution, build_resolution
 from nima.identity.review_state import MAX_REVIEW_EVENTS
+from nima.publication import PublicationError, encode
 
 MAX_NODES = 600
 MAX_EDGES = 500
@@ -150,7 +150,7 @@ def build_graph(snapshot: GraphSnapshot, *, entity_id: UUID | None = None) -> In
         raise ValueError("graph_configuration")
     try:
         return _build(snapshot, entity_id)
-    except AssessmentError:
+    except PublicationError:
         raise GraphError("graph_limit") from None
     except (KeyError, TypeError, ValueError, AttributeError):
         raise GraphError("graph_state") from None

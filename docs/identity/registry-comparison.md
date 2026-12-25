@@ -199,7 +199,7 @@ dependencies and CI gates. Pure comparison belongs in `nima.identity.registry_po
 shared snapshot reads in `nima.identity.registry_cohort`, report/publication in
 `nima.identity.registry_report`, tests in `tests/test_registry_*.py`, and routing
 in the existing identities CLI. Reuse `identity.policy`, `identity.cohort` and
-`identity.artifacts`. This is one increment of the existing entity-resolution
+`nima.publication`. This is one increment of the existing entity-resolution
 module, with no graph/model module bundled into it.
 
 Use typed immutable values, explicit unknowns, parameterized SQL, Ruff and strict

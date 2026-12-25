@@ -12,9 +12,9 @@ import pytest
 from nima.__main__ import main
 from nima.graph import GraphError, commands
 from nima.identity import review_store
-from nima.identity.artifacts import encode
 from nima.identity.registry_report import build_report
 from nima.identity.review_types import ReviewError
+from nima.publication import encode
 from nima.storage.postgres import MigrationError
 from tests.test_graph_support import database_snapshot
 from tests.test_identity_review_accept import request

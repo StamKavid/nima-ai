@@ -7,10 +7,10 @@ from pathlib import Path
 from typing import TypedDict
 from uuid import UUID
 
-from nima.identity import POLICY_VERSION, AssessmentError
-from nima.identity.artifacts import encode, publish
+from nima.identity import POLICY_VERSION
 from nima.identity.cohort import read_cohort
 from nima.identity.policy import Occurrence, evaluate
+from nima.publication import PublicationError, encode, publish
 
 
 class AssessedOccurrence(Occurrence):
@@ -89,7 +89,7 @@ def assess_run(
     try:
         digest = publish(output, body)
     except OSError:
-        raise AssessmentError("output_io") from None
+        raise PublicationError("output_io") from None
     return {
         "status": "complete",
         "policy_version": POLICY_VERSION,

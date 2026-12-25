@@ -217,7 +217,7 @@ def test_overlapping_unknown_flags_count_the_record_once(
     from dataclasses import replace
 
     from nima.dataops import participation_acceptance as adapter
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
     from tests.participation_acceptance_samples import observation, producer
 
     request, fresh = producer((observation(),))

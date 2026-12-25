@@ -12,8 +12,7 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from nima.identity import AssessmentError, review_evidence
-from nima.identity.artifacts import encode
+from nima.identity import review_evidence
 from nima.identity.review_inputs import decode_request
 from nima.identity.review_state import MAX_REVIEW_EVENTS, fold_events, propose
 from nima.identity.review_types import (
@@ -28,6 +27,7 @@ from nima.identity.review_types import (
     ReviewRequest,
     ReviewSubject,
 )
+from nima.publication import PublicationError, encode
 from nima.storage.postgres import Connection, MigrationError, _connect, check_schema
 
 _WHERE = sql.SQL("observation_id=%s AND projection_version=%s AND role=%s AND ordinal=%s")
@@ -41,7 +41,7 @@ def _request(request: ReviewRequest) -> None:
     try:
         if decode_request(request.request_id, encode(request.payload())) != request:
             raise ReviewError("review_input")
-    except AssessmentError:
+    except PublicationError:
         raise ReviewError("review_limit") from None
     except (AttributeError, TypeError, ValueError, RecursionError):
         raise ReviewError("review_input") from None
@@ -208,7 +208,7 @@ def _events(connection: Connection, subject: ReviewSubject) -> tuple[ReviewEvent
             events.append(
                 ReviewEvent(request, cast(int, row[3]), tuple(cast(list[str], row[11])), policy)
             )
-    except (ReviewError, AssessmentError, TypeError, ValueError, KeyError):
+    except (ReviewError, PublicationError, TypeError, ValueError, KeyError):
         raise ReviewError("review_state") from None
     return tuple(events)
 

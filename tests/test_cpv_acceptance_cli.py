@@ -111,7 +111,7 @@ def test_actual_sidecar_publication_retains_negative_fitness(
 
     from nima.analytics.metric_readout import cohort_hash
     from nima.dataops import cpv_acceptance as adapter
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
     from nima.semantics.cpv_period import definition
     from tests.cpv_acceptance_samples import observation, producer, request_file
     from tests.test_citation_acceptance import subject

@@ -12,8 +12,7 @@ from nima.dataops.health import HealthError
 from nima.dataops.health_store import validate_path
 from nima.dataops.refresh_health import assess, validate_ages
 from nima.dataops.refresh_health_store import read_snapshot
-from nima.identity import AssessmentError
-from nima.identity.artifacts import publish
+from nima.publication import PublicationError, publish
 
 
 class _Parser(argparse.ArgumentParser):
@@ -51,7 +50,7 @@ def run(argv: list[str]) -> int:
         publish(args.output_dir, result.body)
     except HealthError as error:
         reason = str(error)
-    except (AssessmentError, OSError):
+    except (PublicationError, OSError):
         reason = "refresh_health_output"
     except KeyboardInterrupt:
         reason = "refresh_health_interrupted"

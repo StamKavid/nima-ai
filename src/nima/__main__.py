@@ -15,7 +15,7 @@ import psycopg
 
 from nima.graph.commands import configure as configure_graph
 from nima.graph.commands import run as run_graph
-from nima.identity import AssessmentError, ComparisonError
+from nima.identity import ComparisonError
 from nima.identity.registry_report import compare_run
 from nima.identity.report import assess_run
 from nima.identity.review_export import export_resolution
@@ -37,6 +37,7 @@ from nima.ingestion.gemi import (
 from nima.ingestion.gemi import collect as collect_gemi
 from nima.ingestion.resume import resume
 from nima.projections.worker import PROJECTION_VERSION, ProjectionFailure, drain
+from nima.publication import PublicationError
 from nima.sources.diavgeia import (
     CONNECTOR_VERSION,
     DECISION_ENDPOINT,
@@ -348,7 +349,7 @@ def _compare(args: argparse.Namespace) -> int:
             args.output_dir,
             max_mentions=args.max_mentions,
         )
-    except (AssessmentError, ComparisonError) as exc:
+    except (PublicationError, ComparisonError) as exc:
         result, code = {"status": "failed", "failure": exc.reason}, 1
     except MigrationError:
         result, code = {"status": "failed", "failure": "database_schema"}, 1
@@ -584,7 +585,7 @@ def main(argv: list[str] | None = None) -> int:
             summary = collect(
                 query, limits, archive, client=client, database_dsn=dsn, adapter=adapter
             )
-    except AssessmentError as exc:
+    except PublicationError as exc:
         print(json.dumps({"status": "failed", "failure": exc.reason}))
         return 1
     except ProjectionFailure as exc:

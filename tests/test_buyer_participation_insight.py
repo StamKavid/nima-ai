@@ -22,7 +22,7 @@ def test_ready_draft_is_not_a_certified_answer(
     assert data["data_fitness"] == json.loads(fitness.body)
     import hashlib
 
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     assert data["subject"]["data_fitness_sha256"] == hashlib.sha256(fitness.body).hexdigest()
     assert (
@@ -100,7 +100,7 @@ def test_returned_unusable_assessments_are_preserved(
 ) -> None:
     from dataclasses import asdict, replace
 
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     request, parent, fitness = frame(tmp_path, monkeypatch)
     assessment = replace(fitness.assessment, status=status)
@@ -139,7 +139,7 @@ def test_fictional_answer_cannot_point_at_unselected_or_incomplete_witnesses(
     import hashlib
     from dataclasses import replace
 
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
     from tests.buyer_insight_samples import certified
 
     request, parent, fitness = frame(tmp_path, monkeypatch)

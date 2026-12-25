@@ -11,7 +11,7 @@ import pytest
 from nima.analytics.citation_readout import prepare_citation_readout
 from nima.dataops import citation_acceptance as adapter
 from nima.dataops.citation_acceptance import prepare_citation_acceptance
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.semantics.citations import ContractObservation, DecisionObservation
 from tests.citation_acceptance_samples import producer
 from tests.test_analytics_snapshot import reader, state

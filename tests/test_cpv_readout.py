@@ -15,10 +15,10 @@ from nima.analytics.cpv_readout import export_cpv_readout, prepare_cpv_readout
 from nima.analytics.cpv_request import CpvRequest, decode_cpv_request, read_cpv_request
 from nima.analytics.request import RequestError
 from nima.analytics.result import ReadoutError
-from nima.identity import AssessmentError
 from nima.ingestion.archive import Archive
 from nima.ingestion.config import Limits, Summary
 from nima.projections.worker import drain
+from nima.publication import PublicationError
 from nima.semantics.cpv_period import SemanticError
 from nima.sources import metadata_extract as extract
 from nima.sources.metadata_extract import MetadataError
@@ -381,7 +381,7 @@ def test_output_limits_and_encoding_failures_have_fixed_reasons(
         monkeypatch.undo()
 
         def refuse(value: object) -> bytes:
-            raise AssessmentError("assessment_limit")
+            raise PublicationError("assessment_limit")
 
         monkeypatch.setattr(metric_readout, "encode", refuse)
         with pytest.raises(ReadoutError, match="^analytics_limit$"):
@@ -427,8 +427,8 @@ def test_export_failures_are_fixed_reasons(
     monkeypatch.setattr(cpv_readout, "read_cpv_request", lambda path: request)
     monkeypatch.setattr(cpv_readout, "prepare_cpv_readout", lambda dsn, req: (b"{}", None))
     for raised, reason in (
-        (AssessmentError("assessment_limit"), "analytics_limit"),
-        (AssessmentError("output_io"), "analytics_output"),
+        (PublicationError("assessment_limit"), "analytics_limit"),
+        (PublicationError("output_io"), "analytics_output"),
         (OSError("private"), "analytics_output"),
     ):
 

@@ -9,15 +9,27 @@ import os
 import stat
 from contextlib import suppress
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
-from nima.identity import MAX_REPORT_BYTES, AssessmentError
+MAX_REPORT_BYTES = 32 * 1024 * 1024
+
+
+class PublicationError(Exception):
+    """Fixed public reason; source/driver details must not escape the CLI."""
+
+    def __init__(
+        self,
+        reason: Literal["assessment_limit", "output_path", "output_conflict", "output_io"],
+    ) -> None:
+        self.reason: str = reason
+        super().__init__(reason)
 
 
 def encode(value: object, *, limit: int | None = None) -> bytes:
     limit = MAX_REPORT_BYTES if limit is None else limit
     if type(limit) is not int or not 1 <= limit <= MAX_REPORT_BYTES:
-        raise AssessmentError("assessment_limit")
+        raise PublicationError("assessment_limit")
     body = bytearray()
     encoder = json.JSONEncoder(
         ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
@@ -25,7 +37,7 @@ def encode(value: object, *, limit: int | None = None) -> bytes:
     for chunk in encoder.iterencode(value):
         part = chunk.encode()
         if len(body) + len(part) > limit:
-            raise AssessmentError("assessment_limit")
+            raise PublicationError("assessment_limit")
         body.extend(part)
     return bytes(body)
 
@@ -33,7 +45,7 @@ def encode(value: object, *, limit: int | None = None) -> bytes:
 def _directory(path: Path) -> int:
     absolute = path.absolute()
     if ".." in path.parts or ".git" in absolute.parts:
-        raise AssessmentError("output_path")
+        raise PublicationError("output_path")
     descriptor = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
     try:
         for part in absolute.parts[1:]:
@@ -44,7 +56,7 @@ def _directory(path: Path) -> int:
             descriptor = child
         info = os.fstat(descriptor)
         if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700:
-            raise AssessmentError("output_path")
+            raise PublicationError("output_path")
         return descriptor
     except BaseException:
         os.close(descriptor)
@@ -62,7 +74,7 @@ def _verify(directory: int, name: str, body: bytes) -> None:
             or info.st_size != len(body)
             or stream.read(len(body) + 1) != body
         ):
-            raise AssessmentError("output_conflict")
+            raise PublicationError("output_conflict")
 
 
 def _publish(descriptor: int, final: str, body: bytes) -> None:

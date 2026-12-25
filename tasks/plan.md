@@ -13,9 +13,9 @@ when v1.0 is real. Principles: [product](../docs/PRODUCT.md),
 |---|---|---|
 | A1 | One data-fitness path instead of five copies ([ADR-0009](../docs/decisions/0009-shared-data-fitness-path.md)) | Delivered in #282. It also fixed a wrong policy hash printed by `assess-buyer` |
 | A2 | One bounded HTTP exchange instead of three copies ([ADR-0007 amendment](../docs/decisions/0007-source-adapter-boundary.md#amendment-2026-12-25)) | Delivered in #283. Every source now sees the same User-Agent |
-| A3 | One place that closes and shapes the analytics readouts ([ADR-0010](../docs/decisions/0010-shared-readout-verification.md)) | Implemented, awaiting merge. |
-| A4 | Move the private publisher out of `identity`, which 33 files outside it import | Next, after A3 merges |
-| A5 | Gather the refresh policy, now in 15 files, and remove the recorded package cycle | After A4 |
+| A3 | One place that closes and shapes the analytics readouts ([ADR-0010](../docs/decisions/0010-shared-readout-verification.md)) | Delivered in #284 |
+| A4 | The private publisher is a leaf module, no longer inside `identity` ([ADR-0011](../docs/decisions/0011-publisher-leaf-module.md)) | Implemented, awaiting merge |
+| A5 | Gather the refresh policy, now in 15 files, and remove the recorded package cycle | Next, after A4 merges |
 | A6 | The CI job for the paused egress work | Not started. It conflicts with a recorded decision, so it needs its own owner approval |
 
 ### Evidence, in parallel

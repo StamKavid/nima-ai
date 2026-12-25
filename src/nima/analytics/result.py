@@ -6,8 +6,7 @@ from datetime import datetime
 from typing import cast
 
 from nima.analytics.reconcile import ReconciledReadout
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
+from nima.publication import PublicationError, encode
 from nima.semantics.participation import Observation, RecordDecision
 
 MAX_RESULT_BYTES = 1024 * 1024
@@ -120,7 +119,7 @@ def build_result(readout: ReconciledReadout) -> bytes:
     }
     try:
         body = encode(result)
-    except AssessmentError:
+    except PublicationError:
         raise ReadoutError("analytics_limit") from None
     if len(body) > MAX_RESULT_BYTES:
         raise ReadoutError("analytics_limit")

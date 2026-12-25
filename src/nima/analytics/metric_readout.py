@@ -14,8 +14,7 @@ from nima.analytics.request import RequestError
 from nima.analytics.result import MAX_RESULT_BYTES, ReadoutError
 from nima.analytics.snapshot import SnapshotError, connected
 from nima.graph.pilot_archive import PilotArchiveError
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
+from nima.publication import PublicationError, encode
 from nima.semantics.participation import SemanticError
 from nima.storage.connection import Connection
 
@@ -61,7 +60,7 @@ def exporting(vocabulary: str = "analytics") -> Iterator[None]:
         yield
     except RequestError as error:
         raise ReadoutError(error.reason) from None
-    except AssessmentError as error:
+    except PublicationError as error:
         reason = "limit" if error.reason == "assessment_limit" else "output"
         raise ReadoutError(f"{vocabulary}_{reason}") from None
     except OSError:
@@ -116,7 +115,7 @@ def selection_label(observation_id: int, decision: tuple[tuple[int, ...], bool] 
 def encode_artifact(body: Mapping[str, object]) -> bytes:
     try:
         encoded = encode(body)
-    except AssessmentError:
+    except PublicationError:
         raise ReadoutError("analytics_limit") from None
     if len(encoded) > MAX_RESULT_BYTES:
         raise ReadoutError("analytics_limit")

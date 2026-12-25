@@ -15,7 +15,7 @@ from nima.analytics.snapshot import MAX_INPUT_BYTES
 from nima.contracts import acceptance as policy
 from nima.dataops import change_acceptance as adapter
 from nima.dataops.change_acceptance import ChangeAcceptanceError
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from tests.change_acceptance_samples import captures, producer, request_file
 from tests.test_citation_acceptance import subject
 

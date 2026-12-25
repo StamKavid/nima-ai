@@ -8,7 +8,7 @@ from importlib.resources import files
 from string import Template
 from typing import Any
 
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.views.models import MAX_HTML_BYTES, PreparedBuyerView, PreparedViewEntry
 from nima.views.readable import readable_templates, record_id
 from nima.views.request import ViewError

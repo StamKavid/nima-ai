@@ -15,7 +15,7 @@ from nima.analytics.buyer_readout import export_buyer_readout, prepare_buyer_rea
 from nima.analytics.buyer_request import BuyerRequest, decode_buyer_request, read_buyer_request
 from nima.analytics.request import RequestError
 from nima.analytics.result import ReadoutError
-from nima.identity import AssessmentError
+from nima.publication import PublicationError
 from nima.semantics.participation import SemanticError
 from nima.storage.postgres import migrate
 from tests.test_analytics_snapshot import reader, state
@@ -204,7 +204,7 @@ def test_output_limits_and_encoding_failures_have_fixed_reasons(
         monkeypatch.undo()
 
         def refuse(value: object) -> bytes:
-            raise AssessmentError("assessment_limit")
+            raise PublicationError("assessment_limit")
 
         monkeypatch.setattr(metric_readout, "encode", refuse)
         with pytest.raises(ReadoutError, match="^analytics_limit$"):
@@ -281,8 +281,8 @@ def test_export_failures_are_fixed_reasons(tmp_path: Path, monkeypatch: pytest.M
     monkeypatch.setattr(buyer_readout, "read_buyer_request", lambda path: request)
     monkeypatch.setattr(buyer_readout, "prepare_buyer_readout", lambda dsn, req: (b"{}", Result()))
     for raised, reason in (
-        (AssessmentError("assessment_limit"), "analytics_limit"),
-        (AssessmentError("output_io"), "analytics_output"),
+        (PublicationError("assessment_limit"), "analytics_limit"),
+        (PublicationError("output_io"), "analytics_output"),
         (OSError("private"), "analytics_output"),
     ):
 

@@ -12,9 +12,8 @@ from uuid import UUID
 import psycopg
 from psycopg.types.json import Jsonb
 
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
 from nima.metadata.export import prepare_metadata
+from nima.publication import PublicationError, encode
 from nima.sources.metadata_extract import (
     VERSION,
     Assertion,
@@ -181,7 +180,7 @@ def query_metadata(
         raise MetadataError("metadata_schema") from None
     except psycopg.Error:
         raise MetadataError("metadata_database") from None
-    except AssessmentError:
+    except PublicationError:
         raise MetadataError("metadata_limit") from None
     except OSError:
         raise MetadataError("metadata_query") from None

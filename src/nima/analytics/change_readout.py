@@ -18,7 +18,7 @@ from nima.analytics.metric_readout import (
 from nima.analytics.reconcile import VerifiedPage, verify_pages
 from nima.analytics.run_facts import read_run_facts
 from nima.analytics.snapshot import Cohort, connected, read_cohort_in
-from nima.identity.artifacts import publish
+from nima.publication import publish
 from nima.semantics.observed_change import (
     Capture,
     CapturedVersion,

@@ -9,9 +9,9 @@ from uuid import UUID
 import pytest
 
 from nima.identity import review_inputs
-from nima.identity.artifacts import encode
 from nima.identity.review_types import ReviewError
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import encode
 from nima.storage.postgres import NORMALIZER_VERSION
 
 

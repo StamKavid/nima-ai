@@ -11,7 +11,6 @@ import psycopg
 import pytest
 
 from nima.identity import review_evidence
-from nima.identity.artifacts import encode
 from nima.identity.registry_cohort import ComparisonCohort, RegistryEvidence, read_comparison_cohort
 from nima.identity.registry_report import build_report
 from nima.identity.review_inputs import _party, decode_report
@@ -25,6 +24,7 @@ from nima.identity.review_types import (
     ReviewSubject,
 )
 from nima.projections.worker import PROJECTION_VERSION, drain
+from nima.publication import encode
 from nima.sources.gemi import Assertion
 from nima.storage.postgres import Connection
 from tests.test_collection import QUERY
@@ -105,7 +105,7 @@ def test_oversized_typed_report_fails_with_fixed_limit_before_sql(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     parsed = decode_report(report_body())
-    monkeypatch.setattr("nima.identity.artifacts.MAX_REPORT_BYTES", 1)
+    monkeypatch.setattr("nima.publication.MAX_REPORT_BYTES", 1)
     with pytest.raises(ReviewError, match="^review_limit$"):
         review_evidence.validate_evidence(cast(Connection, None), parsed)
 
