@@ -40,6 +40,7 @@ source (HTTPS)  ->  engine (transport, archive, checkpoint)  ->  adapter (parse)
 - The **engine owns how it is asked and what happens to the answer**: timeouts, size limit,
   identity encoding, user agent, retry and rate limit, archive-before-parse, receipts,
   checkpointing, resume, replay.
+  `Exchange` in `ingestion/transport.py` is the only code there that sends a request.
 - `checked_request` refuses, before any run, file or network call, a URL that is not `https`,
   carries credentials, query or fragment, differs from the declared endpoint, or a GET with a
   body. The refusal text is fixed and never echoes input.
@@ -105,9 +106,9 @@ The sequence that worked for every slice in #154-#162, and the one to keep:
 9. **Record delivery honestly** in `tasks/todo.md`, `tasks/plan.md` and `docs/progress.md` (delivered history moves to `docs/history/`).
    Say what was and was not run; correct overclaims in the same change that finds them.
 
-Commit identity: `StamKavid` with the noreply address, repository-local. Check
-`git var GIT_AUTHOR_IDENT` / `GIT_COMMITTER_IDENT` before committing. Commits here are not
-signed (section 8).
+Commit identity: Claude Code sessions commit as the signed `Claude <noreply@anthropic.com>`,
+repository-local, by owner decision on 2026-12-25 (`AGENTS.md`). Check `git var GIT_AUTHOR_IDENT`
+/ `GIT_COMMITTER_IDENT` before committing. Older commits are unsigned (section 8).
 
 ## 5. Pitfalls learned (each one cost a round trip)
 
@@ -155,7 +156,7 @@ roadmap card and after every merged series.
 | ~29 remote branches, many merged or stale | Deleting is outward-facing | Owner says "delete" (list first) |
 | `quality` CI job creeping toward its 20 min timeout | Parallel tests are a CI change needing a go-ahead | A run exceeds ~18 min |
 | Local Postgres 16 plus an uncommitted version shim | Environment only | Never commit the shim; rely on hosted 17 |
-| Unsigned commits | No signing key in the automation | Owner provides one or accepts the status quo |
+| Older commits are unsigned | The automation had no signing key before 2026-12-25 | None: published history stays as it is |
 | Foundation score 65/100 unchanged | Needs the owner-only items below | After they are done, re-score |
 
 ## 8. Open items that only the owner can do

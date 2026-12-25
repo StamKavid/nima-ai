@@ -43,7 +43,8 @@ uptime. Raw source archives and investigation data stay outside Git.
 ## Commit identity
 
 Use the actual contributor's verified GitHub email or GitHub noreply address,
-configured locally for this repository. For the current user's automated work:
+configured locally for this repository. Claude Code sessions use the signed identity in
+[AGENTS.md](AGENTS.md#git-identity) instead. For the owner's own commits:
 
 ```bash
 git config --local user.name StamKavid

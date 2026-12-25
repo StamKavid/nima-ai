@@ -14,7 +14,15 @@ from typing import Protocol
 import httpx
 
 from nima.ingestion.archive import Archive, ArchiveError
-from nima.ingestion.transport import Clock, CollectionStopped, SystemClock, retry_delay
+from nima.ingestion.transport import (
+    Answer,
+    Clock,
+    CollectionStopped,
+    Exchange,
+    SystemClock,
+    retry_delay,
+)
+from nima.sources.base import SourceRequest
 from nima.sources.gemi import (
     ENDPOINT,
     MAX_BODY,
@@ -163,10 +171,8 @@ class _Lookup:
         limits: GemiLimits,
         clock: Clock,
     ):
-        self.ids, self.key, self.archive, self.client = ids, key, archive, client
-        self.limits, self.clock = limits, clock
-        self.deadline = clock.monotonic() + limits.run_timeout
-        self.previous: float | None = None
+        self.ids, self.key, self.archive, self.limits = ids, key, archive, limits
+        self.exchange = Exchange(client, archive, limits, clock)
         self.receipts: list[dict[str, object]] = []
         self.outcomes: dict[str, str] = {}
         self.summary = self.summary_type(requested=len(ids))
@@ -195,30 +201,11 @@ class _Lookup:
         self.manifest["summary"] = asdict(self.summary)
         self.archive.write_manifest(self.run, self.manifest)
 
-    def remaining(self) -> float:
-        remaining = self.deadline - self.clock.monotonic()
-        if remaining <= 0:
-            raise CollectionStopped("time_budget")
-        return remaining
+    def target(self, item: str) -> tuple[str, dict[str, str]]:
+        return f"{ENDPOINT}/{item}", {}
 
-    def wait(self, seconds: float) -> None:
-        if seconds >= self.remaining():
-            raise CollectionStopped("time_budget")
-        if seconds > 0:
-            self.clock.sleep(seconds)
-
-    def target(self, item: str) -> tuple[str, dict[str, str] | None]:
-        return f"{ENDPOINT}/{item}", None
-
-    def request(self, number: str, attempt: int) -> tuple[bytes, int, str | None, bool]:
-        if self.previous is not None:
-            self.wait(
-                max(
-                    0,
-                    60 / self.limits.requests_per_minute - (self.clock.monotonic() - self.previous),
-                )
-            )
-        self.remaining()
+    def request(self, number: str, attempt: int) -> Answer:
+        self.exchange.pace()
         receipt: dict[str, object] = {
             self.receipt_key: number,
             "attempt": attempt,
@@ -229,50 +216,12 @@ class _Lookup:
         self.receipts.append(receipt)
         self.save()  # The persisted pending attempt precedes the network request.
         try:
-            self.previous = self.clock.monotonic()
             url, params = self.target(number)
-            with self.client.stream(
-                "GET",
-                url,
-                params=params,
-                headers={
-                    "api_key": self.key,
-                    "Accept": "application/json",
-                    "Accept-Encoding": "identity",
-                },
-                timeout=min(self.limits.request_timeout, self.remaining()),
-                follow_redirects=False,
-            ) as response:
-                receipt["status"] = response.status_code
-                if (
-                    response.headers.get("content-encoding", "identity").strip().lower()
-                    != "identity"
-                ):
-                    raise CollectionStopped("unsupported_encoding")
-                body = bytearray()
-                # Check every transport chunk: a target chunk size can buffer a
-                # slow trickle for longer than the cooperative run budget.
-                for chunk in response.iter_bytes():
-                    self.remaining()
-                    if len(body) + len(chunk) > self.limits.max_bytes:
-                        raise CollectionStopped("response_size")
-                    body.extend(chunk)
-                raw = bytes(body)
-                receipt.update(
-                    sha256=self.archive.store(raw),
-                    bytes=len(raw),
-                    body_complete=True,
-                    observed_at=datetime.now(UTC).isoformat(),
-                )
-                self.remaining()
-                is_json = (
-                    response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-                    == "application/json"
-                )
-                return raw, response.status_code, response.headers.get("retry-after"), is_json
-        except (httpx.TransportError, httpx.DecodingError):
-            receipt["failure"] = "transport"
-            raise CollectionStopped("transport") from None
+            return self.exchange.send(
+                SourceRequest("GET", url, params, None, "application/json"),
+                receipt,
+                credentials={"api_key": self.key},
+            )
         except CollectionStopped as exc:
             receipt["failure"] = str(exc)
             raise
@@ -285,15 +234,17 @@ class _Lookup:
 
     def fetch(self, number: str) -> tuple[bytes, int, bool]:
         for attempt in range(1, self.limits.max_attempts + 1):
-            header, status = None, None
+            header: str | None = None
+            status: int | None = None
             try:
-                raw, status, header, is_json = self.request(number, attempt)
+                answer = self.request(number, attempt)
+                status, header = answer.status, answer.retry_after
             except CollectionStopped as exc:
                 if str(exc) != "transport":
                     raise
             else:
                 if status in {200, 404}:
-                    return raw, status, is_json
+                    return answer.body, status, answer.media_type == "application/json"
                 if status not in {429, 500, 502, 503, 504}:
                     raise CollectionStopped(f"http_{status}")
             if attempt == self.limits.max_attempts:
@@ -303,7 +254,7 @@ class _Lookup:
             )
             if delay > self.limits.max_retry_delay:
                 raise CollectionStopped("retry_delay")
-            self.wait(delay)
+            self.exchange.wait(delay)
         raise CollectionStopped("retry_exhausted")
 
     def handle(self, number: str, raw: bytes, status: int, is_json: bool) -> None:
@@ -417,7 +368,7 @@ class _AfmLookup(_Lookup):
         self.rules = rules
         super().__init__(ids, original, key, archive, client, limits, clock)
 
-    def target(self, item: str) -> tuple[str, dict[str, str] | None]:
+    def target(self, item: str) -> tuple[str, dict[str, str]]:
         return ENDPOINT, {"afm": item, "resultsSize": str(SEARCH_SIZE)}
 
     def handle(self, number: str, raw: bytes, status: int, is_json: bool) -> None:
