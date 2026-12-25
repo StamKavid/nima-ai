@@ -55,5 +55,16 @@ baseline has been measured. Add such gates when the relevant capability exists.
 
 ## Exceptions
 
-None. Third-party example code is preserved unchanged and is outside first-party
+One, approved by the owner on 2026-12-25 and due for review by 2027-01-25:
+
+- `just audit` ignores exactly four `orjson` 3.13.0 advisories: `PYSEC-2026-4403`,
+  `PYSEC-2026-4404`, `PYSEC-2026-4405` and `PYSEC-2026-4406`. 3.13.0 is the newest release and
+  none has a fixed version. They are memory-safety and key-confusion faults in encoding and
+  decoding JSON. No first-party code imports `orjson`; it arrives through Prefect 3.9.2.
+  Remove the exception when a fixed `orjson` is released, or by moving to Prefect 3.9.9 with
+  FastAPI 0.165, which resolved without `orjson` in a trial lock on 2026-12-25. That upgrade
+  is untested and needs its own review.
+  Any other advisory, including a new one for `orjson`, still fails the check.
+
+Third-party example code is preserved unchanged and is outside first-party
 Python lint/type/coverage scope; the integrity and secret checks still inspect it.

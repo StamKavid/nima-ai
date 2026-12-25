@@ -165,7 +165,9 @@ interruption. Never echo source values or arbitrary exceptions; never repair inp
 Add `src/nima/dataops/buyer_acceptance.py` and extend the existing acceptance CLI/
 DataOps dispatcher. The only producer change is the additive preparation result
 and compatibility wrapper in `analytics/buyer_readout.py`. Use public guards,
-policy, selector and publisher; no generic registry/framework. Match frozen records:
+policy, selector and publisher; no generic registry/framework. Since 2026-12-25 the shared
+sequence lives in `data_fitness.py` ([ADR-0009](../decisions/0009-shared-data-fitness-path.md)).
+Match frozen records:
 
 ```python
 @dataclass(frozen=True)

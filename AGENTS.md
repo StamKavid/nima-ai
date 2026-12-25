@@ -4,12 +4,20 @@ Read `CONSTRAINTS.md` before writing code. Do not weaken it to make a change pas
 Read `tasks/plan.md` and `tasks/todo.md` before selecting work. User instructions
 and existing session authorization take precedence over repository defaults.
 
+Read the principles that apply to the change: `docs/PRODUCT.md` for scope and wording,
+`docs/DESIGN.md` for any user-facing surface, and `docs/SECURITY.md` for the threat model,
+including where extra hardening is not wanted. They are drafts until the owner confirms them.
+
 ## Skills
 
 Skills are installed locally at `.agents/skills/<name>/SKILL.md`; the directory is
 not tracked in Git. Read the relevant skill on demand; do not preload the entire
 collection. Shared references are under `.agents/references/`. Do not edit the
 installed snapshot during feature work.
+
+`.claude/settings.json` also enables the `mattpocock-skills` plugin for Claude Code. Use
+`grill-me` to test a plan with the owner and `improve-codebase-architecture` to find
+refactors. Both end in owner decisions. Keep ADRs in `docs/decisions/`, not `docs/adr/`.
 
 For new application features, use spec-driven-development, planning-and-task-breakdown,
 incremental-implementation, test-driven-development, and code-review-and-quality.

@@ -1,12 +1,8 @@
 """Reconstruct one citation subject before evaluating and privately publishing fitness."""
 
-import hashlib
-import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import cast
-
-import psycopg
 
 from nima.analytics.citation_readout import prepare_citation_readout
 from nima.analytics.citation_request import (
@@ -15,19 +11,39 @@ from nima.analytics.citation_request import (
     validate_citation_request,
 )
 from nima.analytics.metric_readout import definition_hash
-from nima.analytics.request import RequestError, constant_hook, pairs_hook, uuid_value
-from nima.analytics.result import ReadoutError
+from nima.analytics.request import uuid_value
 from nima.contracts import acceptance as policy
-from nima.contracts.acceptance_history import LOOKUP_POLICY_SHA256
+from nima.contracts.acceptance_history import LOOKUP_POLICY_SHA256, POLICY_SHA256
 from nima.contracts.history import valid_digest
-from nima.dataops.acceptance_files import AcceptanceError, read_subject, valid_path
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
+from nima.dataops.acceptance_files import AcceptanceError
+from nima.dataops.data_fitness import (
+    CHECKS,
+    AcceptanceExport,
+    PreparedAcceptance,
+    Statement,
+    check_command,
+    fields,
+    identity,
+    load,
+    number,
+    pinned_policy,
+    published,
+    raising,
+    read_request_file,
+    reconstruct,
+    refuse,
+    requested,
+    seal,
+    text,
+)
+from nima.dataops.data_fitness import (
+    MAX_ACCEPTANCE_BYTES as MAX_ACCEPTANCE_BYTES,
+)
+from nima.identity.artifacts import publish
 from nima.semantics.citations import MAX_OUTPUT_BYTES, OUTCOMES, CitationResult
 
 FORMAT = "nima-citation-acceptance-v1"
-MAX_ACCEPTANCE_BYTES = 64 * 1024
-POLICY_SHA256 = "f0a50c1b405ed1a581022641f69d7fd272da85e2d5ab6c69ac4e83c46ef9ef06"
+_VERSION = "nima-source-citations-v1"
 _ROOT = (
     "version model request request_sha256 cohort_sha256 quality captures "
     "verified_pages evidence interpretation_limits"
@@ -51,75 +67,37 @@ _MODEL = (
     "expected_target_type "
     "kimdis_normalizer diavgeia_normalizers outcomes scope sql_sha256"
 )
-_CHECKS = (
-    "bindings",
-    "evidence",
-    "keys",
-    "membership",
-    "page_accounting",
-    "capture_completeness",
-    "selection",
-    "eligibility",
-    "comparability",
-)
-_ERRORS = {
-    "citation_input": "acceptance_input",
-    "citation_limit": "acceptance_limit",
-    "citation_evidence": "acceptance_evidence",
-    "citation_database": "acceptance_database",
-    "citation_contract": "acceptance_contract",
-    "citation_output": "acceptance_output",
-}
 
 
 class CitationAcceptanceError(AcceptanceError):
     """Retained citation exception API over the shared closed vocabulary."""
 
 
-@dataclass(frozen=True)
-class PreparedCitationAcceptance:
-    body: bytes = field(repr=False)
-    assessment: policy.Assessment
-    subject_sha256: str
+class PreparedCitationAcceptance(PreparedAcceptance):
+    """Keeps this use's result distinct from every other use's."""
+
+
+class CitationAcceptanceExport(AcceptanceExport):
+    """Terminal summary of one published sidecar."""
 
 
 @dataclass(frozen=True)
-class CitationAcceptanceExport:
-    artifact_sha256: str
-    subject_sha256: str
-    decision: str
-    policy_sha256: str
+class _Rebuilt:
+    body: bytes
+    result: CitationResult
 
 
-def _object(value: object, fields: str) -> dict[str, object]:
-    if not isinstance(value, dict) or set(value) != set(fields.split()):
-        raise CitationAcceptanceError("acceptance_contract")
-    return cast(dict[str, object], value)
-
-
-def _rows(value: object, fields: str) -> tuple[dict[str, object], ...]:
+def _table(value: object, names: str) -> tuple[dict[str, object], ...]:
     if not isinstance(value, list):
-        raise CitationAcceptanceError("acceptance_contract")
-    return tuple(_object(row, fields) for row in value)
-
-
-def _number(value: object) -> int:
-    if type(value) is not int or value < 0:
-        raise CitationAcceptanceError("acceptance_contract")
-    return value
-
-
-def _text(value: object) -> str:
-    if not isinstance(value, str) or not value:
-        raise CitationAcceptanceError("acceptance_contract")
-    return value
+        raise refuse()
+    return tuple(fields(row, names) for row in value)
 
 
 def _run(row: dict[str, object], request: CitationRequest) -> str:
     run = uuid_value(row["run_id"])
     source = "kimdis" if run in request.kimdis_run_ids else "diavgeia"
     if run not in request.run_ids or row["source"] != source:
-        raise CitationAcceptanceError("acceptance_contract")
+        raise refuse()
     return str(run)
 
 
@@ -131,23 +109,23 @@ def _frame_metadata(
 ) -> None:
     for row in (*pages, *evidence):
         _run(row, request)
-        _text(row["observed_at"])
-        _number(row["page_number"])
+        text(row["observed_at"])
+        number(row["page_number"])
         if not valid_digest(row["raw_sha256"]):
-            raise CitationAcceptanceError("acceptance_contract")
+            raise refuse()
     page_ids = set()
     for page in pages:
         key = (page["run_id"], page["page_number"])
         if key in page_ids or not isinstance(page["source_ids"], list):
-            raise CitationAcceptanceError("acceptance_contract")
+            raise refuse()
         page_ids.add(key)
         for value in page["source_ids"]:
-            _text(value)
+            text(value)
         for name in ("record_count", "quarantined_count", "byte_length"):
-            _number(page[name])
+            number(page[name])
     ids = set()
     for row in evidence:
-        value = _number(row["observation_id"])
+        value = number(row["observation_id"])
         if (
             not value
             or value in ids
@@ -161,42 +139,40 @@ def _frame_metadata(
                 "selected_content_observation",
             }
         ):
-            raise CitationAcceptanceError("acceptance_contract")
+            raise refuse()
         ids.add(value)
-        _number(row["record_index"])
+        number(row["record_index"])
         for name in ("source_id", "normalizer_version"):
-            _text(row[name])
+            text(row[name])
         if row["run_id"] in lookup_runs:
             if row["json_pointer"] != "" or row["record_index"] != 0:
-                raise CitationAcceptanceError("acceptance_contract")
+                raise refuse()
         else:
-            _text(row["json_pointer"])
+            text(row["json_pointer"])
 
 
 def _facts(
     request: CitationRequest, body: bytes, result: CitationResult
 ) -> tuple[policy.DatasetFacts, dict[str, object]]:
-    document = _object(
-        json.loads(body, object_pairs_hook=pairs_hook, parse_constant=constant_hook), _ROOT
-    )
-    model = _object(document["model"], "definition definition_sha256 result")
-    definition = _object(model["definition"], _MODEL)
+    document = fields(load(body), _ROOT)
+    model = fields(document["model"], "definition definition_sha256 result")
+    definition = fields(model["definition"], _MODEL)
     for name in _MODEL.split():
         if name in {"diavgeia_normalizers", "outcomes"}:
             items = definition[name]
             if not isinstance(items, list):
-                raise CitationAcceptanceError("acceptance_contract")
+                raise refuse()
             for item in items:
-                _text(item)
+                text(item)
         else:
-            _text(definition[name])
+            text(definition[name])
     if not isinstance(document["interpretation_limits"], list):
-        raise CitationAcceptanceError("acceptance_contract")
+        raise refuse()
     for item in document["interpretation_limits"]:
-        _text(item)
-    captures = _rows(document["captures"], _CAPTURE)
-    pages = _rows(document["verified_pages"], _PAGE)
-    evidence = _rows(document["evidence"], _EVIDENCE)
+        text(item)
+    captures = _table(document["captures"], _CAPTURE)
+    pages = _table(document["verified_pages"], _PAGE)
+    evidence = _table(document["evidence"], _EVIDENCE)
     _frame_metadata(
         pages,
         evidence,
@@ -208,7 +184,7 @@ def _facts(
             == policy.EXACT_ADA_PROFILE
         },
     )
-    quality = _object(
+    quality = fields(
         document["quality"],
         "assertion coverage legal_identity metric_eligibility normalized_records "
         "raw_bytes source_current",
@@ -226,7 +202,7 @@ def _facts(
         or result.payload() != model["result"]
         or set(result.outcome_counts) != set(OUTCOMES)
     ):
-        raise CitationAcceptanceError("acceptance_contract")
+        raise refuse()
     ids = []
     bindings = []
     for capture in captures:
@@ -238,39 +214,39 @@ def _facts(
             or type(capture["collection_complete"]) is not bool
             or type(capture["normalization_complete"]) is not bool
         ):
-            raise CitationAcceptanceError("acceptance_contract")
+            raise refuse()
         for name in ("committed_page_count", "normalized_observations", "quarantined_count"):
-            _number(capture[name])
+            number(capture[name])
         for name in ("reported_page_size", "reported_total_pages", "reported_total_records"):
             if capture[name] is not None:
-                _number(capture[name])
+                number(capture[name])
         for name in ("observed_from", "observed_to"):
             if capture[name] is not None:
-                _text(capture[name])
-        attribution = _object(capture["source_attribution"], "documentation_url license statements")
+                text(capture[name])
+        attribution = fields(capture["source_attribution"], "documentation_url license statements")
         if (
             not isinstance(capture["query"], dict)
             or not valid_digest(capture["query_sha256"])
             or not isinstance(attribution["statements"], list)
         ):
-            raise CitationAcceptanceError("acceptance_contract")
+            raise refuse()
         for value in attribution["statements"]:
-            _text(value)
+            text(value)
         for name in ("documentation_url", "license"):
-            _text(attribution[name])
-        _text(capture["status"])
+            text(attribution[name])
+        text(capture["status"])
         ids.append(run)
         bindings.append(
             policy.RunBinding(
                 expected,
                 str(run),
-                _text(capture["connector_version"]),
-                _text(capture["normalizer_version"]),
+                text(capture["connector_version"]),
+                text(capture["normalizer_version"]),
             )
         )
     if sorted(ids) != list(request.run_ids):
-        raise CitationAcceptanceError("acceptance_contract")
-    quarantined = sum(_number(c["quarantined_count"]) for c in captures)
+        raise refuse()
+    quarantined = sum(number(c["quarantined_count"]) for c in captures)
     complete = all(c["collection_complete"] and c["normalization_complete"] for c in captures)
     expected_quality = {
         "assertion": "reported_citation_only",
@@ -284,13 +260,13 @@ def _facts(
         "raw_bytes": "verified_against_archived_bytes" if pages else "no_admitted_pages",
     }
     if quality != expected_quality:
-        raise CitationAcceptanceError("acceptance_contract")
+        raise refuse()
     selected = [s.versions[0] for s in result.sources if len(s.versions) == 1]
     counts = (
         policy.Count("observations", "observation", len(evidence)),
         policy.Count("pages", "page", len(pages)),
         policy.Count(
-            "page_records", "reported_record", sum(_number(p["record_count"]) for p in pages)
+            "page_records", "reported_record", sum(number(p["record_count"]) for p in pages)
         ),
         policy.Count("quarantined", "quarantined_record", quarantined),
         policy.Count(
@@ -299,20 +275,20 @@ def _facts(
         policy.Count("ambiguous_records", "source_record", len(result.source_ambiguous_ids)),
         policy.Count("unknown_reference_lists", "source_record", len(result.unknown_reference_ids)),
         policy.Count(
-            "unresolved_citations", "citation", _number(result.outcome_counts["unresolved"])
+            "unresolved_citations", "citation", number(result.outcome_counts["unresolved"])
         ),
         policy.Count(
-            "ambiguous_targets", "citation", _number(result.outcome_counts["target_ambiguous"])
+            "ambiguous_targets", "citation", number(result.outcome_counts["target_ambiguous"])
         ),
         policy.Count(
             "unknown_target_types",
             "citation",
-            _number(result.outcome_counts["target_type_unknown"]),
+            number(result.outcome_counts["target_type_unknown"]),
         ),
         policy.Count(
             "mismatched_target_types",
             "citation",
-            _number(result.outcome_counts["target_type_mismatch"]),
+            number(result.outcome_counts["target_type_mismatch"]),
         ),
         policy.Count(
             "unknown_cancellations", "source_record", sum(v.cancelled is None for v in selected)
@@ -340,7 +316,7 @@ def _facts(
         else policy.CheckResult(c, "not_applicable", "not_required_for_use")
         if c == "comparability"
         else policy.CheckResult(c, "passed", "ok")
-        for c in _CHECKS
+        for c in CHECKS
     )
     facts = policy.DatasetFacts(
         policy.DatasetBinding(
@@ -359,151 +335,63 @@ def _facts(
     return facts, definition
 
 
-def _assessment_shape(value: policy.Assessment, metadata: dict[str, object]) -> None:
-    failures = cast(dict[str, tuple[str, ...]], metadata["failure_reasons"])
-    unassessed = cast(tuple[str, ...], metadata["unassessed_reasons"])
-    for check in value.checks:
-        reasons = {
-            "passed": (metadata["successful_check_reason"],),
-            "failed": failures[check.check_id],
-            "not_assessed": unassessed,
-            "not_applicable": (metadata["not_applicable_reason"],),
-        }
-        if check.status not in reasons or check.reason not in reasons[check.status]:
-            raise CitationAcceptanceError("acceptance_contract")
-    allowed = set(cast(dict[str, tuple[str, ...]], metadata["limiting_counts"])["citations"])
-    allowed.update({"partial_capture", "capture_completeness_unknown"})
-    if (
-        not isinstance(value.limitations, tuple)
-        or set(value.limitations) - allowed
-        or value.limitations != tuple(sorted(set(value.limitations)))
-        or (value.status != "limited" and value.limitations)
-    ):
-        raise CitationAcceptanceError("acceptance_contract")
-
-
-def _compose(
-    request: CitationRequest, body: bytes, result: CitationResult, subject: str
-) -> PreparedCitationAcceptance:
-    try:
-        facts, model = _facts(request, body, result)
-        metadata = policy.citation_definition(facts.binding.runs)
-        policy_sha = LOOKUP_POLICY_SHA256 if metadata["version"] == "1.2.0" else POLICY_SHA256
-        if hashlib.sha256(encode(metadata)).hexdigest() != policy_sha:
-            raise CitationAcceptanceError("acceptance_contract")
-        assessment = policy.evaluate(facts)
-        if (
-            not isinstance(assessment, policy.Assessment)
-            or assessment.policy_sha256 != policy_sha
-            or assessment.policy_id != metadata["id"]
-            or assessment.policy_version != metadata["version"]
-            or assessment.use != "citations"
-            or assessment.request_sha256 != facts.binding.request_sha256
-            or assessment.cohort_sha256 != facts.binding.cohort_sha256
-            or assessment.definition_sha256 != facts.binding.definition_sha256
-            or assessment.sql_sha256 != facts.binding.sql_sha256
-            or assessment.provider_status != result.status
-            or not valid_digest(assessment.facts_sha256)
-            or assessment.status not in {"ready", "limited", "blocked", "not_assessed"}
-            or assessment.amount_eligibility != "not_applicable"
-            or assessment.counts != tuple(sorted(facts.counts, key=lambda c: c.name))
-            or assessment.required_checks
-            != tuple(cast(dict[str, list[str]], metadata["required_checks"])["citations"])
-            or tuple(c.check_id for c in assessment.checks) != _CHECKS
-        ):
-            raise CitationAcceptanceError("acceptance_contract")
-        _assessment_shape(assessment, metadata)
-        output = {
-            "version": FORMAT,
-            "subject": {
-                "version": "nima-source-citations-v1",
-                "artifact_sha256": subject,
-                "request": request.semantic_payload(),
-                "cohort_sha256": facts.binding.cohort_sha256,
-                "run_profiles": [asdict(r) for r in facts.binding.runs],
-                "evidence_scope": "all_admitted_pages",
-                "raw_bytes": "verified_against_archived_bytes"
-                if any(c.name == "pages" and c.value for c in facts.counts)
-                else "no_admitted_pages",
-                "model": {
-                    "id": model["model"],
-                    "status": model["status"],
-                    "definition_sha256": facts.binding.definition_sha256,
-                    "sql_sha256": facts.binding.sql_sha256,
-                },
-            },
-            "policy": {"definition": metadata, "definition_sha256": policy_sha},
-            "assessment": asdict(assessment),
-            "interpretation_limits": [
-                "Data fitness for citation inspection only; "
-                "no numeric-use approval or certification.",
-                "A reported citation establishes no legal identity, validity, payment "
-                "or economic equivalence.",
-                "Verification concerns inspected bytes and a captured cohort, "
-                "not future availability or source truth.",
-            ],
-        }
-        return PreparedCitationAcceptance(
-            encode(output, limit=MAX_ACCEPTANCE_BYTES), assessment, subject
-        )
-    except CitationAcceptanceError:
-        raise
-    except AssessmentError:
-        raise CitationAcceptanceError("acceptance_limit") from None
-    except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
-        raise CitationAcceptanceError("acceptance_contract") from None
+def _state(request: CitationRequest, fresh: _Rebuilt, subject: str) -> Statement:
+    facts, model = _facts(request, fresh.body, fresh.result)
+    metadata = policy.citation_definition(facts.binding.runs)
+    rules = pinned_policy(
+        metadata, LOOKUP_POLICY_SHA256 if metadata["version"] == "1.2.0" else POLICY_SHA256
+    )
+    return Statement(
+        FORMAT,
+        rules,
+        facts,
+        {
+            "version": _VERSION,
+            "artifact_sha256": subject,
+            "request": request.semantic_payload(),
+            "cohort_sha256": facts.binding.cohort_sha256,
+            "run_profiles": [asdict(r) for r in facts.binding.runs],
+            "evidence_scope": "all_admitted_pages",
+            "raw_bytes": "verified_against_archived_bytes"
+            if any(c.name == "pages" and c.value for c in facts.counts)
+            else "no_admitted_pages",
+            "model": identity("model", model, facts),
+        },
+        [
+            "Data fitness for citation inspection only; no numeric-use approval or certification.",
+            "A reported citation establishes no legal identity, validity, payment "
+            "or economic equivalence.",
+            "Verification concerns inspected bytes and a captured cohort, "
+            "not future availability or source truth.",
+        ],
+        extra_limitations=frozenset({"partial_capture", "capture_completeness_unknown"}),
+    )
 
 
 def prepare_citation_acceptance(
     dsn: str, request: CitationRequest, report: Path
 ) -> PreparedCitationAcceptance:
     """One reconstruction per call; a previous sidecar is never used as a cached pass."""
-    if (
-        not isinstance(dsn, str)
-        or not dsn.strip()
-        or not valid_path(report)
-        or report.suffix != ".json"
-        or not valid_digest(report.stem)
-    ):
-        raise CitationAcceptanceError("acceptance_input")
-    try:
-        validate_citation_request(request)
-        original = read_subject(report, limit=MAX_OUTPUT_BYTES)
-        fresh, result = prepare_citation_readout(dsn, request)
-    except AcceptanceError as error:
-        raise CitationAcceptanceError(str(error)) from None
-    except RequestError as error:
-        raise CitationAcceptanceError(_ERRORS.get(error.reason, "acceptance_input")) from None
-    except ReadoutError as error:
-        raise CitationAcceptanceError(_ERRORS.get(error.reason, "acceptance_contract")) from None
-    except psycopg.Error:
-        raise CitationAcceptanceError("acceptance_database") from None
-    if not isinstance(fresh, bytes):
-        raise CitationAcceptanceError("acceptance_contract")
-    if len(fresh) > MAX_OUTPUT_BYTES:
-        raise CitationAcceptanceError("acceptance_limit")
-    if original != fresh:
-        raise CitationAcceptanceError("acceptance_evidence")
-    return _compose(request, fresh, result, report.stem)
+    with raising(CitationAcceptanceError):
+        check_command(dsn, report)
+        requested(lambda: validate_citation_request(request))
+        fresh = reconstruct(
+            report,
+            MAX_OUTPUT_BYTES,
+            lambda _: _Rebuilt(*requested(lambda: prepare_citation_readout(dsn, request))),
+            _Rebuilt,
+        )
+        body, assessment = seal(
+            lambda: _state(request, fresh, report.stem), limit=MAX_ACCEPTANCE_BYTES
+        )
+    return PreparedCitationAcceptance(body, assessment, report.stem)
 
 
 def export_citation_acceptance(
     dsn: str, request_file: Path, report: Path, output_directory: Path
 ) -> CitationAcceptanceExport:
-    if not valid_path(request_file) or not valid_path(output_directory):
-        raise CitationAcceptanceError("acceptance_input")
-    try:
-        request = read_citation_request(request_file)
-    except RequestError as error:
-        raise CitationAcceptanceError(_ERRORS.get(error.reason, "acceptance_input")) from None
-    prepared = prepare_citation_acceptance(dsn, request, report)
-    try:
-        digest = publish(output_directory, prepared.body)
-    except (OSError, AssessmentError):
-        raise CitationAcceptanceError("acceptance_output") from None
-    return CitationAcceptanceExport(
-        digest,
-        prepared.subject_sha256,
-        prepared.assessment.status,
-        prepared.assessment.policy_sha256,
-    )
+    with raising(CitationAcceptanceError):
+        request = read_request_file(request_file, output_directory, read_citation_request)
+        prepared = prepare_citation_acceptance(dsn, request, report)
+        digest = published(lambda: publish(output_directory, prepared.body))
+    return CitationAcceptanceExport.of(digest, prepared)
