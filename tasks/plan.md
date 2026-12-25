@@ -1,5 +1,27 @@
 # Delivery plan
 
+## Proposed next steps · 2026-12-25 (awaiting owner confirmation)
+
+Software is ahead of proof. No release gate is Passed and no metric is certified, and
+most of what is missing needs a person or observed time. Until that changes, new
+capability adds little. Principles: [product](../docs/PRODUCT.md),
+[design](../docs/DESIGN.md), [security](../docs/SECURITY.md).
+
+| Order | Step | Who | Done when |
+|---|---|---|---|
+| 0 | Restore a passing dependency audit. `filelock` has a fix (4.3.0). `orjson`, required by Prefect, had no fixed release on 2026-12-25, so it needs an owner decision | Owner decides, agent implements | `just audit` passes, or a dated and scoped exception is recorded in `CONSTRAINTS.md` |
+| 1 | Hand-check the prepared [50-record sample](../docs/verification/two-source-review-sample.md) | Owner or another reviewer | Every row has an outcome and each difference is explained |
+| 2 | Settle the [scheduled KIMDIS run](../docs/sources/kimdis-refresh.md#finite-observation-pilot): one cycle is recorded and the gate needs seven in a row | Owner runs, agent prepares | Seven consecutive cycles are recorded, or a new run is approved |
+| 3 | Archive delivered sections of this file and `todo.md` under `docs/history/`, keeping every open item | Agent | An agent can read all active work in a few minutes |
+| 4 | Deepen the data-fitness module, before certification changes metric definitions | Agent, after a design session | One shared implementation, with every existing artifact byte-identical |
+| 5 | Record certification for the metrics the first user needs | Owner signs, agent records | Catalogue entries carry a dated reconciliation |
+| 6 | Observe one bids lead on one buyer and one CPV, against their usual method | Owner recruits, agent prepares | Notes record time, errors and what they would do next |
+| 7 | Choose the next build from what step 6 shows: company search and profile, registry linkage or a revised dossier | Owner | One scoped spec is approved |
+
+Steps 1 to 3 can run in parallel. Step 4 follows step 0, because every pull request needs a
+passing audit. Refactors found in the 2026-12-25 architecture review, other than step 4,
+wait until a planned change touches the same code. Remote egress stays paused.
+
 **Owner direction · 2026-12-04.** Resume with the data foundation in the
 [product roadmap](../docs/roadmap/v1.0.md). First verify the offline Prefect
 preflight and prepare the [scheduled KIMDIS observation](../docs/sources/kimdis-refresh.md#verify-the-first-scheduled-cycle).
