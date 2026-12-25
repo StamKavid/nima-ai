@@ -106,9 +106,9 @@ The sequence that worked for every slice in #154-#162, and the one to keep:
 9. **Record delivery honestly** in `tasks/todo.md`, `tasks/plan.md` and `docs/progress.md` (delivered history moves to `docs/history/`).
    Say what was and was not run; correct overclaims in the same change that finds them.
 
-Commit identity: `StamKavid` with the noreply address, repository-local. Check
-`git var GIT_AUTHOR_IDENT` / `GIT_COMMITTER_IDENT` before committing. Commits here are not
-signed (section 8).
+Commit identity: Claude Code sessions commit as the signed `Claude <noreply@anthropic.com>`,
+repository-local, by owner decision on 2026-12-25 (`AGENTS.md`). Check `git var GIT_AUTHOR_IDENT`
+/ `GIT_COMMITTER_IDENT` before committing. Older commits are unsigned (section 8).
 
 ## 5. Pitfalls learned (each one cost a round trip)
 
