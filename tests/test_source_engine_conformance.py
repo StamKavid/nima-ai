@@ -18,11 +18,11 @@ import httpx
 import psycopg
 import pytest
 
+from nima.collection.collector import RunError, collect
+from nima.collection.resume import resume
 from nima.dataops.replay import prepare_replay
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import RunError, collect
 from nima.ingestion.config import Limits, Summary
-from nima.ingestion.resume import resume
 from nima.sources import registry
 from nima.sources.base import (
     DEFAULT_MAX_BYTES,

@@ -12,8 +12,8 @@ import psycopg
 import pytest
 from psycopg import sql
 
+from nima.collection.collector import collect
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
 from nima.ingestion.config import Limits
 from nima.sources import kimdis
 from nima.sources import kimdis_contracts as gates

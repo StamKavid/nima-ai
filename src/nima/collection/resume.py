@@ -5,8 +5,8 @@ from uuid import UUID
 
 import httpx
 
+from nima.collection.collector import RunError, _run_boundary, collect
 from nima.ingestion.archive import Archive, ArchiveError
-from nima.ingestion.collector import RunError, _run_boundary, collect
 from nima.ingestion.config import Summary
 from nima.ingestion.transport import Clock
 from nima.sources.base import SourceAdapter

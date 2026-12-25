@@ -100,12 +100,12 @@ def test_package_graph_collapses_modules_to_two_level_packages() -> None:
 def test_forbidden_edges_are_engine_modules_importing_a_concrete_source() -> None:
     graph = {
         "nima.storage.postgres": frozenset({"nima.sources.kimdis", "nima.sources.base"}),
-        "nima.ingestion.collector": frozenset({"nima.sources.gemi"}),
+        "nima.collection.collector": frozenset({"nima.sources.gemi"}),
         "nima.analytics.reconcile": frozenset({"nima.sources.kimdis"}),
         "nima.sources.kimdis": frozenset({"nima.sources.kimdis_contracts"}),
     }
     assert dg.forbidden_edges(graph) == [
-        ("nima.ingestion.collector", "nima.sources.gemi"),
+        ("nima.collection.collector", "nima.sources.gemi"),
         ("nima.storage.postgres", "nima.sources.kimdis"),
     ]
 
@@ -134,11 +134,11 @@ def test_a_new_forbidden_edge_is_a_problem() -> None:
     now = snapshot(
         forbidden_edges=[
             ["nima.storage.postgres", "nima.sources.kimdis"],
-            ["nima.ingestion.collector", "nima.sources.gemi"],
+            ["nima.collection.collector", "nima.sources.gemi"],
         ]
     )
     problems = dg.compare(now, snapshot())
-    assert len(problems) == 1 and "nima.ingestion.collector" in problems[0]
+    assert len(problems) == 1 and "nima.collection.collector" in problems[0]
 
 
 def test_a_shrunk_graph_must_update_the_baseline() -> None:
@@ -262,8 +262,13 @@ def test_engine_modules_no_longer_import_the_kimdis_source() -> None:
     assert targets <= {"nima.sources.gemi"}, sorted(targets)
     graph = dg.build_graph(REPO / "src")
     importers = {m for m, deps in graph.items() if "nima.sources.kimdis" in deps}
-    engine = ("nima.storage", "nima.ingestion", "nima.dataops.replay", "nima.projections")
-    assert not [m for m in importers if m.startswith(engine)], sorted(importers)
+    assert "nima.collection" in dg.ENGINE_PREFIXES
+    assert not [m for m in importers if m.startswith(dg.ENGINE_PREFIXES)], sorted(importers)
+
+
+def test_no_package_cycle_is_recorded_or_allowed_back() -> None:
+    assert json.loads(BASELINE.read_text())["package_cycles"] == []
+    assert dg.cycles(dg.package_graph(dg.build_graph(REPO / "src"))) == []
 
 
 def test_the_registry_and_base_are_the_only_source_modules_an_engine_module_may_import() -> None:

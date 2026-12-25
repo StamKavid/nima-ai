@@ -10,7 +10,7 @@ import psycopg
 import pytest
 
 from nima.__main__ import main
-from nima.ingestion.resume import resume
+from nima.collection.resume import resume
 from nima.orchestration.pipeline import prepare_request
 from nima.orchestration.refresh_progress import reconcile, show
 from nima.storage.refresh import RefreshStore

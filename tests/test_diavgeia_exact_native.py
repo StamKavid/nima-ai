@@ -14,13 +14,13 @@ import pytest
 
 from nima.__main__ import main
 from nima.analytics.citation_readout import prepare_citation_readout
+from nima.collection.collector import collect
+from nima.collection.resume import resume
 from nima.dataops.citation_acceptance import prepare_citation_acceptance
 from nima.dataops.citation_acceptance_history import record_citation_acceptance
 from nima.dataops.replay import ReplayError, prepare_replay
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
 from nima.ingestion.config import Limits, Summary
-from nima.ingestion.resume import resume
 from nima.sources.diavgeia_commitments import CommitmentAdapter, CommitmentQuery
 from nima.sources.diavgeia_exact import CommitmentLookupAdapter, CommitmentLookupQuery
 from nima.sources.registry import adapter_from_run

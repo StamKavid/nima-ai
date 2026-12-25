@@ -17,9 +17,9 @@ import httpx
 import psycopg
 import pytest
 
+from nima.collection.collector import collect
 from nima.dataops.replay import prepare_replay
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
 from nima.ingestion.config import Limits
 from nima.storage.postgres import NORMALIZER_VERSION, migrate
 from tests.test_collection import QUERY, Clock, body

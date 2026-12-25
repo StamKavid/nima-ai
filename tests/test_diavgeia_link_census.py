@@ -16,8 +16,8 @@ import httpx
 import psycopg
 import pytest
 
+from nima.collection.collector import collect
 from nima.ingestion.archive import Archive
-from nima.ingestion.collector import collect
 from nima.ingestion.config import Limits
 from nima.storage.postgres import migrate
 from scripts.diavgeia_link_census import census, main, open_read_only

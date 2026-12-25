@@ -24,6 +24,7 @@ DEFAULT_BASELINE = REPO / "tests" / "dependency_baseline.json"
 ENGINE_PREFIXES = (
     "nima.storage",
     "nima.ingestion",
+    "nima.collection",
     "nima.dataops.replay",
     "nima.projections",
 )
