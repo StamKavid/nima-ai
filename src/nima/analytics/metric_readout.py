@@ -1,16 +1,71 @@
-"""Steps every cohort readout shares: SQL parity, hashes, selection labels and the size limit."""
+"""Steps metric readouts share: parity, hashes, labels, the report envelope and closed errors."""
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from dataclasses import asdict
+from typing import Protocol
 
 from psycopg.types.json import Jsonb
 
+from nima.analytics.reconcile import ReconciliationError, VerifiedPage
+from nima.analytics.request import RequestError
 from nima.analytics.result import MAX_RESULT_BYTES, ReadoutError
-from nima.analytics.snapshot import connected
+from nima.analytics.snapshot import SnapshotError, connected
+from nima.graph.pilot_archive import PilotArchiveError
 from nima.identity import AssessmentError
 from nima.identity.artifacts import encode
+from nima.semantics.participation import SemanticError
 from nima.storage.connection import Connection
+
+
+class Request(Protocol):
+    @property
+    def request_sha256(self) -> str: ...
+    def semantic_payload(self) -> dict[str, object]: ...
+
+
+class Result(Protocol):
+    def payload(self) -> object: ...
+
+
+@contextmanager
+def verifying(refused_input: type[ValueError] = SemanticError) -> Iterator[None]:
+    """Close every failure between reading a cohort and holding its verified report.
+
+    ``refused_input`` is the metric's own input error; CPV defines a separate one.
+
+    The supplier/buyer readout does not use this: it lets an unexpected value error propagate.
+    """
+    try:
+        yield
+    except ReadoutError:
+        raise
+    except (SnapshotError, ReconciliationError, RequestError) as error:
+        raise ReadoutError(error.reason) from None
+    except PilotArchiveError:
+        raise ReadoutError("analytics_archive") from None
+    except refused_input:
+        raise ReadoutError("analytics_input") from None
+    except (KeyError, TypeError, ValueError, IndexError):
+        raise ReadoutError("analytics_evidence") from None
+    except OSError:
+        raise ReadoutError("analytics_output") from None
+
+
+@contextmanager
+def exporting(vocabulary: str = "analytics") -> Iterator[None]:
+    """Close request-file and publication failures around one export."""
+    try:
+        yield
+    except RequestError as error:
+        raise ReadoutError(error.reason) from None
+    except AssessmentError as error:
+        reason = "limit" if error.reason == "assessment_limit" else "output"
+        raise ReadoutError(f"{vocabulary}_{reason}") from None
+    except OSError:
+        raise ReadoutError(f"{vocabulary}_output") from None
 
 
 def require_parity(dsn: str, sql: str, parameters: tuple[object, ...], payload: object) -> None:
@@ -66,3 +121,38 @@ def encode_artifact(body: Mapping[str, object]) -> bytes:
     if len(encoded) > MAX_RESULT_BYTES:
         raise ReadoutError("analytics_limit")
     return encoded
+
+
+def report(
+    version: str,
+    policy: dict[str, object],
+    result: Result,
+    request: Request,
+    document: dict[str, object] | None,
+    pages: tuple[VerifiedPage, ...],
+    *,
+    quality: dict[str, object],
+    interpretation_limits: list[str],
+    evidence: list[dict[str, object]],
+    **extra: object,
+) -> bytes:
+    """The one report shape for cohort metrics; ``document`` is None only when nothing was read."""
+    return encode_artifact(
+        {
+            **extra,
+            "version": version,
+            "source": "kimdis.contract",
+            "metric": {
+                "definition": policy,
+                "definition_sha256": definition_hash(policy),
+                "result": result.payload(),
+            },
+            "request": request.semantic_payload(),
+            "request_sha256": request.request_sha256,
+            "cohort_sha256": None if document is None else cohort_hash(document),
+            "quality": quality,
+            "interpretation_limits": interpretation_limits,
+            "verified_pages": [{**asdict(page), "run_id": str(page.run_id)} for page in pages],
+            "evidence": evidence,
+        }
+    )

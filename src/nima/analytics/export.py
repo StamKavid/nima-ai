@@ -3,8 +3,9 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from nima.analytics.metric_readout import exporting
 from nima.analytics.reconcile import ReconciliationError, reconcile
-from nima.analytics.request import ReadoutRequest, RequestError, read_request
+from nima.analytics.request import ReadoutRequest, read_request
 from nima.analytics.result import ReadoutError, build_result
 from nima.analytics.snapshot import ReadoutSnapshot, SnapshotError, read_snapshot
 from nima.contracts import ContractError, validate_output
@@ -52,16 +53,8 @@ def prepare_readout(dsn: str, request: ReadoutRequest) -> PreparedReadout:
 
 def export_readout(dsn: str, request_file: Path, output_directory: Path) -> ReadoutExport:
     """No network, SQL writes or original repair; validate fully before publication."""
-    try:
+    with exporting():
         prepared = prepare_readout(dsn, read_request(request_file))
         digest = publish(output_directory, prepared.body)
         metric = prepared.snapshot.metric
         return ReadoutExport(digest, metric.total, len(metric.buyers), metric.status)
-    except RequestError as error:
-        raise ReadoutError(error.reason) from None
-    except AssessmentError as error:
-        raise ReadoutError(
-            "analytics_limit" if error.reason == "assessment_limit" else "analytics_output"
-        ) from None
-    except OSError:
-        raise ReadoutError("analytics_output") from None

@@ -15,7 +15,7 @@ from nima.analytics.citation_request import (
     read_citation_request,
     validate_citation_request,
 )
-from nima.analytics.metric_readout import definition_hash
+from nima.analytics.metric_readout import definition_hash, exporting
 from nima.analytics.request import RequestError
 from nima.analytics.result import ReadoutError
 from nima.analytics.snapshot import SnapshotError, connected
@@ -151,18 +151,10 @@ def prepare_citation_readout(dsn: str, request: CitationRequest) -> tuple[bytes,
 
 
 def export_citation_readout(dsn: str, request_file: Path, output_directory: Path) -> CitationExport:
-    try:
+    with exporting("citation"):
         request = read_citation_request(request_file)
         body, result = prepare_citation_readout(dsn, request)
         # The coverage label is fixed by _calculate, not recomputed by an exporter.
         coverage = cast(str, json.loads(body)["quality"]["coverage"])
         digest = publish(output_directory, body)
         return CitationExport(digest, result.records, len(result.edges), result.status, coverage)
-    except RequestError as error:
-        raise ReadoutError(error.reason) from None
-    except AssessmentError as error:
-        raise ReadoutError(
-            "citation_limit" if error.reason == "assessment_limit" else "citation_output"
-        ) from None
-    except OSError:
-        raise ReadoutError("citation_output") from None

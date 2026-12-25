@@ -10,18 +10,14 @@ from psycopg.types.json import Jsonb
 
 from nima.analytics.change_request import ChangeRequest, read_change_request
 from nima.analytics.metric_readout import (
-    cohort_hash,
-    definition_hash,
-    encode_artifact,
+    exporting,
+    report,
     require_parity,
+    verifying,
 )
-from nima.analytics.reconcile import ReconciliationError, VerifiedPage, verify_pages
-from nima.analytics.request import RequestError
-from nima.analytics.result import ReadoutError
+from nima.analytics.reconcile import VerifiedPage, verify_pages
 from nima.analytics.run_facts import read_run_facts
-from nima.analytics.snapshot import Cohort, SnapshotError, connected, read_cohort_in
-from nima.graph.pilot_archive import PilotArchiveError
-from nima.identity import AssessmentError
+from nima.analytics.snapshot import Cohort, connected, read_cohort_in
 from nima.identity.artifacts import publish
 from nima.semantics.observed_change import (
     Capture,
@@ -33,7 +29,6 @@ from nima.semantics.observed_change import (
     reference_sql,
     sql_rows,
 )
-from nima.semantics.participation import SemanticError
 from nima.storage.connection import Connection
 
 
@@ -123,39 +118,32 @@ def _body(
     pages: tuple[VerifiedPage, ...],
 ) -> bytes:
     policy = definition()
-    return encode_artifact(
-        {
-            "version": "nima-observed-change-v1",
-            "source": "kimdis.contract",
-            "metric": {
-                "definition": policy,
-                "definition_sha256": definition_hash(policy),
-                "result": result.payload(),
-            },
-            "request": request.semantic_payload(),
-            "request_sha256": request.request_sha256,
-            "cohort_sha256": None if read.cohort is None else cohort_hash(read.cohort.document),
-            "run_facts": {
-                "earlier": [_fact(fact) for fact in read.earlier],
-                "later": [_fact(fact) for fact in read.later],
-            },
-            "quality": {
-                "completeness": "decided_from_stored_counters",
-                "raw_bytes": "not_performed_incomparable"
-                if read.cohort is None
-                else "verified_against_archived_bytes",
-                "source_current": "not_established",
-                "lineage": "record_to_original_not_field_level",
-            },
-            "interpretation_limits": [
-                "Compares what two captures contained, not what the publisher changed or deleted.",
-                "A changed record has different content, for an unknown field and reason.",
-                "A record missing from the later capture is not a deletion or a legal event.",
-                "An incomparable result states why the captures could not be compared.",
-            ],
-            "verified_pages": [{**asdict(page), "run_id": str(page.run_id)} for page in pages],
-            "evidence": [cited[key] for key in sorted(cited)],
-        }
+    return report(
+        "nima-observed-change-v1",
+        policy,
+        result,
+        request,
+        None if read.cohort is None else read.cohort.document,
+        pages,
+        quality={
+            "completeness": "decided_from_stored_counters",
+            "raw_bytes": "not_performed_incomparable"
+            if read.cohort is None
+            else "verified_against_archived_bytes",
+            "source_current": "not_established",
+            "lineage": "record_to_original_not_field_level",
+        },
+        interpretation_limits=[
+            "Compares what two captures contained, not what the publisher changed or deleted.",
+            "A changed record has different content, for an unknown field and reason.",
+            "A record missing from the later capture is not a deletion or a legal event.",
+            "An incomparable result states why the captures could not be compared.",
+        ],
+        evidence=[cited[key] for key in sorted(cited)],
+        run_facts={
+            "earlier": [_fact(fact) for fact in read.earlier],
+            "later": [_fact(fact) for fact in read.later],
+        },
     )
 
 
@@ -169,7 +157,7 @@ def _fact(fact: RunFacts) -> dict[str, object]:
 
 def prepare_change_result(dsn: str, request: ChangeRequest) -> PreparedChangeReadout:
     """Reconstruct and validate without publishing or writing SQL/source evidence."""
-    try:
+    with verifying():
         read = connected(dsn, lambda connection: _read(connection, request))
         earlier, later, cited = _captures(request, read)
         pages: tuple[VerifiedPage, ...] = ()
@@ -192,18 +180,6 @@ def prepare_change_result(dsn: str, request: ChangeRequest) -> PreparedChangeRea
         return PreparedChangeReadout(
             _body(request, read, result, cited, pages), result, cohort_json, earlier, later, pages
         )
-    except ReadoutError:
-        raise
-    except (SnapshotError, ReconciliationError, RequestError) as error:
-        raise ReadoutError(error.reason) from None
-    except PilotArchiveError:
-        raise ReadoutError("analytics_archive") from None
-    except SemanticError:
-        raise ReadoutError("analytics_input") from None
-    except (KeyError, TypeError, ValueError, IndexError):
-        raise ReadoutError("analytics_evidence") from None
-    except OSError:
-        raise ReadoutError("analytics_output") from None
 
 
 def prepare_change_readout(dsn: str, request: ChangeRequest) -> tuple[bytes, MetricResult]:
@@ -214,7 +190,7 @@ def prepare_change_readout(dsn: str, request: ChangeRequest) -> tuple[bytes, Met
 
 def export_change_readout(dsn: str, request_file: Path, output_directory: Path) -> ChangeExport:
     """No network, SQL writes or original repair; validate fully before publication."""
-    try:
+    with exporting():
         request = read_change_request(request_file)
         body, result = prepare_change_readout(dsn, request)
         digest = publish(output_directory, body)
@@ -227,11 +203,3 @@ def export_change_readout(dsn: str, request_file: Path, output_directory: Path) 
             counts.missing_from_later_capture,
             counts.unchanged,
         )
-    except RequestError as error:
-        raise ReadoutError(error.reason) from None
-    except AssessmentError as error:
-        raise ReadoutError(
-            "analytics_limit" if error.reason == "assessment_limit" else "analytics_output"
-        ) from None
-    except OSError:
-        raise ReadoutError("analytics_output") from None

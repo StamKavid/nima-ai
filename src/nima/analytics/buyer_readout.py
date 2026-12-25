@@ -6,19 +6,16 @@ from typing import cast
 
 from nima.analytics.buyer_request import BuyerRequest, read_buyer_request
 from nima.analytics.metric_readout import (
-    cohort_hash,
-    definition_hash,
-    encode_artifact,
+    exporting,
+    report,
     require_sql_parity,
     selection_label,
+    verifying,
 )
-from nima.analytics.reconcile import ReconciliationError, VerifiedPage, verify_pages
-from nima.analytics.request import RequestError
+from nima.analytics.reconcile import VerifiedPage, verify_pages
 from nima.analytics.result import ReadoutError
-from nima.analytics.snapshot import SnapshotError, read_cohort
+from nima.analytics.snapshot import read_cohort
 from nima.contracts.u3_profiles import U3Profile, U3ProfileError, require_profile
-from nima.graph.pilot_archive import PilotArchiveError
-from nima.identity import AssessmentError
 from nima.identity.artifacts import encode, publish
 from nima.semantics.buyer_concentration import (
     MetricResult,
@@ -27,7 +24,7 @@ from nima.semantics.buyer_concentration import (
     reference_sql,
     sql_rows,
 )
-from nima.semantics.participation import Observation, SemanticError
+from nima.semantics.participation import Observation
 
 
 @dataclass(frozen=True)
@@ -98,37 +95,30 @@ def _body(
     profile: U3Profile | None = None,
 ) -> bytes:
     policy = definition() if profile is None else profile.metric()
-    return encode_artifact(
-        {
-            "version": "nima-buyer-concentration-v1",
-            "source": "kimdis.contract",
-            "metric": {
-                "definition": policy,
-                "definition_sha256": definition_hash(policy),
-                "result": result.payload(),
-            },
-            "request": request.semantic_payload(),
-            "request_sha256": request.request_sha256,
-            "cohort_sha256": cohort_hash(document),
-            "quality": {
-                "raw_bytes": "verified_against_archived_bytes",
-                "projection": "reconciled_against_archived_records",
-                "identity": "reported_identifier_only",
-                "coverage": "selected_complete_runs_only",
-                "source_current": "not_established",
-                "lineage": "record_to_original_not_field_level",
-            },
-            "interpretation_limits": [
-                "Counts distinct captured contract-publication records, not awards or payments.",
-                "A record with several suppliers counts once for each, so counts overlap.",
-                "Shares are of captured records, never of money or of the market.",
-                "Reported identifiers do not establish legal company identity.",
-                "Selected complete runs do not establish national or market completeness.",
-                "Latest observed revisions are not verified source-current revisions.",
-            ],
-            "verified_pages": [{**asdict(page), "run_id": str(page.run_id)} for page in pages],
-            "evidence": _evidence(document, observations, result),
-        }
+    return report(
+        "nima-buyer-concentration-v1",
+        policy,
+        result,
+        request,
+        document,
+        pages,
+        quality={
+            "raw_bytes": "verified_against_archived_bytes",
+            "projection": "reconciled_against_archived_records",
+            "identity": "reported_identifier_only",
+            "coverage": "selected_complete_runs_only",
+            "source_current": "not_established",
+            "lineage": "record_to_original_not_field_level",
+        },
+        interpretation_limits=[
+            "Counts distinct captured contract-publication records, not awards or payments.",
+            "A record with several suppliers counts once for each, so counts overlap.",
+            "Shares are of captured records, never of money or of the market.",
+            "Reported identifiers do not establish legal company identity.",
+            "Selected complete runs do not establish national or market completeness.",
+            "Latest observed revisions are not verified source-current revisions.",
+        ],
+        evidence=_evidence(document, observations, result),
     )
 
 
@@ -136,9 +126,12 @@ def prepare_buyer_result(
     dsn: str, request: BuyerRequest, profile: U3Profile | None = None
 ) -> PreparedBuyerReadout:
     """Reconstruct and validate without publishing or writing SQL/source evidence."""
-    try:
+    with verifying():
         if profile is not None:
-            require_profile(profile)
+            try:
+                require_profile(profile)
+            except U3ProfileError:
+                raise ReadoutError("analytics_metric") from None
         cohort = read_cohort(dsn, request.run_ids)
         pages, _ = verify_pages(cohort.document, request.archive_bindings)
         result = evaluate(
@@ -158,20 +151,6 @@ def prepare_buyer_result(
             cohort.observations,
             pages,
         )
-    except ReadoutError:
-        raise
-    except U3ProfileError:
-        raise ReadoutError("analytics_metric") from None
-    except (SnapshotError, ReconciliationError, RequestError) as error:
-        raise ReadoutError(error.reason) from None
-    except PilotArchiveError:
-        raise ReadoutError("analytics_archive") from None
-    except SemanticError:
-        raise ReadoutError("analytics_input") from None
-    except (KeyError, TypeError, ValueError, IndexError):
-        raise ReadoutError("analytics_evidence") from None
-    except OSError:
-        raise ReadoutError("analytics_output") from None
 
 
 def prepare_buyer_readout(dsn: str, request: BuyerRequest) -> tuple[bytes, MetricResult]:
@@ -182,16 +161,8 @@ def prepare_buyer_readout(dsn: str, request: BuyerRequest) -> tuple[bytes, Metri
 
 def export_buyer_readout(dsn: str, request_file: Path, output_directory: Path) -> BuyerExport:
     """No network, SQL writes or original repair; validate fully before publication."""
-    try:
+    with exporting():
         request = read_buyer_request(request_file)
         body, result = prepare_buyer_readout(dsn, request)
         digest = publish(output_directory, body)
         return BuyerExport(digest, result.buyer_records, result.distinct_suppliers, result.status)
-    except RequestError as error:
-        raise ReadoutError(error.reason) from None
-    except AssessmentError as error:
-        raise ReadoutError(
-            "analytics_limit" if error.reason == "assessment_limit" else "analytics_output"
-        ) from None
-    except OSError:
-        raise ReadoutError("analytics_output") from None
