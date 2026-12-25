@@ -72,7 +72,8 @@ page before any of those ships.
   appear in the dossier, including a sole trader's. A display and retention rule is needed
   before showing real data to a participant.
 - **Branch protection.** `main` had no effective rules when checked on 2026-12-25.
-- **Dependency advisories.** `just audit` failed on `main` on 2026-12-25, for `filelock`
-  and `orjson`. The first has a fixed release. The second had none.
+- **Dependency advisories.** `orjson` 3.13.0, which arrives through Prefect, has four
+  published advisories and no fixed release. The owner accepted a temporary exception on
+  2026-12-25; its scope, review date and exit are in `CONSTRAINTS.md`.
 - **Recovery targets.** Restores are proven. Acceptable data loss and downtime are not
   decided.

@@ -34,10 +34,11 @@ security:
     uv run --frozen bandit -q -r scripts src
     {{quote(just_executable())}} secrets
 
+# The orjson exceptions are temporary: see "Exceptions" in CONSTRAINTS.md.
 audit:
     mkdir -p work
     uv export --frozen --all-groups --no-emit-project --output-file work/audit-requirements.txt > /dev/null
-    uv run --frozen pip-audit --strict --require-hashes --disable-pip -r work/audit-requirements.txt --cache-dir .cache/pip-audit
+    uv run --frozen pip-audit --strict --require-hashes --disable-pip -r work/audit-requirements.txt --cache-dir .cache/pip-audit --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 
 container-lock:
     uv export --frozen --all-groups --no-emit-project --no-header --output-file infra/requirements-orchestration.txt > /dev/null
