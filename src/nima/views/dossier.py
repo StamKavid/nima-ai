@@ -13,8 +13,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from nima.analytics.result import MAX_RESULT_BYTES
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
+from nima.publication import PublicationError, encode
 from nima.views.buyer_evidence import prepare_buyer_evidence_view
 from nima.views.models import PreparedViewEntry
 from nima.views.request import ViewError, read_config
@@ -77,7 +76,7 @@ def _snapshot(
     }
     try:
         return Snapshot(encode(document, limit=MAX_DOSSIER_BYTES), originals)
-    except AssessmentError:
+    except PublicationError:
         raise ViewError("view_limit") from None
 
 

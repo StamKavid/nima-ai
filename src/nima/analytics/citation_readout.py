@@ -19,8 +19,7 @@ from nima.analytics.metric_readout import definition_hash, exporting
 from nima.analytics.request import RequestError
 from nima.analytics.result import ReadoutError
 from nima.analytics.snapshot import SnapshotError, connected
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
+from nima.publication import PublicationError, encode, publish
 from nima.semantics.citations import (
     MAX_OUTPUT_BYTES,
     CitationError,
@@ -112,7 +111,7 @@ def _calculate(connection: Connection, request: CitationRequest) -> tuple[bytes,
         raise SnapshotError(
             "citation_limit" if str(error) == "citation_limit" else "citation_contract"
         ) from None
-    except AssessmentError:
+    except PublicationError:
         raise SnapshotError("citation_limit") from None
 
 

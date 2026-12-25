@@ -131,7 +131,7 @@ snapshot = read_snapshot(dsn, report, max_events=max_events)
 try:
     graph = build_graph(snapshot, entity_id=entity_id)
     body = encode(graph)
-except AssessmentError:
+except PublicationError:
     raise GraphError("graph_limit") from None
 ```
 

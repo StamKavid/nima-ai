@@ -12,10 +12,9 @@ import pytest
 from nima.analytics.citation_cohort import read_verified_citation_cohort
 from nima.analytics.citation_request import CitationRequest, decode_citation_request
 from nima.analytics.snapshot import SnapshotError, connected
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
 from nima.ingestion.archive import Archive
 from nima.ingestion.config import Limits, Summary
+from nima.publication import PublicationError, encode
 from nima.sources.base import SourceAdapter
 from nima.sources.diavgeia import DiavgeiaQuery
 from nima.sources.diavgeia_commitments import CommitmentQuery
@@ -35,7 +34,7 @@ def test_encoder_can_only_tighten_the_existing_canonical_bound() -> None:
     assert original == '{"a":1,"z":"ε"}'.encode()
     assert encode(value, limit=len(original)) == original
     for limit in [len(original) - 1, 0, True, 33 * 1024 * 1024]:
-        with pytest.raises(AssessmentError, match="^assessment_limit$"):
+        with pytest.raises(PublicationError, match="^assessment_limit$"):
             encode(value, limit=limit)
 
 

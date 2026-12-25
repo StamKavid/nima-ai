@@ -17,7 +17,7 @@ from nima.analytics import commands
 from nima.analytics.citation_readout import prepare_citation_readout
 from nima.analytics.result import ReadoutError
 from nima.graph.pilot_archive import ArchiveBinding, PilotArchiveError
-from nima.identity import AssessmentError
+from nima.publication import PublicationError
 from nima.semantics.citations import CitationError
 from nima.semantics.citations import evaluate as evaluate_citations
 from nima.semantics.citations import reference_sql as citation_sql
@@ -213,7 +213,7 @@ def test_bounds_and_parity_refuse_publication(
         raise PilotArchiveError("pilot_limit")
 
     def encoding(*args: Any, **kwargs: Any) -> Never:
-        raise AssessmentError("assessment_limit")
+        raise PublicationError("assessment_limit")
 
     original = evaluate_citations
     if failure == "archive_limit":
@@ -320,8 +320,8 @@ def test_unexpected_boundary_error_is_private_safe(monkeypatch: pytest.MonkeyPat
 @pytest.mark.parametrize(
     ("error", "reason"),
     [
-        (AssessmentError("assessment_limit"), "citation_limit"),
-        (AssessmentError("output_path"), "citation_output"),
+        (PublicationError("assessment_limit"), "citation_limit"),
+        (PublicationError("output_path"), "citation_output"),
         (OSError("private"), "citation_output"),
     ],
 )

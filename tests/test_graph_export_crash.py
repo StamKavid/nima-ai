@@ -16,8 +16,8 @@ from psycopg.conninfo import make_conninfo
 from nima.graph.build import build_graph
 from nima.graph.snapshot import read_snapshot
 from nima.identity import review_store
-from nima.identity.artifacts import encode
 from nima.identity.registry_report import build_report
+from nima.publication import encode
 from tests.test_graph_support import database_snapshot
 from tests.test_identity_review_accept import request
 from tests.test_identity_review_evidence import seed_report

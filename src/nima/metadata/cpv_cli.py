@@ -8,11 +8,10 @@ from typing import NoReturn
 
 from nima.evidence import EvidenceError
 from nima.evidence.artifacts import directory, read
-from nima.identity import AssessmentError
-from nima.identity.artifacts import publish
 from nima.metadata.cpv import MAX_BYTES, CpvReference, prepare_reference
 from nima.metadata.cpv_match import match_metadata
 from nima.metadata.store import query_metadata
+from nima.publication import PublicationError, publish
 from nima.sources.metadata_extract import MetadataError
 
 
@@ -87,7 +86,7 @@ def run(argv: list[str]) -> int:
         publish(args.output_dir, body)
     except MetadataError as error:
         reason = error.reason
-    except (AssessmentError, OSError):
+    except (PublicationError, OSError):
         reason = "reference_output"
     except KeyboardInterrupt:
         reason = "reference_interrupted"

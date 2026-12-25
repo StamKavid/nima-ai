@@ -12,7 +12,7 @@ import pytest
 from nima.analytics.result import MAX_RESULT_BYTES, ReadoutError
 from nima.dataops import participation_acceptance as adapter
 from nima.dataops.participation_acceptance import ParticipationAcceptanceError
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from tests.participation_acceptance_samples import observation, producer
 from tests.test_citation_acceptance import subject
 

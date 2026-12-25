@@ -22,7 +22,7 @@ from nima.analytics.request import RequestError
 from nima.analytics.result import ReadoutError
 from nima.analytics.snapshot import SnapshotError
 from nima.graph.pilot_archive import PilotArchiveError
-from nima.identity import AssessmentError
+from nima.publication import PublicationError
 from nima.semantics import cpv_period, participation
 from nima.sources.metadata_extract import MetadataError
 
@@ -119,8 +119,8 @@ def test_every_exporter_closes_publication_failures_in_its_own_vocabulary(
 ) -> None:
     for error, reason in (
         (RequestError("fixed_reason"), "fixed_reason"),
-        (AssessmentError("assessment_limit"), f"{vocabulary}_limit"),
-        (AssessmentError("output_io"), f"{vocabulary}_output"),
+        (PublicationError("assessment_limit"), f"{vocabulary}_limit"),
+        (PublicationError("output_io"), f"{vocabulary}_output"),
         (OSError("private"), f"{vocabulary}_output"),
     ):
 

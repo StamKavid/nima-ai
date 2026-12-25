@@ -17,7 +17,7 @@ from nima.analytics.result import ReadoutError
 from nima.contracts import acceptance as policy
 from nima.dataops import citation_acceptance as adapter
 from nima.dataops.citation_acceptance import CitationAcceptanceError, prepare_citation_acceptance
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.semantics.citations import MAX_OUTPUT_BYTES
 from tests.citation_acceptance_samples import producer
 from tests.test_citation_acceptance import subject

@@ -15,7 +15,7 @@ from nima.analytics.metric_readout import (
 )
 from nima.analytics.reconcile import ReconciliationError, VerifiedPage, verify_pages
 from nima.analytics.snapshot import read_cohort
-from nima.identity.artifacts import encode, publish
+from nima.publication import encode, publish
 from nima.semantics.cpv_period import (
     CpvAssertion,
     MetricResult,

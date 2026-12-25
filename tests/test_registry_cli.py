@@ -10,6 +10,7 @@ import pytest
 from nima.__main__ import main
 from nima.identity import AssessmentError, ComparisonError
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import PublicationError
 from nima.storage.postgres import MigrationError
 
 
@@ -84,7 +85,7 @@ def test_parser_failures_do_not_echo_values_or_paths(
         (ComparisonError("registry_incomplete"), 1, "registry_incomplete"),
         (ComparisonError("comparison_limit"), 1, "comparison_limit"),
         (AssessmentError("projection_incomplete"), 1, "projection_incomplete"),
-        (AssessmentError("output_conflict"), 1, "output_conflict"),
+        (PublicationError("output_conflict"), 1, "output_conflict"),
         (MigrationError("private-sentinel"), 1, "database_schema"),
         (psycopg.OperationalError("private-sentinel"), 1, "database"),
         (OSError("private-sentinel"), 1, "output_io"),

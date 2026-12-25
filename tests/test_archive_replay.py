@@ -474,7 +474,7 @@ def test_invalid_selection_is_rejected_before_io(
 def test_output_limit_fails_before_publisher(
     pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import nima.identity.artifacts as artifacts
+    import nima.publication as artifacts
 
     root = tmp_path / "archive"
     run = seed(pg_dsn, root, project=False)

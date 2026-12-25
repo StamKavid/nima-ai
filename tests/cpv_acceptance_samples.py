@@ -11,7 +11,7 @@ from nima.analytics.cpv_request import CpvRequest
 from nima.analytics.metric_readout import cohort_hash, definition_hash, selection_label
 from nima.analytics.reconcile import VerifiedPage
 from nima.graph.pilot_archive import ArchiveBinding
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.semantics import cpv_period as model
 
 CUTOFF = datetime(2026, 6, 1, tzinfo=UTC)

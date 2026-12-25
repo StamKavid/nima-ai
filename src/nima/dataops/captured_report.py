@@ -27,7 +27,7 @@ from nima.dataops.data_fitness import (
     text,
     texts,
 )
-from nima.identity.artifacts import encode
+from nima.publication import encode
 
 _PAGE = ("run_id", "page_number", "raw_sha256", "byte_length", "observed_at", "record_count")
 _RUN = (

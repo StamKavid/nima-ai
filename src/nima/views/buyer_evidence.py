@@ -12,9 +12,8 @@ from nima.analytics.result import MAX_RESULT_BYTES
 from nima.dataops.acceptance_files import AcceptanceError, read_subject, valid_path
 from nima.evidence import EvidenceError, artifacts
 from nima.graph.pilot_archive import PilotArchiveError, RawReference, RecoveryLimits, recover
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
 from nima.insights.buyer_participation import InsightError, prepare_buyer_insight
+from nima.publication import PublicationError, encode
 from nima.views.models import (
     BuyerViewExport as BuyerViewExport,
 )
@@ -112,7 +111,7 @@ def prepare_buyer_evidence_view(dsn: str, entries: tuple[BuyerViewEntry, ...]) -
         raise ViewError(
             "view_limit" if error.reason == "pilot_limit" else "view_evidence"
         ) from None
-    except AssessmentError:
+    except PublicationError:
         raise ViewError("view_limit") from None
     except (ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError):
         raise ViewError("view_contract") from None
@@ -127,7 +126,7 @@ def export_buyer_evidence_view(dsn: str, config: Path, output_dir: Path) -> Buye
     prepared = prepare_buyer_evidence_view(dsn, read_config(config))
     try:
         body = render_view(prepared)
-    except AssessmentError:
+    except PublicationError:
         raise ViewError("view_limit") from None
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         if isinstance(error, ViewError):

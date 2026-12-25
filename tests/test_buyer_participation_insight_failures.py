@@ -11,9 +11,8 @@ import pytest
 from nima.analytics.result import MAX_RESULT_BYTES
 from nima.dataops.acceptance_files import AcceptanceError
 from nima.dataops.buyer_acceptance import MAX_ACCEPTANCE_BYTES
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
 from nima.insights import buyer_participation as insight
+from nima.publication import PublicationError, encode
 from tests.buyer_insight_samples import frame
 from tests.test_citation_acceptance import subject
 
@@ -170,7 +169,7 @@ def test_export_input_and_publication_failures_never_emit_success(
             if kind == "publisher_os":
                 raise OSError("private path must stay private")
             if kind == "publisher_contract":
-                raise AssessmentError("output_path")
+                raise PublicationError("output_path")
             raise KeyboardInterrupt
 
         monkeypatch.setattr(insight, "publish", fail)

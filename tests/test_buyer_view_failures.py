@@ -10,8 +10,8 @@ import pytest
 from nima.analytics.request import RequestError
 from nima.dataops.acceptance_files import AcceptanceError
 from nima.graph.pilot_archive import PilotArchiveError
-from nima.identity import AssessmentError
 from nima.insights.buyer_participation import InsightError, prepare_buyer_insight
+from nima.publication import PublicationError
 from nima.views import buyer_evidence as view
 from nima.views.request import ViewError
 from tests.test_analytics_snapshot import reader
@@ -73,7 +73,7 @@ def test_unique_raw_bytes_are_bounded_across_entries(
         (AcceptanceError("acceptance_evidence"), "evidence"),
         (PilotArchiveError("pilot_archive"), "evidence"),
         (PilotArchiveError("pilot_limit"), "limit"),
-        (AssessmentError("assessment_limit"), "limit"),
+        (PublicationError("assessment_limit"), "limit"),
         (KeyError("private-value"), "contract"),
     ],
 )

@@ -10,8 +10,7 @@ from uuid import UUID
 
 from nima.dataops.health import HealthError, validate_thresholds
 from nima.dataops.health_store import prepare_health, validate_path
-from nima.identity import AssessmentError
-from nima.identity.artifacts import publish
+from nima.publication import PublicationError, publish
 
 
 class _Parser(argparse.ArgumentParser):
@@ -52,7 +51,7 @@ def run(argv: list[str]) -> int:
         publish(args.output_dir, result.body)
     except HealthError as error:
         reason = str(error)
-    except (AssessmentError, OSError):
+    except (PublicationError, OSError):
         reason = "health_output"
     except KeyboardInterrupt:
         reason = "health_interrupted"

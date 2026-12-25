@@ -42,7 +42,7 @@ from nima.dataops.data_fitness import (
 from nima.dataops.data_fitness import (
     MAX_ACCEPTANCE_BYTES as MAX_ACCEPTANCE_BYTES,
 )
-from nima.identity.artifacts import encode, publish
+from nima.publication import encode, publish
 from nima.semantics.observed_change import CapturedVersion, MetricResult, sql_rows
 from nima.semantics.selection import Selected, select_latest
 

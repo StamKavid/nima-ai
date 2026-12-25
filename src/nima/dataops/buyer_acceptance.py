@@ -43,7 +43,7 @@ from nima.dataops.data_fitness import (
     seal,
     text,
 )
-from nima.identity.artifacts import encode, publish
+from nima.publication import encode, publish
 from nima.semantics.buyer_concentration import MetricResult, RecordDecision, Share, SupplierCount
 from nima.semantics.parties import buyer_key
 from nima.semantics.selection import select_latest

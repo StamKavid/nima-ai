@@ -9,9 +9,8 @@ from uuid import UUID
 from nima.analytics.request import ReadoutRequest, RequestError, decode_request
 from nima.analytics.snapshot import ReadoutSnapshot, SnapshotError, validate_snapshot
 from nima.graph.pilot_archive import ArchiveBinding, PilotArchiveError, RawReference, recover
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
 from nima.projections.contracts import project_contract
+from nima.publication import PublicationError, encode
 from nima.semantics.participation import definition
 from nima.sources.kimdis import normalize_page
 
@@ -197,7 +196,7 @@ def reconcile(snapshot: ReadoutSnapshot, request: ReadoutRequest) -> ReconciledR
         ) from None
     except (RequestError, SnapshotError) as error:
         raise ReconciliationError(error.reason) from None
-    except AssessmentError:
+    except PublicationError:
         raise ReconciliationError("analytics_limit") from None
     except (ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError) as error:
         if isinstance(error, ReconciliationError):

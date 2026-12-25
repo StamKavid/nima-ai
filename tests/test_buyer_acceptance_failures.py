@@ -15,7 +15,7 @@ from nima.analytics.snapshot import MAX_INPUT_BYTES
 from nima.contracts import acceptance as policy
 from nima.dataops import buyer_acceptance as adapter
 from nima.dataops.buyer_acceptance import BuyerAcceptanceError
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from tests.buyer_acceptance_samples import observation, producer
 from tests.test_citation_acceptance import subject
 

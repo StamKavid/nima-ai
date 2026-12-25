@@ -9,8 +9,7 @@ from nima.analytics.request import ReadoutRequest, read_request
 from nima.analytics.result import ReadoutError, build_result
 from nima.analytics.snapshot import ReadoutSnapshot, SnapshotError, read_snapshot
 from nima.contracts import ContractError, validate_output
-from nima.identity import AssessmentError
-from nima.identity.artifacts import publish
+from nima.publication import PublicationError, publish
 
 
 @dataclass(frozen=True)
@@ -43,7 +42,7 @@ def prepare_readout(dsn: str, request: ReadoutRequest) -> PreparedReadout:
         raise ReadoutError(error.reason) from None
     except ContractError:
         raise ReadoutError("analytics_contract") from None
-    except AssessmentError as error:
+    except PublicationError as error:
         raise ReadoutError(
             "analytics_limit" if error.reason == "assessment_limit" else "analytics_output"
         ) from None

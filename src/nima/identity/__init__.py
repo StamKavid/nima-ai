@@ -2,7 +2,8 @@
 
 from typing import Literal
 
-MAX_REPORT_BYTES = 32 * 1024 * 1024
+from nima.publication import PublicationError
+
 POLICY_VERSION = "kimdis-identifier-assessment-v1"
 # v1: profile imports. v2: adds searched AFMs. v3 (current): several registry numbers under one AFM
 # are a conflict only when they are not branches of one head office (decision L5c-1).
@@ -29,8 +30,8 @@ class ComparisonError(Exception):
         super().__init__(reason)
 
 
-class AssessmentError(Exception):
-    """Fixed public reason; source/driver details must not escape the CLI."""
+class AssessmentError(PublicationError):
+    """Cohort refusals; a caller that handles ``PublicationError`` also handles these."""
 
     def __init__(
         self,
@@ -40,10 +41,7 @@ class AssessmentError(Exception):
             "projection_incomplete",
             "projection_version",
             "assessment_limit",
-            "output_path",
-            "output_conflict",
-            "output_io",
         ],
     ) -> None:
         self.reason = reason
-        super().__init__(reason)
+        Exception.__init__(self, reason)

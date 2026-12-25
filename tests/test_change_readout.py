@@ -19,7 +19,7 @@ from nima.analytics.change_request import (
 )
 from nima.analytics.request import RequestError
 from nima.analytics.result import ReadoutError
-from nima.identity import AssessmentError
+from nima.publication import PublicationError
 from nima.semantics.participation import SemanticError
 from nima.storage.connection import Connection
 from nima.storage.postgres import migrate
@@ -229,7 +229,7 @@ def test_the_size_limit_is_inclusive_and_encoding_failures_are_fixed(
         monkeypatch.undo()
 
         def refuse(value: object) -> bytes:
-            raise AssessmentError("assessment_limit")
+            raise PublicationError("assessment_limit")
 
         monkeypatch.setattr(metric_readout, "encode", refuse)
         with pytest.raises(ReadoutError, match="^analytics_limit$"):
@@ -312,8 +312,8 @@ def test_export_failures_are_fixed_reasons(tmp_path: Path, monkeypatch: pytest.M
         change_readout, "prepare_change_readout", lambda dsn, req: (b"{}", Result())
     )
     for raised, reason in (
-        (AssessmentError("assessment_limit"), "analytics_limit"),
-        (AssessmentError("output_io"), "analytics_output"),
+        (PublicationError("assessment_limit"), "analytics_limit"),
+        (PublicationError("output_io"), "analytics_output"),
         (OSError("private"), "analytics_output"),
     ):
 

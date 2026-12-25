@@ -12,7 +12,7 @@ from nima.analytics.run_facts import read_run_facts
 from nima.analytics.snapshot import SnapshotError
 from nima.contracts.acceptance import EXACT_ADA_PROFILE
 from nima.graph.pilot_archive import PilotArchiveError, RawReference, recover
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.semantics.citations import ContractObservation, DecisionObservation, validate_observations
 from nima.semantics.lifecycle import Reference
 from nima.sources.base import NormalizedPage, SourcePageError

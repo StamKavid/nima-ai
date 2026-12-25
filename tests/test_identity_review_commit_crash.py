@@ -12,9 +12,9 @@ import pytest
 from psycopg.conninfo import make_conninfo
 
 from nima.identity import review_store
-from nima.identity.artifacts import encode
 from nima.identity.registry_report import build_report
 from nima.identity.review_state import fold_events
+from nima.publication import encode
 from tests.test_identity_review_accept import ledger, request
 from tests.test_identity_review_evidence import seed_report
 from tests.test_identity_review_inputs import private_file

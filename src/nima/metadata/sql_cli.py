@@ -8,9 +8,8 @@ from pathlib import Path
 from typing import NoReturn
 from uuid import UUID
 
-from nima.identity import AssessmentError
-from nima.identity.artifacts import publish
 from nima.metadata.store import promote_metadata, query_metadata
+from nima.publication import PublicationError, publish
 from nima.sources.metadata_extract import DIMENSIONS, MetadataError
 
 
@@ -68,7 +67,7 @@ def run(argv: list[str]) -> int:
             summary["matched_assertion_count"] = document["matched_assertion_count"]
     except MetadataError as error:
         reason = error.reason
-    except (AssessmentError, OSError):
+    except (PublicationError, OSError):
         reason = "metadata_output"
     except KeyboardInterrupt:
         reason = "metadata_interrupted"

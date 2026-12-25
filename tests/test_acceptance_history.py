@@ -22,7 +22,7 @@ from nima.contracts.acceptance_history import (
 @pytest.fixture
 def prepared_body(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Intent, bytes]:
     from nima.dataops import citation_acceptance as adapter
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
     from tests.citation_acceptance_samples import producer
     from tests.test_citation_acceptance import subject
     from tests.test_source_citations import contract, decision
@@ -71,7 +71,7 @@ def test_malformed_body_cannot_be_attested(prepared_body: tuple[Intent, bytes], 
     import json
 
     from nima.contracts.acceptance_history import assessed_outcome
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     intent, body = prepared_body
     value = json.loads(body)
@@ -274,7 +274,7 @@ def test_all_body_bindings_are_closed(
 ) -> None:
     import json
 
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     intent, body = prepared_body
     value = json.loads(body)
@@ -301,7 +301,7 @@ def test_all_body_bindings_are_closed(
 def test_closed_rows_and_limitations(prepared_body: tuple[Intent, bytes], fault: str) -> None:
     import json
 
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     intent, body = prepared_body
     value = json.loads(body)

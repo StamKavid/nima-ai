@@ -9,7 +9,7 @@ from nima.analytics.buyer_readout import PreparedBuyerReadout
 from nima.analytics.buyer_request import BuyerRequest
 from nima.analytics.metric_readout import cohort_hash, definition_hash, selection_label
 from nima.analytics.reconcile import VerifiedPage
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.semantics import buyer_concentration as model
 from nima.semantics.participation import Observation
 from tests.participation_acceptance_samples import observation as observation

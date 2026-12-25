@@ -138,7 +138,7 @@ def test_empty_capture_is_not_a_zero_supplier_claim(pg_dsn: str, tmp_path: Path)
 
 
 def test_owner_role_and_forged_certification_are_rejected(pg_dsn: str, tmp_path: Path) -> None:
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
 
     root = tmp_path / "raw"
     request = request_for(

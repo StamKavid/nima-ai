@@ -14,12 +14,12 @@ from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
 
 from nima.identity import review_evidence, review_snapshot, review_store
-from nima.identity.artifacts import encode
 from nima.identity.registry_cohort import read_comparison_cohort
 from nima.identity.review_export import build_resolution
 from nima.identity.review_inputs import decode_report
 from nima.identity.review_types import ReviewError, ReviewEvidence, ReviewReport, ReviewSubject
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import encode
 from nima.storage.postgres import Connection, _connect
 from tests.test_collection import QUERY
 from tests.test_identity_review_accept import request

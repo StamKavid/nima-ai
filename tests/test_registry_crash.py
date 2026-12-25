@@ -13,10 +13,10 @@ import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
 
-from nima.identity.artifacts import encode
 from nima.identity.registry_cohort import read_comparison_cohort
 from nima.identity.registry_report import build_report
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import encode
 from tests.test_gemi_import import counts as registry_counts
 from tests.test_gemi_import_archive import snapshot
 from tests.test_identity_report import seed

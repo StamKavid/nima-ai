@@ -9,10 +9,11 @@ from uuid import UUID
 
 from psycopg.pq import TransactionStatus
 
-from nima.identity import MAX_REPORT_BYTES, AssessmentError
+from nima.identity import AssessmentError
 from nima.identity.policy import Occurrence
 from nima.ingestion.config import CONNECTOR_VERSION
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import MAX_REPORT_BYTES
 from nima.storage.postgres import NORMALIZER_VERSION, Connection, _connect, check_schema
 
 _MEMBERS = """ FROM nima.observations o JOIN nima.run_pages p USING (run_id, page_number)

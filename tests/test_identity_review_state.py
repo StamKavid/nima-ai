@@ -7,11 +7,11 @@ from uuid import UUID
 import pytest
 
 from nima.identity import review_state
-from nima.identity.artifacts import encode
 from nima.identity.registry_cohort import ComparisonCohort
 from nima.identity.registry_report import build_report
 from nima.identity.review_inputs import decode_report, decode_request
 from nima.identity.review_types import ReviewError, ReviewRequest
+from nima.publication import encode
 from tests.test_identity_review_inputs import report_body, request
 
 

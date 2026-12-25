@@ -6,9 +6,8 @@ from collections import Counter
 from dataclasses import asdict
 from typing import cast
 
-from nima.identity import MAX_REPORT_BYTES, AssessmentError
-from nima.identity.artifacts import encode
 from nima.metadata.cpv import CpvEntry, CpvReference
+from nima.publication import MAX_REPORT_BYTES, PublicationError, encode
 from nima.sources.kimdis import InvalidRecord, decode_response
 from nima.sources.metadata_extract import MAX_ASSERTIONS, VERSION, MetadataError
 
@@ -109,5 +108,5 @@ def match_metadata(raw: bytes, snapshot_sha256: str, reference: CpvReference) ->
         )
     except (InvalidRecord, TypeError, UnicodeError):
         raise MetadataError("reference_metadata") from None
-    except AssessmentError:
+    except PublicationError:
         raise MetadataError("reference_limit") from None

@@ -5,8 +5,7 @@ from typing import cast
 from nima.analytics.citation_request import CitationRequest
 from nima.analytics.snapshot import MAX_INPUT_BYTES, SnapshotError
 from nima.contracts.acceptance import EXACT_ADA_PROFILE
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
+from nima.publication import PublicationError, encode
 from nima.sources.base import SourceAdapter
 from nima.sources.registry import adapter_from_run
 from nima.storage.connection import Connection
@@ -78,7 +77,7 @@ def read_citation_snapshot(
     }
     try:
         encode(document, limit=MAX_INPUT_BYTES)
-    except AssessmentError:
+    except PublicationError:
         raise SnapshotError("citation_limit") from None
     if [r["run_id"] for r in cast(list[dict[str, object]], document["runs"])] != [
         str(run) for run in request.run_ids

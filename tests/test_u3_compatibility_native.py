@@ -74,7 +74,7 @@ def test_unknown_connector_in_fresh_cohort_cannot_publish_a_legacy_assessment(
 ) -> None:
     from nima.analytics.metric_readout import cohort_hash
     from nima.dataops import buyer_acceptance
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
     from tests.buyer_acceptance_samples import observation, producer
     from tests.test_citation_acceptance import subject
 
@@ -93,7 +93,7 @@ def test_fresh_metadata_difference_cannot_be_attached_to_the_saved_parent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from nima.dataops import buyer_acceptance
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
     from tests.buyer_acceptance_samples import observation, producer
     from tests.test_citation_acceptance import subject
 

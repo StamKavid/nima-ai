@@ -245,7 +245,7 @@ def test_actual_negative_policy_results_are_assessments_not_refusals(
     # claimed as a real-source or real-cohort assessment.
     from nima.analytics.metric_readout import definition_hash
     from nima.dataops import citation_acceptance as adapter
-    from nima.identity.artifacts import encode
+    from nima.publication import encode
     from nima.storage.postgres import migrate
     from tests.citation_acceptance_samples import producer
     from tests.test_source_citations import contract

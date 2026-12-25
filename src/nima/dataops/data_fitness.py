@@ -22,8 +22,7 @@ from nima.contracts.acceptance_history import POLICY_SHA256
 from nima.contracts.history import valid_digest
 from nima.contracts.u3_profiles import U3Profile
 from nima.dataops.acceptance_files import AcceptanceError, read_subject, valid_path
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode
+from nima.publication import PublicationError, encode
 
 MAX_ACCEPTANCE_BYTES = 64 * 1024
 # Sidecars list checks in this order, so changing it changes published bytes.
@@ -246,7 +245,7 @@ def seal(state: Callable[[], Statement], *, limit: int) -> tuple[bytes, policy.A
         return encode(output, limit=limit), assessment
     except AcceptanceError:
         raise
-    except AssessmentError:
+    except PublicationError:
         raise AcceptanceError("acceptance_limit") from None
     except (ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError):
         raise refuse() from None
@@ -298,5 +297,5 @@ def _check_assessment(assessment: policy.Assessment, statement: Statement) -> No
 def published(publish: Callable[[], str]) -> str:
     try:
         return publish()
-    except (OSError, AssessmentError):
+    except (OSError, PublicationError):
         raise AcceptanceError("acceptance_output") from None

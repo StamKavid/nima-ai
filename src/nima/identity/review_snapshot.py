@@ -15,7 +15,7 @@ from psycopg import sql
 from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
 
-from nima.identity import AssessmentError, ComparisonError, review_evidence
+from nima.identity import ComparisonError, review_evidence
 from nima.identity.registry_cohort import RegistryEvidence, _when
 from nima.identity.review_state import MAX_REVIEW_EVENTS, fold_events
 from nima.identity.review_store import _historical_request
@@ -26,6 +26,7 @@ from nima.identity.review_types import (
     ReviewReport,
     ReviewSubject,
 )
+from nima.publication import PublicationError
 from nima.storage.postgres import Connection, MigrationError, _connect, check_schema
 
 
@@ -70,7 +71,7 @@ def read_snapshot(
         raise ReviewError("review_permission") from None
     except (psycopg.Error, ValueError):
         raise ReviewError("review_database") from None
-    except AssessmentError:
+    except PublicationError:
         raise ReviewError("review_limit") from None
 
 
@@ -102,7 +103,7 @@ def validate_inputs(
         raise ValueError("review_configuration")
     try:
         return review_evidence._selection(report, None, ())
-    except AssessmentError:
+    except PublicationError:
         raise ReviewError("review_limit") from None
     except ReviewError as error:
         if error.reason in {"review_input", "review_input_io"}:
@@ -298,7 +299,7 @@ def _record(value: object, provenance: object, subjects: frozenset[ReviewSubject
             _when(data["recorded_at"]),
             MappingProxyType(cast(dict[str, object], provenance)),
         )
-    except (KeyError, TypeError, ValueError, AssessmentError, ComparisonError):
+    except (KeyError, TypeError, ValueError, PublicationError, ComparisonError):
         raise ReviewError("review_state") from None
     except ReviewError as error:
         if error.reason in {"review_input", "review_input_io"}:

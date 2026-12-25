@@ -13,7 +13,7 @@ from nima.analytics.reconcile import reconcile
 from nima.analytics.result import build_result
 from nima.analytics.snapshot import read_snapshot
 from nima.contracts import contract
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from tests.test_analytics_cli import arguments
 from tests.test_analytics_reconcile import seed_cohort
 from tests.test_analytics_snapshot import reader, state

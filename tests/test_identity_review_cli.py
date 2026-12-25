@@ -11,9 +11,9 @@ import psycopg
 import pytest
 
 from nima.__main__ import main
-from nima.identity.artifacts import encode
 from nima.identity.review_inputs import decode_report
 from nima.identity.review_types import ReviewError
+from nima.publication import encode
 from nima.storage.postgres import MigrationError
 from tests.test_identity_review_accept import ledger, request
 from tests.test_identity_review_evidence import seed_report

@@ -20,8 +20,7 @@ from nima.graph.pilot_archive import (
     RawReference,
     recover,
 )
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
+from nima.publication import PublicationError, encode, publish
 from nima.sources.base import SourceAdapter, SourcePageError
 from nima.sources.registry import adapter_from_run, default_adapter
 from nima.storage.connection import connect
@@ -274,7 +273,7 @@ def prepare_replay(
     try:
         body = encode(value)
         digest = hashlib.sha256(body).hexdigest()
-    except AssessmentError as error:
+    except PublicationError as error:
         raise ReplayError(
             "replay_limit" if error.reason == "assessment_limit" else "replay_output"
         ) from None
@@ -303,7 +302,7 @@ def replay_run(
     body, result = prepare_replay(dsn, run_id, archive_root, normalizer_version, adapter)
     try:
         publish(output, body)
-    except AssessmentError:
+    except PublicationError:
         raise ReplayError("replay_output") from None
     except OSError:
         raise ReplayError("replay_output") from None

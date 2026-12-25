@@ -6,14 +6,10 @@ from pathlib import Path
 from typing import NotRequired, TypedDict
 from uuid import UUID
 
-from nima.identity import (
-    MAX_COMPARISON_MENTIONS,
-    POLICY_VERSION,
-    AssessmentError,
-)
-from nima.identity.artifacts import encode, publish
+from nima.identity import MAX_COMPARISON_MENTIONS, POLICY_VERSION
 from nima.identity.registry_cohort import ComparisonCohort, read_comparison_cohort
 from nima.identity.registry_policy import SearchQuery, compare
+from nima.publication import PublicationError, encode, publish
 
 
 class Report(TypedDict):
@@ -144,7 +140,7 @@ def compare_run(
     try:
         digest = publish(output, body)
     except OSError:
-        raise AssessmentError("output_io") from None
+        raise PublicationError("output_io") from None
     summary: dict[str, object] = {
         "status": "complete",
         "run_id": str(run),

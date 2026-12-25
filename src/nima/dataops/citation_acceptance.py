@@ -39,7 +39,7 @@ from nima.dataops.data_fitness import (
 from nima.dataops.data_fitness import (
     MAX_ACCEPTANCE_BYTES as MAX_ACCEPTANCE_BYTES,
 )
-from nima.identity.artifacts import publish
+from nima.publication import publish
 from nima.semantics.citations import MAX_OUTPUT_BYTES, OUTCOMES, CitationResult
 
 FORMAT = "nima-citation-acceptance-v1"

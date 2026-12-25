@@ -16,13 +16,7 @@ from psycopg import sql
 from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
 
-from nima.identity import (
-    MAX_COMPARISON_MENTIONS,
-    MAX_REGISTRY_OBSERVATIONS,
-    AssessmentError,
-    ComparisonError,
-)
-from nima.identity.artifacts import encode
+from nima.identity import MAX_COMPARISON_MENTIONS, MAX_REGISTRY_OBSERVATIONS, ComparisonError
 from nima.identity.registry_cohort import (
     _IMPORT_PARAMETERS,
     _IMPORT_ROWS,
@@ -37,6 +31,7 @@ from nima.identity.review_inputs import _subject as _decode_subject
 from nima.identity.review_types import ReviewError, ReviewEvidence, ReviewReport, ReviewSubject
 from nima.ingestion.config import CONNECTOR_VERSION
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import PublicationError, encode
 from nima.sources.gemi import NORMALIZER_VERSION as GEMI_VERSION
 from nima.storage.postgres import NORMALIZER_VERSION, Connection
 
@@ -140,7 +135,7 @@ def validate_evidence(
         raise ReviewError(
             "review_limit" if error.reason == "comparison_limit" else "review_evidence"
         ) from None
-    except AssessmentError:
+    except PublicationError:
         raise ReviewError("review_limit") from None
     except ReviewError as error:
         if error.reason in {"review_input", "review_input_io"}:

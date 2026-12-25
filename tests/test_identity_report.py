@@ -13,6 +13,7 @@ import pytest
 from nima.identity import AssessmentError
 from nima.identity.report import Report, assess_run
 from nima.projections.worker import PROJECTION_VERSION, drain
+from nima.publication import PublicationError
 from nima.storage.postgres import Connection
 from tests.test_collection import QUERY, body
 from tests.test_kimdis_pages import page_body, record
@@ -135,13 +136,13 @@ def test_inconsistent_projection_or_processing_identity_is_rejected(
     assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.parametrize("module", ["cohort", "artifacts"])
+@pytest.mark.parametrize("module", ["identity.cohort", "publication"])
 def test_input_and_serialized_byte_budgets_fail_before_publication(
     pg_dsn: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, module: str
 ) -> None:
     run = seed(pg_dsn, tmp_path, record())
-    monkeypatch.setattr(f"nima.identity.{module}.MAX_REPORT_BYTES", 1)
-    with pytest.raises(AssessmentError, match="assessment_limit"):
+    monkeypatch.setattr(f"nima.{module}.MAX_REPORT_BYTES", 1)
+    with pytest.raises(PublicationError, match="assessment_limit"):
         assess_run(pg_dsn, run, PROJECTION_VERSION, tmp_path / "out")
     assert not (tmp_path / "out").exists()
 
@@ -227,7 +228,7 @@ def test_unsafe_report_paths_and_collisions_are_not_overwritten(
         else:
             final.write_bytes(b"corrupt")
             final.chmod(0o600)
-    with pytest.raises(AssessmentError):
+    with pytest.raises(PublicationError):
         assess_run(pg_dsn, run, PROJECTION_VERSION, output)
     assert target.read_bytes() == b"private unrelated contents"
     if hazard not in {"fifo", "symlink_file", "corrupt_file"}:

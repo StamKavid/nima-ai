@@ -11,7 +11,7 @@ from nima.analytics.metric_readout import cohort_hash, definition_hash
 from nima.analytics.reconcile import VerifiedPage
 from nima.analytics.run_facts import query_sha256
 from nima.graph.pilot_archive import ArchiveBinding
-from nima.identity.artifacts import encode
+from nima.publication import encode
 from nima.semantics import observed_change as model
 from tests.test_observed_change import example
 

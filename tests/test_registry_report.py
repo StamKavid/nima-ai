@@ -10,7 +10,8 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from nima.identity import AssessmentError, artifacts, registry_report
+from nima import publication as artifacts
+from nima.identity import registry_report
 from nima.identity.registry_cohort import (
     ComparisonCohort,
     ImportEvidence,
@@ -20,6 +21,7 @@ from nima.identity.registry_cohort import (
 )
 from nima.identity.registry_policy import RegistryObservation
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import PublicationError
 from nima.sources.gemi import normalize_profile
 from tests.test_gemi_contracts import profile
 
@@ -155,7 +157,7 @@ def test_exact_canonical_output_bound_precedes_directory_creation(
     monkeypatch.setattr(registry_report, "read_comparison_cohort", lambda *a, **kw: inputs)
     monkeypatch.setattr(artifacts, "MAX_REPORT_BYTES", len(body) - 1)
     output = tmp_path / "reports"
-    with pytest.raises(AssessmentError, match="assessment_limit"):
+    with pytest.raises(PublicationError, match="assessment_limit"):
         registry_report.compare_run("", inputs.run_id, (UUID(int=1),), PROJECTION_VERSION, output)
     assert not output.exists()
     monkeypatch.setattr(artifacts, "MAX_REPORT_BYTES", len(body))
@@ -191,7 +193,7 @@ def test_report_publication_rejects_unsafe_paths_or_conflicting_files(
             ).hexdigest()
             (output / (digest + ".json")).write_bytes(b"private-sentinel")
             reason = "output_conflict"
-    with pytest.raises(AssessmentError, match=reason) as error:
+    with pytest.raises(PublicationError, match=reason) as error:
         registry_report.compare_run(
             "private-sentinel", inputs.run_id, (UUID(int=1),), PROJECTION_VERSION, output
         )

@@ -26,8 +26,8 @@ from nima.dataops.health import (
 )
 from nima.evidence import EvidenceError
 from nima.evidence.artifacts import directory
-from nima.identity import AssessmentError
 from nima.projections.worker import PROJECTION_VERSION
+from nima.publication import PublicationError
 from nima.storage.connection import connect
 from nima.storage.postgres import MigrationError, validate_schema
 
@@ -112,5 +112,5 @@ def prepare_health(
         return build_report(
             captured, capacity, max_age_hours=max_age_hours, min_free_bytes=min_free_bytes
         )
-    except AssessmentError:
+    except PublicationError:
         raise HealthError("health_limit") from None

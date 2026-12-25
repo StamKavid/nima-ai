@@ -23,11 +23,11 @@ from nima.graph.pilot_archive import (
     RecoveryLimits,
     recover,
 )
-from nima.identity.artifacts import encode
 from nima.ingestion.archive import Archive
 from nima.ingestion.config import Limits, Summary
 from nima.projections.contracts import project_contract
 from nima.projections.worker import drain
+from nima.publication import encode
 from nima.semantics.participation import Observation, definition_sha256, evaluate
 from nima.storage.postgres import migrate
 from nima.storage.runs import RunStore

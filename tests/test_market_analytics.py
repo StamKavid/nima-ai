@@ -19,10 +19,10 @@ from nima.analytics.request import ReadoutRequest
 from nima.analytics.result import ReadoutError
 from nima.analytics.snapshot import ReadoutSnapshot
 from nima.graph.pilot_archive import ArchiveBinding
-from nima.identity.artifacts import encode, publish
 from nima.ingestion.archive import Archive
 from nima.ingestion.config import Limits, Summary
 from nima.projections.worker import drain
+from nima.publication import encode, publish
 from nima.storage.postgres import migrate
 from nima.storage.runs import RunStore
 from tests.test_analytics_reconcile import body_path, captured, seed_cohort

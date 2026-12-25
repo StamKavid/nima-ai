@@ -10,8 +10,7 @@ from typing import cast
 from uuid import UUID
 
 from nima.dataops.replay import ReplayError, read_capture
-from nima.identity import AssessmentError
-from nima.identity.artifacts import encode, publish
+from nima.publication import PublicationError, encode, publish
 from nima.sources import metadata_extract as extract
 from nima.sources.kimdis import InvalidRecord, decode_response
 from nima.sources.metadata_extract import Assertion, MetadataError, gemi_metadata, kimdis_metadata
@@ -177,7 +176,7 @@ def prepare_metadata(
         raise MetadataError("metadata_" + suffix) from None
     except (ImportFailure, InvalidRecord, UnicodeError):
         raise MetadataError("metadata_evidence") from None
-    except AssessmentError as error:
+    except PublicationError as error:
         raise MetadataError(
             "metadata_limit" if error.reason == "assessment_limit" else "metadata_output"
         ) from None
@@ -209,6 +208,6 @@ def export_metadata(
     )
     try:
         publish(output, body)
-    except (AssessmentError, OSError):
+    except (PublicationError, OSError):
         raise MetadataError("metadata_output") from None
     return result

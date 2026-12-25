@@ -12,11 +12,11 @@ import pytest
 
 from nima.graph import GraphError, build
 from nima.graph.snapshot import ContractFacts, ContractKey, GraphSnapshot
-from nima.identity.artifacts import encode
 from nima.identity.review_export import build_resolution
 from nima.identity.review_snapshot import EntityAnchor, RecordedEvent
 from nima.identity.review_state import fold_events
 from nima.identity.review_types import ReviewCandidate, ReviewEvent, ReviewRequest
+from nima.publication import encode
 from tests.test_identity_review_evidence import report as comparison_report
 from tests.test_identity_review_export import unreviewed
 from tests.test_identity_review_reversal import revoke

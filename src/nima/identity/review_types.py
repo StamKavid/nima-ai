@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
-from nima.identity.artifacts import encode
+from nima.publication import encode
 
 if TYPE_CHECKING:
     from nima.identity.registry_cohort import ComparisonCohort, RegistryEvidence

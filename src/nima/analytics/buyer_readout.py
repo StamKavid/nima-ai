@@ -16,7 +16,7 @@ from nima.analytics.reconcile import VerifiedPage, verify_pages
 from nima.analytics.result import ReadoutError
 from nima.analytics.snapshot import read_cohort
 from nima.contracts.u3_profiles import U3Profile, U3ProfileError, require_profile
-from nima.identity.artifacts import encode, publish
+from nima.publication import encode, publish
 from nima.semantics.buyer_concentration import (
     MetricResult,
     definition,

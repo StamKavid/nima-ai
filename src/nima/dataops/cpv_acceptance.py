@@ -41,7 +41,7 @@ from nima.dataops.data_fitness import (
     seal,
     text,
 )
-from nima.identity.artifacts import publish
+from nima.publication import publish
 from nima.semantics.cpv_period import MetricResult
 
 FORMAT = "nima-cpv-acceptance-v1"
