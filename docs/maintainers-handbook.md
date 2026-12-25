@@ -156,7 +156,7 @@ roadmap card and after every merged series.
 | ~29 remote branches, many merged or stale | Deleting is outward-facing | Owner says "delete" (list first) |
 | `quality` CI job creeping toward its 20 min timeout | Parallel tests are a CI change needing a go-ahead | A run exceeds ~18 min |
 | Local Postgres 16 plus an uncommitted version shim | Environment only | Never commit the shim; rely on hosted 17 |
-| Unsigned commits | No signing key in the automation | Owner provides one or accepts the status quo |
+| Older commits are unsigned | The automation had no signing key before 2026-12-25 | None: published history stays as it is |
 | Foundation score 65/100 unchanged | Needs the owner-only items below | After they are done, re-score |
 
 ## 8. Open items that only the owner can do
