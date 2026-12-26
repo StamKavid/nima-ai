@@ -80,10 +80,26 @@ as 17 guarantee amounts. All three faults are fixed and tested. A document witho
 sections now stops with `terms_not_found` and writes no draft. Only one of the five was an open
 tender, so accuracy on the tenders `find` returns is still based on very few documents.
 
+**Ten open tenders, 2026-12-26.** Chosen by a fixed random rule from 126 open tenders outside
+health published in the previous days, one per buyer. The rules were frozen first and an agent
+compared the output with the documents.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 4 | 14 of 17 |
+| The buyer's own format | 1 | 5 of 8 |
+| Works, which use another standard declaration | 3 | 0 of 9, stopped with `terms_not_found` |
+| The attached file is not the declaration (a new deadline, an EU notice) | 2 | 0 of 1, stopped with `terms_not_found` |
+
+On the four standard declarations the guarantee and the bid validity were right every time. The
+three missed documents are asked for only in the technical annex, which the rules do not read. One
+item was listed too early: samples that are due only if the buyer asks. No rule changed after this
+test, and a person has not yet checked the comparison.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted, on at least ten open tenders. The GreekDocBench five have now been used.
+  counted. Ten open tenders have been compared by an agent; a person has not yet marked them.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
