@@ -550,7 +550,7 @@ public/private hosting setting.
 
 ## Local Prefect workflow
 
-The Apache 2.0 Prefect server and runner use the same pinned version (3.9.2).
+The Apache 2.0 Prefect server and runner use the same pinned version (3.9.9).
 PostgreSQL holds Nima evidence; a separate SQLite control volume holds local
 Prefect state. This is a development stack with loopback host ports and a private
 Docker network. It registers a deployment without a schedule. Starting a fresh

@@ -73,8 +73,5 @@ page before any of those ships.
   sole traders before anyone else sees real data. Nothing masks them yet, and the rule for
   recognising one is not decided.
 - **Branch protection.** `main` had no effective rules when checked on 2026-12-25.
-- **Dependency advisories.** `orjson` 3.13.0, which arrives through Prefect, has four
-  published advisories and no fixed release. The owner accepted a temporary exception on
-  2026-12-25; its scope, review date and exit are in `CONSTRAINTS.md`.
 - **Recovery targets.** Restores are proven. Acceptable data loss and downtime are not
   decided.

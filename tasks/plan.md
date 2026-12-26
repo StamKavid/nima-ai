@@ -12,7 +12,6 @@ Principles: [product](../docs/PRODUCT.md), [design](../docs/DESIGN.md),
 |---|---|---|---|
 | E1 | Hand-check the [50-record sample](../docs/verification/two-source-review-sample.md) | Owner or another reviewer | Every row has an outcome and each difference is explained |
 | E2 | Run [KIMDIS for seven days in a row](../docs/sources/kimdis-refresh.md#finite-observation-pilot), on one installed version from start to finish, and keep the original archives | Owner runs, agent prepares | Seven consecutive cycles are recorded |
-| E0 | Upgrade Prefect and FastAPI together, then remove the [`orjson` exception](../CONSTRAINTS.md) (#256) | Agent | `just audit` passes without the exception; it is due for review by 2027-01-25 |
 | M1 | Settle the other two Dependabot updates, `coverage` (#254) and `markdown` (#255) | Agent, owner merges | Both are merged or closed |
 | M2 | [Protect `main`](../docs/repository-settings.md#maindev-protection-prepared-not-enforced): require the CI checks and block force pushes | Owner (needs admin access) | GitHub reports rules that apply to `main` |
 

@@ -9,15 +9,10 @@ Next steps for the "Now" items in the [plan](plan.md). Remove a step when it is 
 
 ## E2: seven-day KIMDIS run
 
-- [ ] Install one version that includes #286 and #287 before the run, and keep it until the run ends.
+- [ ] Install one version that includes #286, #287 and #290 before the run, and keep it until the run ends.
 - [ ] Start a fresh paused policy, check it offline, then let the owner start the schedule.
 - [ ] Record seven consecutive cycles and how late source changes behaved.
 - [ ] Keep the original archives outside temporary containers.
-
-## E0: Prefect and FastAPI upgrade
-
-- [ ] Upgrade both together and update the container lock. #256 alone moves only FastAPI.
-- [ ] Remove the `orjson` exception from `CONSTRAINTS.md` and the `audit` recipe, before 2027-01-25.
 
 ## M1: other dependency updates
 
