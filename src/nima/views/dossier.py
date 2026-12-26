@@ -17,6 +17,7 @@ from nima.publication import PublicationError, encode
 from nima.views.buyer_evidence import prepare_buyer_evidence_view
 from nima.views.models import PreparedViewEntry
 from nima.views.request import ViewError, read_config
+from nima.views.shared import read_companies, shared_document
 
 FORMAT = "nima-buyer-dossier-v1"
 DOSSIER_PATH = "/v1/buyer-dossier"
@@ -96,7 +97,13 @@ def _original(snapshot: Snapshot, sha256: str) -> Response:
     )
 
 
-def create_app(dsn: str, config: Path) -> FastAPI:
+def create_app(
+    dsn: str, config: Path, *, companies: Path | None = None, show_private_data: bool = False
+) -> FastAPI:
+    """Participants' view unless the operator asks for their own; the default hides more."""
+    if show_private_data and companies is not None:
+        raise ViewError("view_input")
+    confirmed = read_companies(companies)
     prepared = prepare_buyer_evidence_view(dsn, read_config(config))
     pool = dict(prepared.originals)
     snapshots: dict[str, Snapshot] = {}
@@ -105,11 +112,19 @@ def create_app(dsn: str, config: Path) -> FastAPI:
     for entry in prepared.entries:
         report = json.loads(entry.report_body)
         digest = hashlib.sha256(entry.report_body).hexdigest()
+        listing.append({"id": digest, "label": entry.label})
+        if not show_private_data:
+            try:
+                body = encode(shared_document(entry, digest, confirmed), limit=MAX_DOSSIER_BYTES)
+            except PublicationError:
+                raise ViewError("view_limit") from None
+            snapshots[digest] = Snapshot(body, {})
+            first = first or snapshots[digest]
+            continue
         keys = {page["raw_sha256"] for page in report["verified_pages"]}
         originals = {key: pool[key] for key in sorted(keys)}
         scope = f"{DOSSIERS_PATH}/{digest}"
         snapshots[digest] = _snapshot(entry, report, digest, originals, scope)
-        listing.append({"id": digest, "label": entry.label})
         if first is None:
             first = _snapshot(entry, report, digest, originals, DOSSIER_PATH)
     if first is None:
@@ -177,11 +192,18 @@ def create_app(dsn: str, config: Path) -> FastAPI:
     return app
 
 
-def serve(config: Path, port: int) -> int:
+def serve(
+    config: Path, port: int, *, companies: Path | None = None, show_private_data: bool = False
+) -> int:
     try:
         if not 1 <= port <= 65535:
             raise ViewError("view_input")
-        app = create_app(os.environ.get("NIMA_DATABASE_URL", ""), config)
+        app = create_app(
+            os.environ.get("NIMA_DATABASE_URL", ""),
+            config,
+            companies=companies,
+            show_private_data=show_private_data,
+        )
     except ViewError as error:
         print(json.dumps({"status": "failed", "failure": str(error)}))
         return 2 if str(error) == "view_input" else 1

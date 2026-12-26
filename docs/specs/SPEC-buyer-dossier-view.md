@@ -26,6 +26,10 @@ noncacheable response and a same-origin content security policy. Use the
 existing JSON contract and keep the exported HTML available to offline users.
 Shared hosting, authentication and cross-cohort browsing are separate work.
 
+Since 2026-12-26 the default is a participant view without original downloads or unconfirmed
+supplier numbers. The task above needs `--show-private-data`
+([ADR-0013](../decisions/0013-source-route-and-participant-view.md)).
+
 ## Acceptance
 
 Use a restricted-reader fixture and Chromium to verify that supplier

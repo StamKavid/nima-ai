@@ -10,6 +10,7 @@ import httpx
 from nima.collection.collector import RunError
 from nima.collection.resume import resume
 from nima.ingestion.archive import Archive, ArchiveError
+from nima.ingestion.route import RouteError, offline_client, source_client
 from nima.ingestion.transport import Clock, SystemClock
 from nima.orchestration.events import StageEvents, workflow_stage
 from nima.orchestration.pilot_proxy import pilot_client
@@ -77,8 +78,19 @@ def collect_request(
         run = _run(store, request, events)
         clock = SystemClock() if clock is None else clock
         with store.source_lease(request) as guard:
-            stored = inspect_run(dsn, run)
-            if not stored["collection_complete"]:
+            complete = inspect_run(dsn, run)["collection_complete"]
+            route: AbstractContextManager[httpx.Client] | None = None
+            if guard.pilot is None:
+                # Before the execution is counted: a missing route must not spend the saved budget.
+                try:
+                    if client is not None:
+                        route = nullcontext(client)
+                    else:
+                        route = offline_client() if complete else source_client()
+                except RouteError as exc:
+                    store.outcome(request, "deferred", exc.reason)
+                    raise WorkflowError(exc.reason) from None
+            if not complete:
                 try:
                     guard.start_execution()
                 except WorkflowError as exc:
@@ -94,15 +106,12 @@ def collect_request(
                     first = False
                 guard.reserve_attempt()
 
-            route: AbstractContextManager[httpx.Client]
-            if guard.pilot is not None:
+            if route is None:
                 try:
                     route = pilot_client()
                 except WorkflowError as exc:
                     store.outcome(request, "deferred", exc.reason)
                     raise
-            else:
-                route = httpx.Client() if client is None else nullcontext(client)
             try:
                 with route as selected:
                     summary = resume(dsn, run, client=selected, clock=clock, attempt_guard=reserve)

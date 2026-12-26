@@ -55,6 +55,6 @@ just audit                                  # dependency advisories
 - There is no pilot database, source archive or GEMI key here. Do not recreate them, and do not
   present fixture results as real-data evidence.
 - Never start a request to KIMDIS, GEMI or Diavgeia without the owner's approval for that
-  capture. A reachable host is not approval.
+  capture. A reachable host is not approval, and setting `NIMA_SOURCE_ROUTE` yourself is not either.
 - The repository is public. Keep real names, tax numbers and source records out of commits,
   pull requests, issues and logs.

@@ -1,7 +1,6 @@
 # Security and threat model
 
-Status: **draft for owner confirmation**, updated 2026-12-26 and checked against `main` at
-`0eb98ba`. This page says what we protect, from whom, and where extra caution is wasted. It
+Status: **draft for owner confirmation**, updated 2026-12-26. This page says what we protect, from whom, and where extra caution is wasted. It
 describes the product as it exists: one operator, self-hosted, with read-only views on loopback.
 
 ## Report a vulnerability
@@ -32,7 +31,7 @@ Only the current `main` branch gets fixes. The package is `0.0.1` and nothing ha
 | The operator and their OS account | Full. They can read everything and run any command |
 | Source websites and APIs | None for content. Responses can be malformed, oversized or hostile |
 | Text inside source records | None. It is data, never markup and never instructions to an agent |
-| Pilot participants | May see the whole configured cohort and keep what they download |
+| Pilot participants | May see the participant view of the configured cohort, and may copy it |
 | Public contributors and pull requests | None until reviewed. The CI workflow uses no repository secrets and a read-only token |
 | Coding agents | May edit code and open draft PRs. May not merge, deploy, start source requests or change gates without the owner |
 
@@ -54,8 +53,10 @@ Check here before adding a control. It may already exist.
 
 | Line | Enforced by | What it does not cover |
 |---|---|---|
-| Bounded, archived requests | [`transport.py`](../src/nima/ingestion/transport.py): one exchange for every source, no redirects, a byte limit and a run deadline | Which network the request leaves from |
+| Bounded, archived requests | [`transport.py`](../src/nima/ingestion/transport.py): one exchange for every source, no redirects, a byte limit and a run deadline | How the request leaves the machine (next row) |
+| A stated network route | [`route.py`](../src/nima/ingestion/route.py): collection stops unless a proxy or an approved host is set ([ADR-0013](decisions/0013-source-route-and-participant-view.md)) | Whether an "approved" machine really is remote. That is the operator's word |
 | Evidence is not rewritten | Database triggers reject UPDATE, DELETE and TRUNCATE on evidence tables | A database superuser, who can disable a trigger |
+| No personal numbers for participants | [`shared.py`](../src/nima/views/shared.py): the dossier hides every supplier number not confirmed as a company's, and offers no originals | The operator's view, the offline HTML export and JSON reports. Do not share those |
 | Narrow roles | `dataops access-grants` prints the grants, `dataops access-audit` checks them | Passwords, `pg_hba.conf` and network exposure |
 | Local dossier | [`dossier.py`](../src/nima/views/dossier.py): binds to `127.0.0.1`, accepts loopback Host headers only, same-origin content policy, no caching | Other programs on the same machine |
 | No secrets or known advisories | Gitleaks, Bandit and `pip-audit` in CI | A compromised package with no advisory yet |
@@ -88,9 +89,7 @@ reads source text. Update this page before any of those ships.
 
 | Gap | Today | Closes when |
 |---|---|---|
-| **Personal tax numbers** (E5) | Any nine-digit Greek supplier number can appear in the dossier and reports, including a sole trader's. The owner decided on 2026-12-25 to mask sole traders before anyone else sees real data. Nothing masks them yet | The owner sets the rule for recognising a sole trader, and it is built |
-| **Originals carry the same data** | The dossier offers each archived page as a download, byte for byte. Masking the screen would not mask that file | The masking work decides what a participant may download |
-| **Network route is not enforced everywhere** | Only the seven-day KIMDIS pilot refuses to run without a proxy. `nima ingest`, `runs resume` and other workflows use whatever connection the machine has | The operator runs them from an approved remote connection, or the code requires one |
+| **Supplier names for participants** (E5) | A participant sees "Supplier 1" unless the operator has confirmed the number as a company's. That check is by hand | The owner agrees a rule for recognising a company, and it is built |
 | **Branch protection** (M2) | GitHub reported no rules for `main` or `dev` on 2026-12-26, so a failing check does not block a merge | GitHub reports rules that apply to `main` |
 | **Private vulnerability reports** | GitHub's private reporting is off (checked 2026-12-26), so a reporter has to ask in public first | The owner turns it on, and the reporting section above changes to match |
 | **Recovery targets** (M3) | Restores are proven for KIMDIS and Diavgeia evidence. Acceptable data loss, downtime and retention are not decided | The targets are written down and a restore meets them |

@@ -42,7 +42,7 @@ def test_cli_runs_end_to_end(
             )
         )
 
-    monkeypatch.setattr("nima.__main__.httpx.Client", client)
+    monkeypatch.setattr("httpx.Client", client)
     assert main(arguments(tmp_path)) == exit_code
     output = capsys.readouterr()
     summary = json.loads(output.out)
@@ -60,7 +60,7 @@ def test_invalid_config_never_creates_archive_or_client(
     def unexpected_client() -> None:
         pytest.fail("Invalid configuration reached the HTTP client")
 
-    monkeypatch.setattr("nima.__main__.httpx.Client", unexpected_client)
+    monkeypatch.setattr("httpx.Client", unexpected_client)
     assert main([*arguments(tmp_path), "--max-pages", "0"]) == 2
     assert json.loads(capsys.readouterr().out)["failure"] == "configuration"
     assert not (tmp_path / "raw").exists()

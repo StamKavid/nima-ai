@@ -29,9 +29,7 @@ def serve(monkeypatch: pytest.MonkeyPatch, content: bytes, sent: list[httpx.Requ
         sent.append(request)
         return httpx.Response(200, content=content)
 
-    monkeypatch.setattr(
-        "nima.__main__.httpx.Client", lambda: real_client(transport=httpx.MockTransport(handle))
-    )
+    monkeypatch.setattr("httpx.Client", lambda: real_client(transport=httpx.MockTransport(handle)))
 
 
 @pytest.mark.parametrize(("status", "exit_code"), [("PUBLISHED", 0), ("BOGUS", 3)])
@@ -80,7 +78,7 @@ def test_an_unsafe_selection_is_refused_before_any_archive_or_client(
     def unexpected_client() -> httpx.Client:
         raise AssertionError("a client must not be created")
 
-    monkeypatch.setattr("nima.__main__.httpx.Client", unexpected_client)
+    monkeypatch.setattr("httpx.Client", unexpected_client)
     assert main(arguments(tmp_path, **bad)) == 2
     assert json.loads(capsys.readouterr().out)["failure"] == "configuration"
     assert not (tmp_path / "raw").exists()
@@ -151,9 +149,7 @@ def test_the_award_type_is_the_default_and_an_unknown_type_is_refused(tmp_path: 
 def test_an_unsafe_window_is_refused_for_commitments_too(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(
-        "nima.__main__.httpx.Client", lambda: pytest.fail("a client must not be created")
-    )
+    monkeypatch.setattr("httpx.Client", lambda: pytest.fail("a client must not be created"))
     bad = arguments(tmp_path, **{"--to-date": "2026-02-15"})
     assert main([*bad, "--decision-type", "commitment"]) == 2
     assert json.loads(capsys.readouterr().out)["failure"] == "configuration"

@@ -225,14 +225,12 @@ def test_cli_requires_key_before_client_and_emits_only_summary(
     args = ["ingest", "gemi", "--gemi-id", "1", "--archive-dir", str(tmp_path / "raw")]
     real_client = httpx.Client
     monkeypatch.delenv("NIMA_GEMI_API_KEY", raising=False)
-    monkeypatch.setattr(
-        "nima.__main__.httpx.Client", lambda: pytest.fail("Client before configuration")
-    )
+    monkeypatch.setattr("httpx.Client", lambda: pytest.fail("Client before configuration"))
     assert main(args) == 2 and not (tmp_path / "raw").exists()
     capsys.readouterr()
     monkeypatch.setenv("NIMA_GEMI_API_KEY", KEY)
     monkeypatch.setattr(
-        "nima.__main__.httpx.Client",
+        "httpx.Client",
         lambda: real_client(
             transport=httpx.MockTransport(
                 lambda _: httpx.Response(

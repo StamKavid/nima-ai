@@ -115,7 +115,8 @@ An unchanged normalized subset does not imply an unchanged raw profile.
 
 ## Command and operational behavior
 
-Implemented for archive-only staging; production payload compatibility is unverified:
+Implemented for archive-only staging; production payload compatibility is unverified.
+Set a [network route](../../README.md#collect-a-bounded-kimdis-window) first. This applies to GEMI too.
 
 ```bash
 uv run --frozen python -m nima ingest gemi \

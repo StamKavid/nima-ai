@@ -19,7 +19,7 @@ Researchers and journalists use the same records. They do not get a separate pip
 |---|---|
 | Collect and keep originals | Works for bounded KIMDIS, Diavgeia and GEMI requests. The seven-day KIMDIS run has not been done |
 | See who supplies one buyer | Works in a local, read-only dossier over saved captures. Suppliers appear by reported tax number, without names |
-| Open the record behind a count | Works. Each publication links to its original page |
+| Open the record behind a count | Works for the operator. A participant gets the public KIMDIS reference instead, because originals can hold personal data |
 | Narrow to one purchasing category | A separate report counts records by CPV code and month. The dossier cannot filter by it |
 | Find a company by name, or see its profile | Designed, not built |
 | Trust the number | Not yet. One of four metric definitions is provisionally reviewed and none is certified, so the insight withholds its answer |
@@ -30,7 +30,8 @@ is in the [delivery plan](../tasks/plan.md).
 ## Principles
 
 1. **Every claim opens its original.** A number without a path to the archived source
-   record does not ship.
+   record does not ship. Where the original holds personal data, a participant gets the public
+   reference instead.
 2. **Say what is unknown.** Missing, conflicting and unreviewed data are visible
    answers. They are never shown as zero, and never hidden to make a screen look full.
 3. **Describe, do not accuse.** Repetition, concentration and shared participation are
@@ -83,7 +84,8 @@ multi-user tenancy, a graph database, a vector store or an AI chat interface. Th
 - **First user.** The bids lead at a Greek SME. This settles the difference between the
   company-first roadmap and the release contract.
 - **GEMI.** Registry data waits until the first metric certification is recorded.
-- **Sole traders.** Their tax numbers are masked before anyone else sees real data.
+- **Sole traders.** Their tax numbers are masked before anyone else sees real data. Since
+  2026-12-26 the dossier hides every number not confirmed as a company's.
 
 ## Still open for the owner
 

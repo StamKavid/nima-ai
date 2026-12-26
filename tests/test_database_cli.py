@@ -21,7 +21,7 @@ def test_migrate_collect_and_inspect(
     assert json.loads(capsys.readouterr().out)["status"] == "migrated"
     real_client = httpx.Client
     monkeypatch.setattr(
-        "nima.__main__.httpx.Client",
+        "httpx.Client",
         lambda: real_client(
             transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body(total=1)))
         ),
@@ -32,7 +32,7 @@ def test_migrate_collect_and_inspect(
     def no_http() -> None:
         pytest.fail("Run inspection opened an HTTP client")
 
-    monkeypatch.setattr("nima.__main__.httpx.Client", no_http)
+    monkeypatch.setattr("httpx.Client", no_http)
     assert main(["runs", "show", summary["run_id"]]) == 0
     state = json.loads(capsys.readouterr().out)
     assert state["collection_complete"] is True and state["next_page"] == 1
@@ -96,7 +96,7 @@ def test_resume_command_reconciles_a_completed_run(
     capsys.readouterr()
     real_client = httpx.Client
     monkeypatch.setattr(
-        "nima.__main__.httpx.Client",
+        "httpx.Client",
         lambda: real_client(
             transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body(total=1)))
         ),
@@ -108,7 +108,7 @@ def test_resume_command_reconciles_a_completed_run(
         pytest.fail("Completed run was refreshed during resume")
 
     monkeypatch.setattr(
-        "nima.__main__.httpx.Client", lambda: real_client(transport=httpx.MockTransport(no_source))
+        "httpx.Client", lambda **_: real_client(transport=httpx.MockTransport(no_source))
     )
     assert main(["runs", "resume", run_id]) == 0
     state = json.loads(capsys.readouterr().out)

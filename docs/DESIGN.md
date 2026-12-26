@@ -81,7 +81,8 @@ request left the local origin. This was not a full accessibility audit.
 
 ## Known gaps
 
-- Suppliers are listed by tax number only, so a user has to recognise the number.
+- Suppliers have no names. The operator sees tax numbers, and a participant sees "Supplier 1"
+  unless the number is confirmed as a company's.
 - Observation times in the records list are raw timestamps, unlike the cutoff in the header.
 - The export has text as small as 8 px (7 px on a phone) and shows internal reason codes such as `data_limited`.
 - `--flax` is defined in `dossier.css` and not used.

@@ -74,7 +74,8 @@ def main(root: Path, port: int) -> int:
     os.environ["NIMA_DATABASE_URL"] = reader
     print(f"Fictional buyer-dossier rehearsal at http://127.0.0.1:{port}/", flush=True)
     print(f"Raw JSON for the manual task is in {baseline}", flush=True)
-    return serve(config, port)
+    # Fictional numbers, and the task opens originals, so use the operator's view.
+    return serve(config, port, show_private_data=True)
 
 
 if __name__ == "__main__":

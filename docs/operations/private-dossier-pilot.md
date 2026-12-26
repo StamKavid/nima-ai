@@ -47,7 +47,10 @@ pilot host using its own account policy and firewall.
    the approved keys. Keep the SSH host private key at mode `0600`.
 3. Start the dossier on the same host at `127.0.0.1:8765`. For the fictional
    case, use `bash scripts/start-buyer-dossier-uat.sh 8765`. Real data use the
-   existing restricted reader and private cohort configuration. Confirm
+   existing restricted reader and private cohort configuration. Never pass
+   `--show-private-data` here. To name companies, list their tax numbers in a private file and
+   pass `--companies` ([format](../specs/SPEC-buyer-dossier-api.md#participant-view-2026-12-26)).
+   List a number only after checking that it belongs to a company. Confirm
    PostgreSQL and archives have no network listener for participants.
 4. As the host administrator, validate OpenSSH and start the dedicated
    foreground listener for the initial rehearsal.
@@ -80,8 +83,8 @@ ssh -N -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes \
 
 Open `http://127.0.0.1:8766/` in the browser while that command is running.
 The browser's local connection goes through the encrypted SSH tunnel. The
-dossier remains read-only. Downloaded evidence stays on each participant's
-computer, so the operator approves which data the cohort contains.
+dossier remains read-only and offers no original files. What a participant sees can
+still be copied, so the operator approves which data the cohort contains.
 
 ## Verify and revoke
 
