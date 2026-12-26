@@ -20,7 +20,7 @@ Principles: [product](../docs/PRODUCT.md), [design](../docs/DESIGN.md),
 | ID | Work | Waits for | Done when |
 |---|---|---|---|
 | E4 | [Record certification](../docs/verification/readout-certification.md) for the metrics the first user needs | E1 and the owner's signature | Catalogue entries carry a dated reconciliation |
-| E5 | Mask sole traders' tax numbers | The owner's rule for recognising a sole trader | No sole trader's number appears in a report shown to anyone else |
+| E5 | Show participants which suppliers are companies. Every number is [hidden by default](../docs/decisions/0013-source-route-and-participant-view.md) | The owner's rule for recognising a company | Confirmed companies are listed for the first session, and no sole trader's number is shown |
 | E6 | [Watch one bids lead](../docs/product/buyer-evidence-task-protocol.md) work on one buyer and one CPV, against their usual method | Someone willing to take part; E5 if they see real data | Notes record time, errors and what they would do next |
 | M3 | Agree how long to keep data, how much loss is acceptable and how fast to recover | The owner's decision | The targets are written down and a restore on the intended host meets them |
 | M4 | Confirm that migration 0013 is on the private pilot database | The owner to check | The schema version is recorded, or the migration is applied |

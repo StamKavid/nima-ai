@@ -198,7 +198,7 @@ def test_the_command_prints_counts_by_type_only(
 ) -> None:
     real_client = httpx.Client
     monkeypatch.setattr(
-        "nima.__main__.httpx.Client",
+        "httpx.Client",
         lambda: real_client(
             transport=httpx.MockTransport(
                 lambda _: httpx.Response(200, content=raw(decisionTypeId="Β.1.3"))
@@ -220,7 +220,7 @@ def test_the_command_refuses_a_bad_ada_before_any_client(
     def unexpected() -> httpx.Client:
         raise AssertionError("no client")
 
-    monkeypatch.setattr("nima.__main__.httpx.Client", unexpected)
+    monkeypatch.setattr("httpx.Client", unexpected)
     arguments = ["ingest", "diavgeia-decisions", "--ada", "a b", "--archive-dir", str(tmp_path)]
     assert main(arguments) == 2
     assert json.loads(capsys.readouterr().out)["failure"] == "configuration"

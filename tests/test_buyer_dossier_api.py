@@ -46,7 +46,7 @@ def test_dossier_matches_verified_readout_and_downloads_only_known_originals(
     config = config_for(tmp_path / "view.json", entry)
     before = state(pg_dsn)
     with reader(pg_dsn) as (dsn, _):
-        app = create_app(dsn, config)
+        app = create_app(dsn, config, show_private_data=True)
 
     async def verify() -> None:
         transport = httpx.ASGITransport(app=app)
@@ -113,7 +113,9 @@ def test_dossiers_keep_original_downloads_within_each_saved_cohort(
     first = selection(pg_dsn, tmp_path / "first")
     second = selection(pg_dsn, tmp_path / "second", unknown=True)
     with reader(pg_dsn) as (dsn, _):
-        app = create_app(dsn, config_for(tmp_path / "view.json", first, second))
+        app = create_app(
+            dsn, config_for(tmp_path / "view.json", first, second), show_private_data=True
+        )
 
     async def verify() -> None:
         transport = httpx.ASGITransport(app=app)
@@ -153,6 +155,8 @@ def test_dossier_refuses_output_overflow(
         monkeypatch.setattr("nima.views.dossier.MAX_DOSSIER_BYTES", 1)
         with pytest.raises(ViewError, match="^view_limit$"):
             create_app(dsn, config)
+        with pytest.raises(ViewError, match="^view_limit$"):
+            create_app(dsn, config, show_private_data=True)
 
 
 def test_cli_refuses_invalid_port_without_opening_a_listener(
@@ -160,3 +164,91 @@ def test_cli_refuses_invalid_port_without_opening_a_listener(
 ) -> None:
     assert serve(tmp_path / "view.json", 65536) == 2
     assert json.loads(capsys.readouterr().out)["failure"] == "view_input"
+
+
+def companies_file(
+    path: Path, *numbers: object, version: str = "nima-confirmed-companies-v1"
+) -> Path:
+    path.write_text(json.dumps({"version": version, "tax_numbers": numbers}), encoding="utf-8")
+    path.chmod(0o600)
+    return path
+
+
+def tax_numbers(entry: BuyerViewEntry) -> list[str]:
+    report = json.loads(entry.report_path.read_bytes())
+    return [
+        row["supplier_key"].removeprefix("GR:") for row in report["metric"]["result"]["suppliers"]
+    ]
+
+
+@pytest.mark.parametrize("confirm_first", [False, True])
+def test_participants_get_only_confirmed_numbers_and_no_originals(
+    pg_dsn: str, tmp_path: Path, confirm_first: bool
+) -> None:
+    entry = selection(pg_dsn, tmp_path / "cohort")
+    numbers = tax_numbers(entry)
+    assert len(numbers) >= 2
+    companies = companies_file(tmp_path / "companies.json", numbers[0]) if confirm_first else None
+    with reader(pg_dsn) as (dsn, _):
+        app = create_app(dsn, config_for(tmp_path / "view.json", entry), companies=companies)
+    private = json.loads(entry.report_path.read_bytes())
+
+    async def verify() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+            index = await client.get("/v1/buyer-dossiers")
+            scope = "/v1/buyer-dossiers/" + index.json()["entries"][0]["id"]
+            for url in ("/v1/buyer-dossier", scope):
+                response = await client.get(url)
+                document = response.json()
+                for number in numbers[1:] if confirm_first else numbers:
+                    assert number not in response.text
+                assert document["version"] == "nima-buyer-dossier-shared-v1"
+                assert document["originals"] == [] and "reported_suppliers" not in response.text
+                shown = document["readout"]["metric"]["result"]["suppliers"]
+                first = "GR:" + numbers[0] if confirm_first else "Supplier 1"
+                assert [row["supplier_key"] for row in shown[:2]] == [first, "Supplier 2"]
+                original = private["metric"]["result"]["suppliers"]
+                assert [(r["record_count"], r["source_ids"]) for r in shown] == [
+                    (r["record_count"], r["source_ids"]) for r in original
+                ]
+                for page in private["verified_pages"]:
+                    digest = page["raw_sha256"]
+                    assert (await client.get(f"{url}/originals/{digest}")).status_code == 404
+
+    asyncio.run(verify())
+
+
+@pytest.mark.parametrize(
+    ("numbers", "version"),
+    [
+        (["12345678"], "nima-confirmed-companies-v1"),
+        (["000000000"], "nima-confirmed-companies-v1"),
+        ([123456789], "nima-confirmed-companies-v1"),
+        (["123456789"], "other"),
+    ],
+)
+def test_unusable_company_list_refuses_startup(
+    tmp_path: Path, numbers: list[object], version: str
+) -> None:
+    path = companies_file(tmp_path / "companies.json", *numbers, version=version)
+    with pytest.raises(ViewError, match="^view_input$"):
+        create_app("unused", tmp_path / "view.json", companies=path)
+
+
+@pytest.mark.parametrize("text", ["{", "[]", '{"version":"nima-confirmed-companies-v1"}'])
+def test_malformed_company_list_refuses_startup(tmp_path: Path, text: str) -> None:
+    path = companies_file(tmp_path / "companies.json")
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ViewError, match="^view_input$"):
+        create_app("unused", tmp_path / "view.json", companies=path)
+
+
+def test_company_list_cannot_be_combined_with_private_data(tmp_path: Path) -> None:
+    with pytest.raises(ViewError, match="^view_input$"):
+        create_app(
+            "unused",
+            tmp_path / "view.json",
+            companies=companies_file(tmp_path / "companies.json"),
+            show_private_data=True,
+        )

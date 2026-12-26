@@ -190,7 +190,7 @@ def test_the_command_needs_a_key_before_any_client_and_prints_counts_only(
     args = ["ingest", "gemi-afm", "--afm", A, "--afm", B, "--archive-dir", str(tmp_path / "raw")]
     real_client = httpx.Client
     monkeypatch.delenv("NIMA_GEMI_API_KEY", raising=False)
-    monkeypatch.setattr("nima.__main__.httpx.Client", lambda: pytest.fail("client first"))
+    monkeypatch.setattr("httpx.Client", lambda: pytest.fail("client first"))
     assert main(args) == 2 and not (tmp_path / "raw").exists()
     capsys.readouterr()
     monkeypatch.setenv("NIMA_GEMI_API_KEY", KEY)
@@ -199,7 +199,7 @@ def test_the_command_needs_a_key_before_any_client_and_prints_counts_only(
     capsys.readouterr()
     monkeypatch.setattr("nima.ingestion.gemi.SystemClock", Clock)
     monkeypatch.setattr(
-        "nima.__main__.httpx.Client",
+        "httpx.Client",
         lambda: real_client(transport=httpx.MockTransport(example)),
     )
     assert main(args) == 0

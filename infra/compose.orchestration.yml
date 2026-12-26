@@ -47,6 +47,9 @@ services:
     environment:
       NIMA_DATABASE_URL: host=postgres port=5432 dbname=nima_dev user=postgres
       NIMA_ARCHIVE_ROOT: /evidence
+      # Set exactly one before submitting work; collection is refused otherwise.
+      NIMA_SOURCE_PROXY_URL: "${NIMA_SOURCE_PROXY_URL:-}"
+      NIMA_SOURCE_ROUTE: "${NIMA_SOURCE_ROUTE:-}"
       PREFECT_API_URL: http://prefect-server:4200/api
       PREFECT_HOME: /control
       PREFECT_SERVER_ANALYTICS_ENABLED: "false"

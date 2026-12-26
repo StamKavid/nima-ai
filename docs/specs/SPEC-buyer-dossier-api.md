@@ -29,6 +29,19 @@ evidence-view configuration with one or two entries.
   from memory. Restart to reverify originals or select another cohort.
   A snapshot says nothing about present-day source freshness.
 
+## Participant view, 2026-12-26
+
+[ADR-0013](../decisions/0013-source-route-and-participant-view.md) changed the default. Without a
+flag the routes serve `nima-buyer-dossier-shared-v1`: supplier numbers are hidden unless listed with
+`--companies`, `originals` is empty and every original route returns 404. The contract above
+describes the operator's view, served with `--show-private-data`.
+
+The company list is a private 0600 file in a 0700 folder. An unreadable or invalid list stops startup:
+
+```json
+{"version": "nima-confirmed-companies-v1", "tax_numbers": ["123456789"]}
+```
+
 ## Boundaries and verification
 
 Run `uv run --frozen python -m nima serve-buyer-dossier --config /PRIVATE/view.json`

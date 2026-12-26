@@ -188,6 +188,14 @@ protection remains unverified.
 
 ## Collect a bounded KIMDIS window
 
+Choose how requests leave the machine first. Set exactly one of these, or collection stops with
+`source_route_required` ([why](docs/decisions/0013-source-route-and-participant-view.md)):
+
+```bash
+export NIMA_SOURCE_PROXY_URL='http://USER:PASSWORD@PROXY_HOST:PORT'  # keep it out of Git
+export NIMA_SOURCE_ROUTE=approved-host  # only where a source may see this machine's address
+```
+
 ```bash
 uv run --frozen python -m nima ingest kimdis \
   --from-date 2026-11-06 --to-date 2026-11-06 \
@@ -568,6 +576,9 @@ without `/etc/ssl/certs/ca-certificates.crt`, set `NIMA_CA_BUNDLE` to your trust
 PEM CA bundle before building. TLS verification stays enabled. The hash-locked
 image includes development tooling; regenerate its export with `just container-lock`
 after a dependency update. Production packaging and operations need a separate review.
+
+Set `NIMA_SOURCE_PROXY_URL` or `NIMA_SOURCE_ROUTE` before starting the stack, as in
+[the collection section](#collect-a-bounded-kimdis-window). Compose passes them to the worker.
 
 To authorize one bounded source collection, generate a new UUID and replace
 `REQUEST_UUID` below. Run submission inside the app container so its saved

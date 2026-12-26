@@ -14,7 +14,9 @@ function element(tag, text) {
 }
 
 function render(dossier, scope) {
-  if (dossier.version !== "nima-buyer-dossier-v1") throw new Error("Unrecognized dossier");
+  const shared = dossier.version === "nima-buyer-dossier-shared-v1";
+  if (!shared && dossier.version !== "nima-buyer-dossier-v1") throw new Error("Unrecognized dossier");
+  byId("privacy-note").hidden = !shared;
   const report = dossier.readout;
   const result = report.metric.result;
   const pages = new Map(report.verified_pages.map((page) => [pageKey(page), page]));
@@ -63,7 +65,8 @@ function render(dossier, scope) {
       const block = element("div");
       block.className = "witness";
       const fields = element("dl");
-      fields.append(element("dt", "JSON location"), element("dd", row.json_pointer));
+      // Without the original file, a position inside it would lead nowhere.
+      if (!shared) fields.append(element("dt", "JSON location"), element("dd", row.json_pointer));
       block.append(fields);
       const page = pages.get(pageKey(row));
       const digest = page?.raw_sha256;

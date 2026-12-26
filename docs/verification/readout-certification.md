@@ -26,7 +26,8 @@ Running it also projected the pending outbox events of the five local runs.
 
 1. **Capture with the archive preserved** (live request: owner only). Mount a folder for the archive and
    copy it out of the container, because the archives of earlier containers were lost. Use one bounded
-   query, for example one buyer for one day:
+   query, for example one buyer for one day. Set a
+   [network route](../../README.md#collect-a-bounded-kimdis-window) first:
 
    ```sh
    uv run --frozen python -m nima ingest kimdis --database \

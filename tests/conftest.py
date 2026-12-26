@@ -29,6 +29,13 @@ def _private_test_socket(host: object) -> bool:
     )
 
 
+@pytest.fixture(autouse=True)
+def _approved_route(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests replace the HTTP client, so state a route here; test_source_route.py clears it."""
+    monkeypatch.delenv("NIMA_SOURCE_PROXY_URL", raising=False)
+    monkeypatch.setenv("NIMA_SOURCE_ROUTE", "approved-host")
+
+
 @pytest.fixture
 def pg_dsn() -> Iterator[str]:
     dsn = os.environ.get("NIMA_TEST_DSN", "")

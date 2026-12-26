@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import NoReturn
 from uuid import UUID
 
-import httpx
 import psycopg
 
 from nima.collection.collector import RunError, collect
@@ -36,6 +35,7 @@ from nima.ingestion.gemi import (
     validate_inputs,
 )
 from nima.ingestion.gemi import collect as collect_gemi
+from nima.ingestion.route import RouteError, offline_client, source_client
 from nima.projections.worker import PROJECTION_VERSION, ProjectionFailure, drain
 from nima.publication import PublicationError
 from nima.sources.diavgeia import (
@@ -84,6 +84,17 @@ def _parser(*, comparison: bool = False) -> argparse.ArgumentParser:
         "--config", type=Path, required=True, help="Private saved-cohort configuration"
     )
     dossier.add_argument("--port", type=int, default=8765, help="Loopback port (default 8765)")
+    audience = dossier.add_mutually_exclusive_group()
+    audience.add_argument(
+        "--show-private-data",
+        action="store_true",
+        help="Operator only: show every supplier tax number and offer original files",
+    )
+    audience.add_argument(
+        "--companies",
+        type=Path,
+        help="Private list of tax numbers confirmed as companies, shown to participants",
+    )
     commands.add_parser("insights", help="Cited descriptions over freshly verified metric reports")
     commands.add_parser("metadata", help="Query reported market metadata offline")
     commands.add_parser("dataops", help="Selected-run health and explicit validation history")
@@ -462,7 +473,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve-buyer-dossier":
         from nima.views.dossier import serve
 
-        return serve(args.config, args.port)
+        return serve(
+            args.config,
+            args.port,
+            companies=args.companies,
+            show_private_data=args.show_private_data,
+        )
     if args.command == "refresh":
         from nima.orchestration.refresh_cli import run as refresh_run
 
@@ -521,7 +537,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(inspect_run(_database_url(), args.run_id), ensure_ascii=False))
                 return 0
             resume_dsn = _database_url()
-            with httpx.Client() as client:
+            complete = inspect_run(resume_dsn, args.run_id)["collection_complete"]
+            with offline_client() if complete else source_client() as client:
                 summary = resume(resume_dsn, args.run_id, client=client)
             print(json.dumps(asdict(summary), ensure_ascii=False, allow_nan=False))
             return {"complete": 0, "quarantined": 3, "interrupted": 130}.get(summary.status, 1)
@@ -529,7 +546,7 @@ def main(argv: list[str] | None = None) -> int:
             key = os.environ.get("NIMA_GEMI_API_KEY", "")
             ids = tuple(args.gemi_id)
             validate_inputs(ids, key)
-            with httpx.Client() as client:
+            with source_client() as client:
                 gemi_summary = collect_gemi(ids, args.archive_dir, api_key=key, client=client)
             print(json.dumps(asdict(gemi_summary), allow_nan=False))
             return {"complete": 0, "quarantined": 3, "interrupted": 130}.get(gemi_summary.status, 1)
@@ -537,7 +554,7 @@ def main(argv: list[str] | None = None) -> int:
             key = os.environ.get("NIMA_GEMI_API_KEY", "")
             afms = tuple(args.afm)
             validate_afms(afms, key, _GEMI_SEARCH)
-            with httpx.Client() as client:
+            with source_client() as client:
                 search_summary = collect_afm(
                     afms, args.archive_dir, rules=_GEMI_SEARCH, api_key=key, client=client
                 )
@@ -549,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
             lookup_ids = tuple(args.ada)
             for ada in lookup_ids:
                 decision_url(ada)
-            with httpx.Client() as client:
+            with source_client() as client:
                 found = lookup_decisions(
                     lookup_ids, args.archive_dir, source=_DIAVGEIA_DECISIONS, client=client
                 )
@@ -580,8 +597,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.max_retry_delay,
             )
         dsn = _database_url() if args.database else None
-        archive = Archive(args.archive_dir)
-        with httpx.Client() as client:
+        with source_client() as client:
+            archive = Archive(args.archive_dir)
             summary = collect(
                 query, limits, archive, client=client, database_dsn=dsn, adapter=adapter
             )
@@ -623,6 +640,9 @@ def main(argv: list[str] | None = None) -> int:
         # Even failure to persist the final manifest must prevent a successful exit.
         _failure("archive_io")
         return 1
+    except RouteError as exc:
+        _failure(exc.reason)
+        return 2
     except ValueError:
         _failure("configuration")
         return 2

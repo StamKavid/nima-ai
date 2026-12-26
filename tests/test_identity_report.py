@@ -255,7 +255,7 @@ def test_cli_is_offline_and_redacts_output_failures(
     def no_http() -> None:
         pytest.fail("Assessment opened an HTTP client")
 
-    monkeypatch.setattr("nima.__main__.httpx.Client", no_http)
+    monkeypatch.setattr("httpx.Client", no_http)
     assert main(args) == 0
     output = capsys.readouterr()
     assert "tax_id" not in output.out and "ΔΟΚΙΜΑΣΤΙΚΗ" not in output.out
