@@ -105,7 +105,7 @@ supplier ordinal in a source record remains evidence rather than an extra count.
 
 Actual process-interruption tests check closed SQL, old-report preservation and
 identical replay. Required local/hosted evidence is recorded with the delivery
-PRs and [tasks](../../tasks/todo.md). No tiny-fixture timing or synthetic success
+PRs and [tasks](../history/todo-2026-12.md). No tiny-fixture timing or synthetic success
 is a production scale, real-company accuracy or analyst usefulness measurement.
 The isolated dbt comparison and protected real-data/task pilot retain their
 later review gates.

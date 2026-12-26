@@ -2,7 +2,7 @@
 
 Assessment date: 2026-11-17. Current state: **real capture and automated checks
 complete; human review and task observation pending**. This records PV10 in the
-approved [plan](../../tasks/plan.md) and [consumer scope](../specs/SPEC-market-analytics.md).
+approved [plan](../history/plan-2026-12.md) and [consumer scope](../specs/SPEC-market-analytics.md).
 The earlier `blocked_inputs` inventory below is historical. A successful command
 and automated audit do not complete the product-usefulness gate.
 

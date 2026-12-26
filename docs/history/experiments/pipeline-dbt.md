@@ -11,7 +11,7 @@ Retain SQL/Prefect and the isolated experiment; the
 
 Tested: Core **1.11.17**, Postgres adapter **1.11.0**, Python **3.12.14**,
 PostgreSQL **17.11**, Linux x86-64. This implements PV8–PV9 of the approved
-[plan](../../../tasks/plan.md), after owner-merged #117/#118 completed V-C.
+[plan](../plan-2026-12.md), after owner-merged #117/#118 completed V-C.
 
 ## Inputs and prerequisites
 

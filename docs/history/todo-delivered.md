@@ -286,7 +286,7 @@ Continue after owner-merged #128 (`bd7fec4`); prior exact-head CI passes in runs
 
 Owner continued after merged #127 (`ef2b438`); corrected head `f2eb17b` passes all
 three jobs in PR run 44168550280 and push run 44168539451. See the C1 source
-contract and [plan](../../tasks/plan.md); retain all pending human/model/metadata work below.
+contract and [plan](plan-delivered.md); retain all pending human/model/metadata work below.
 
 - [x] C1a: freeze checkpoint and bounds; continue without routine approvals.
 - [x] C1b: verify private native backup/restore before applying reviewed migration 8
@@ -327,7 +327,7 @@ Owner continued after merged #124 (`cae6fe2`); all three exact-head jobs pass in
 run 44127404558. Retain the prior drill and unfinished PV10/model work.
 
 - [x] RPOL1: freeze the startup-role/session-timeout contract and bounded private
-  ownership repair in the [plan](../../tasks/plan.md). No role API or migration addition.
+  ownership repair in the [plan](plan-2026-12.md). No role API or migration addition.
 - [x] RPOL2: reproduce actual NOLOGIN migration ownership, fix the connector and
   exercise DSN/environment/service settings, mandatory timeouts, unauthorized
   roles, legacy behaviour and real-connection cleanup on setup error/interruption.
@@ -646,7 +646,7 @@ Specification #65 and plan #66 were approved. RC1–RC5 and checkpoints A–C
 are merged through #72 at main `c764dcb`. RC6–RC7 documentation was merged
 through #73 at main `d6c1552`. See
 [measured verification](../verification/registry-comparison.md) and the
-[delivery plan](../../tasks/plan.md). Preserve older incomplete access/administration/product
+[delivery plan](plan-delivered.md). Preserve older incomplete access/administration/product
 work below. No new source access, migration, dependency, CI exception, accepted
 identity link, graph or model is included in this documentation increment.
 

@@ -47,7 +47,7 @@ no main delivery, certification, source request, R6 completion or rubric rescore
 identical reviewed `55e4c32` tree. All three exact-head jobs passed in run
 46060952509; downloaded digest/JUnit/coverage inspected: 5,375 timed cases,
 zero failures/errors/skips, 95.49% combined coverage. The owner approved I1–I3.
-The [implementation plan](../tasks/plan.md) now proposes four bounded tasks:
+The [implementation plan](history/plan-2026-12.md) now proposes four bounded tasks:
 composition, freshly verified export, thin CLI and independent delivery proof.
 It changes no runtime behavior, source budget, metric certification or policy.
 Current ready/draft data must still yield review-required; fictional positive
@@ -183,7 +183,7 @@ Since #161: the Diavgeia award pilot and its Β.1.3 commitment pilot
 (collect, replay, three live runs; [records](verification/diavgeia-c2-commitments.md)), source-aware archive replay
 and promotion, and the GEMI AFM lookup end to end (search collector, offline verification, SQL import,
 comparison policy v3, live pilot; [records](verification/gemi-afm-l6.md)). The rubric score and the capability rows
-below were **not** re-scored for these and describe 2026-11-19; the active work list is `tasks/todo.md`, and the
+below were **not** re-scored for these and describe 2026-11-19; the active work list is `tasks/plan.md`, and the
 owner-side open items are in the last section of this page. What follows is the 2026-11-19 position, kept as written.
 
 Merged main was `4c6d41f` after #161 (Diavgis prior art and the measurement to run first, docs only),
