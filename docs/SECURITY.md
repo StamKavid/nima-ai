@@ -57,6 +57,8 @@ Check here before adding a control. It may already exist.
 | A stated network route | [`route.py`](../src/nima/ingestion/route.py): collection stops unless a proxy or an approved host is set ([ADR-0013](decisions/0013-source-route-and-participant-view.md)) | Whether an "approved" machine really is remote. That is the operator's word |
 | Evidence is not rewritten | Database triggers reject UPDATE, DELETE and TRUNCATE on evidence tables | A database superuser, who can disable a trigger |
 | No personal numbers for participants | [`shared.py`](../src/nima/views/shared.py): the dossier hides every supplier number not confirmed as a company's, and offers no originals | The operator's view, the offline HTML export and JSON reports. Do not share those |
+| Tender PDFs are untrusted | [`document.py`](../src/nima/bids/document.py) reads text only, with limits on size and pages. The draft escapes every value and its content policy blocks scripts and network access | A flaw in the PDF library, which runs in the same process |
+| Company profile and drafts stay private | [`cli.py`](../src/nima/bids/cli.py) writes a new owner-only file and errors carry a fixed reason | Where the operator keeps or sends the file |
 | Narrow roles | `dataops access-grants` prints the grants, `dataops access-audit` checks them | Passwords, `pg_hba.conf` and network exposure |
 | Local dossier | [`dossier.py`](../src/nima/views/dossier.py): binds to `127.0.0.1`, accepts loopback Host headers only, same-origin content policy, no caching | Other programs on the same machine |
 | No secrets or known advisories | Gitleaks, Bandit and `pip-audit` in CI | A compromised package with no advisory yet |

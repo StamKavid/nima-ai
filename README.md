@@ -249,6 +249,21 @@ across these CLI invocations is not implemented. The separate Prefect workflow
 adds bounded task retries and explicit redispatch. Offset pagination can drift without observable
 count changes; successful reconciliation is not a point-in-time snapshot proof.
 
+## Find tenders and draft a bid
+
+Choose a [network route](#collect-a-bounded-kimdis-window) first. Both commands contact KIMDIS.
+
+```bash
+uv run --frozen python -m nima bids find --cpv 72 --min-budget 30000 --max-budget 600000
+uv run --frozen python -m nima bids draft 26PROC000000001 \
+  --company data/company.json --output data/bid.html
+```
+
+The draft is a private Greek HTML file for a person to complete, check and sign. It quotes each
+requirement with its page, leaves unknown facts and all prices blank, and lists what it could not
+read. It does not read technical specifications or submit anything. See the
+[specification](docs/specs/SPEC-bid-drafting.md) for the company profile and the limits.
+
 ## Normalization API
 
 `nima.sources.kimdis.normalize_contract` accepts original JSON response bytes and

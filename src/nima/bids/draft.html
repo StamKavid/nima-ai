@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Προσχέδιο προσφοράς $reference</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 Geologica, system-ui, sans-serif; color: #26344f; background: #f5f1e8; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 62rem); margin: 0 auto; padding-block: 1.5rem 4rem; }
+h1 { font-size: clamp(1.4rem, 4vw, 2.1rem); line-height: 1.2; overflow-wrap: anywhere; }
+h2 { font-size: 1.25rem; margin: 2.5rem 0 .75rem; padding-top: 1rem; border-top: 1px solid #26344f; }
+h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.notice { background: #e8dfcd; padding: .9rem 1.1rem; }
+.letter { background: #fdfbf6; border: 1px solid #c9c0af; padding: 1.25rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fdfbf6; font-size: .9rem; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border: 1px solid #c9c0af; overflow-wrap: break-word; }
+.answers { table-layout: fixed; }
+.missing strong, .expires strong { color: #ab3f35; }
+.page, small { color: #4a5160; white-space: nowrap; font-size: .8rem; }
+q { quotes: "«" "»"; }
+.blank { background: #fff0a8; color: #26344f; padding: 0 .2em; }
+footer { margin-top: 3rem; color: #4a5160; font-size: .8rem; overflow-wrap: anywhere; }
+@media print { :root { background: white; } h2 { break-before: page; } }
+</style>
+</head>
+<body>
+<main>
+<p>Προσχέδιο προσφοράς · $reference</p>
+<h1>$title</h1>
+<div class="notice">
+<p><strong>Αυτό είναι προσχέδιο.</strong> Ένας άνθρωπος πρέπει να συμπληρώσει τα κίτρινα κενά, να το ελέγξει με τη διακήρυξη και να το υπογράψει. Η υποβολή γίνεται στο ΕΣΗΔΗΣ, όχι από εδώ.</p>
+<ul>$limits</ul>
+</div>
+
+<h2>1. Ο διαγωνισμός με μια ματιά</h2>
+<div class="scroll"><table><tbody>$facts</tbody></table></div>
+
+<h2>2. Λίστα ελέγχου εγγράφων</h2>
+<div class="scroll"><table><thead><tr><th>Έγγραφο</th><th>Πότε</th><th>Κατάσταση</th><th>Πού το ζητά η διακήρυξη</th></tr></thead><tbody>$checklist</tbody></table></div>
+
+<h2>3. Διαβιβαστική επιστολή</h2>
+<div class="letter">
+<p>Προς: $buyer</p>
+<p>Θέμα: Υποβολή προσφοράς για τον διαγωνισμό «$title» (ΑΔΑΜ $reference)</p>
+<p>Η εταιρεία $name, με ΑΦΜ $tax_id, ΔΟΥ $tax_office και αριθμό ΓΕΜΗ $registry_number, που εδρεύει στη διεύθυνση $address, υποβάλλει προσφορά για τον παραπάνω διαγωνισμό.</p>
+<p>Η προσφορά ισχύει για $validity από την επομένη της καταληκτικής ημερομηνίας υποβολής.</p>
+<p>Στοιχεία επικοινωνίας: $email, $phone.</p>
+<p>Για την εταιρεία,<br>$representative<br>$role</p>
+</div>
+
+<h2>4. Υπεύθυνη δήλωση</h2>
+<p>Χρησιμοποιήστε την μόνο αν τη ζητά η διακήρυξη και αφού διαβάσετε όλους τους όρους. Η ψευδής δήλωση έχει ποινικές συνέπειες.</p>
+<div class="letter">
+<p>Με ατομική μου ευθύνη και γνωρίζοντας τις κυρώσεις της παρ. 6 του άρθρου 22 του ν. 1599/1986, δηλώνω ως νόμιμος εκπρόσωπος της εταιρείας $name ότι:</p>
+<ol>
+<li>Έλαβα γνώση των όρων της διακήρυξης με ΑΔΑΜ $reference και των παραρτημάτων της και τους αποδέχομαι.</li>
+<li>Η προσφορά ισχύει για $validity.</li>
+<li><mark class="blank">[ΠΡΟΣΘΕΣΤΕ ό,τι άλλο ζητά η διακήρυξη]</mark></li>
+</ol>
+<p><mark class="blank">[ΗΜΕΡΟΜΗΝΙΑ ΚΑΙ ΥΠΟΓΡΑΦΗ]</mark><br>$representative</p>
+</div>
+
+<h2>5. Τεχνική προσφορά</h2>
+<h3>Η εταιρεία</h3>
+<p>$description</p>
+<h3>Συναφείς συμβάσεις</h3>
+<div class="scroll"><table><thead><tr><th>Σύμβαση</th><th>Πελάτης</th><th>Έτος</th><th>Ποσό χωρίς ΦΠΑ</th><th>Ίδιος κλάδος CPV</th></tr></thead><tbody>$contracts</tbody></table></div>
+$answers
+
+<h2>6. Οικονομική προσφορά</h2>
+<p>Οι τιμές μένουν πάντα κενές. Ελέγξτε τις γραμμές και με το υπόδειγμα της διακήρυξης.</p>
+<div class="scroll"><table><thead><tr><th>Α/Α</th><th>Περιγραφή</th><th>Ποσότητα</th><th>Μονάδα</th><th>Προϋπολογισμός χωρίς ΦΠΑ</th><th>Τιμή προσφοράς</th></tr></thead><tbody>$prices</tbody></table></div>
+
+<footer>
+<p>Πηγή: ΚΗΜΔΗΣ, CC BY 4.0. Ανάκτηση $retrieved_at UTC. SHA-256 διακήρυξης $document_sha256, στοιχείων $notice_sha256.</p>
+</footer>
+</main>
+</body>
+</html>

@@ -21,6 +21,7 @@ Researchers and journalists use the same records. They do not get a separate pip
 | See who supplies one buyer | Works in a local, read-only dossier over saved captures. Suppliers appear by reported tax number, without names |
 | Open the record behind a count | Works for the operator. A participant gets the public KIMDIS reference instead, because originals can hold personal data |
 | Narrow to one purchasing category | A separate report counts records by CPV code and month. The dossier cannot filter by it |
+| Draft a bid | A first command finds open tenders and drafts a file from one declaration, with quotations and visible blanks. Its accuracy is not independently measured and no bidder has used it |
 | Find a company by name, or see its profile | Designed, not built |
 | Trust the number | Not yet. One of four metric definitions is provisionally reviewed and none is certified, so the insight withholds its answer |
 

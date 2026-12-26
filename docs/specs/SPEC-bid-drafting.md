@@ -1,0 +1,93 @@
+# SPEC: find open tenders and draft a bid file
+
+Status: draft for owner review, 2026-12-26. First slice built on the owner's request.
+
+## Why
+
+Someone at a small company reads a declaration of 80 to 300 pages to answer three questions: do
+we qualify, what must we submit, and what do we already have. This slice does the first pass and
+shows where each answer came from. A person still decides, completes, signs and submits.
+
+## What it does
+
+`python -m nima bids find` lists open KIMDIS tenders that fit CPV, region and budget filters.
+
+`python -m nima bids draft REFERENCE --company FILE --output FILE.html` downloads one declaration
+and writes a Greek draft with six parts: the tender in brief, a document checklist, a cover letter,
+a solemn declaration, the technical offer table and the price table.
+
+| Input | Where it comes from |
+|---|---|
+| Notice and declaration | KIMDIS open data (CC BY 4.0), archived before parsing |
+| Company facts | A private JSON profile the bidder writes. Nothing is looked up or guessed |
+
+## Rules
+
+1. Every requirement is a quotation from the declaration with its page number.
+2. A company fact that nobody supplied stays a visible blank. Prices are always blank.
+3. The draft lists what was not read: missing sections, pages without text, technical
+   specifications, appendices and later clarifications.
+4. "Not found" is never shown as "not required".
+5. The output is a new private file. An existing file is never overwritten.
+6. No AI model is used. Fixed rules read the standard sections of the declaration template.
+7. Nothing is submitted, sent or signed.
+
+## Company profile
+
+```json
+{
+  "version": "nima-company-profile-v1",
+  "name": "ΕΠΙΝΟΗΜΕΝΗ ΕΤΑΙΡΕΙΑ ΙΚΕ",
+  "tax_id": "000000000",
+  "representative": "Όνομα Επώνυμο",
+  "documents": [{"type": "iso_9001", "title": "ISO 9001:2015", "valid_until": "2028-01-31"}],
+  "contracts": [{"title": "Έργο", "client": "Δήμος", "year": 2025, "amount": "80000", "cpv": "48000000-8"}]
+}
+```
+
+Only `version` and `name` are required. Other details are `tax_office`, `registry_number`,
+`address`, `email`, `phone`, `representative_role` and `description`. Document types are the keys
+in [`requirements.py`](../../src/nima/bids/requirements.py) or `iso_` and the number.
+Keep the profile and the drafts outside Git.
+
+## Evidence so far
+
+The rules were written against eight real declarations. Three others were then read by hand and
+compared with the output, for the sections that say what goes in with the bid:
+
+| Check on the three | First run | After fixes |
+|---|---|---|
+| Documents to submit with the bid | 9 of 11 | 11 of 11 |
+| Guarantee amount | 3 of 3, with one extra wrong amount | 3 of 3 |
+| Offer validity | 3 of 3 | 3 of 3 |
+| ISO standards | 8 of 8 | 8 of 8 |
+
+The second column is not an independent result, because the fixes came from these same documents.
+The reading was done by the coding agent, so it is not a hand certification either. A supplier's special
+certificate (one of the three asks for a reseller letter) appears in the technical table but not in
+the checklist.
+
+**Unseen tenders, 2026-12-26.** The five GreekDocBench tenders were run before any rule changed,
+and an agent compared the output with the documents.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Standard declaration | 2 (one open, one negotiated) | 7 of 8 (HACCP certificate missed) |
+| Free-form invitation, one of them a scan | 3 (none open) | 0 of 12, reported as not found |
+
+It also listed 1 of 5 ISO standards when "ISO" was written once for all, and read a table of lots
+as 17 guarantee amounts. All three faults are fixed and tested. A document without the standard
+sections now stops with `terms_not_found` and writes no draft. Only one of the five was an open
+tender, so accuracy on the tenders `find` returns is still based on very few documents.
+
+## Done when
+
+- A reviewer marks every required document on tenders the rules have not seen, and the misses are
+  counted, on at least ten open tenders. The GreekDocBench five have now been used.
+- One real bids lead compares a draft with their own file and says what was wrong or missing.
+
+## Not in this slice
+
+Technical specifications, model-written text, a screen, saved tenders or alerts, clarifications,
+the ΕΕΕΣ XML file, and any submission to ΕΣΗΔΗΣ. A model may read source text only after
+[SECURITY.md](../SECURITY.md) is updated and it is measured on Greek tasks.

@@ -1,0 +1,119 @@
+"""Text and numbered sections of a tender document, with the page each line came from."""
+
+import re
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass
+
+# The library ships no type information.
+import pypdfium2 as pdfium  # type: ignore[import-untyped]
+
+from nima.bids import BidError
+
+MAX_PAGES = 1500
+# A page with less text than this is a scan or a drawing that has not been read.
+MIN_PAGE_TEXT = 50
+TERMS_CHAPTER = 2
+
+_LOOKALIKES = str.maketrans("ABEZHIKMNOPTXY", "ΑΒΕΖΗΙΚΜΝΟΡΤΧΥ")
+_HEADING = re.compile(r"\s*(\d{1,2}(?:\.\d{1,2}){1,3})\.?\s*([^\s\d.].*)")
+_LEADER = re.compile(r"\.{4,}|…{2,}")
+
+
+def fold(text: str) -> str:
+    """Upper case without accents and with Latin lookalikes made Greek; same length as the input."""
+    plain = "".join((unicodedata.normalize("NFD", c)[0].upper() or c)[0] for c in text)
+    return plain.translate(_LOOKALIKES)
+
+
+@dataclass(frozen=True)
+class TextLine:
+    page: int
+    text: str
+
+
+@dataclass(frozen=True)
+class Document:
+    pages: int
+    unread_pages: tuple[int, ...]
+    lines: tuple[TextLine, ...]
+
+
+@dataclass(frozen=True)
+class Section:
+    number: str
+    title: str
+    page: int
+    lines: tuple[TextLine, ...]
+
+
+def from_pages(texts: list[str]) -> Document:
+    """Drop headers and footers: lines that repeat, page numbers aside, on most pages."""
+    split = [[line.strip() for line in text.splitlines() if line.strip()] for text in texts]
+    shapes = Counter(s for page in split for s in {re.sub(r"\d+", "#", line) for line in page})
+    common = {shape for shape, count in shapes.items() if count > max(2, len(texts) // 2)}
+    lines = tuple(
+        TextLine(number, line)
+        for number, page in enumerate(split, 1)
+        for line in page
+        if re.sub(r"\d+", "#", line) not in common
+    )
+    unread = tuple(n for n, text in enumerate(texts, 1) if len(text.strip()) < MIN_PAGE_TEXT)
+    return Document(len(texts), unread, lines)
+
+
+def read_pdf(body: bytes) -> Document:
+    try:
+        document = pdfium.PdfDocument(body)
+        try:
+            if not 1 <= len(document) <= MAX_PAGES:
+                raise BidError("document_pages")
+            texts = [page.get_textpage().get_text_bounded() for page in document]
+        finally:
+            document.close()
+    except pdfium.PdfiumError:
+        raise BidError("document_unreadable") from None
+    return from_pages([text.replace("\x00", "") for text in texts])
+
+
+def _heading(text: str) -> tuple[tuple[int, ...], str] | None:
+    match = _HEADING.fullmatch(text)
+    if match is None or _LEADER.search(text):
+        return None
+    title = match[2].strip()
+    # "2.2.3 της παρούσας" is a reference inside a sentence, not a heading.
+    if not (title[0].isupper() or title[0] == "«"):
+        return None
+    return tuple(int(part) for part in match[1].split(".")), title
+
+
+def find_section(document: Document, title: re.Pattern[str]) -> Section | None:
+    """The section whose heading matches, wherever a buyer numbered it.
+
+    Contents entries are skipped. Chapter 2 holds the bidding terms in the standard template, so a
+    match there wins over an appendix; then the longest wins, which skips a bare contents entry.
+    """
+    best: Section | None = None
+    best_rank = (False, -1)
+    for start, line in enumerate(document.lines):
+        head = _heading(line.text)
+        if head is None or title.match(fold(head[1])) is None:
+            continue
+        if any(_LEADER.search(near.text) for near in document.lines[start + 1 : start + 3]):
+            continue
+        end = start + 1
+        while end < len(document.lines):
+            following = _heading(document.lines[end].text)
+            if (
+                following is not None
+                and following[0] > head[0]
+                and following[0][: len(head[0])] != head[0]
+            ):
+                break
+            end += 1
+        body = document.lines[start + 1 : end]
+        rank = (head[0][0] == TERMS_CHAPTER, len(body))
+        if rank > best_rank:
+            best_rank = rank
+            best = Section(".".join(map(str, head[0])), head[1], line.page, body)
+    return best
