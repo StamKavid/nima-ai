@@ -106,13 +106,37 @@ The rules were then extended to the annexes, the threats of exclusion and the wo
 the same tenders they now list 34 of the 35 documents (all but the EU notice), three of them marked
 "asked for in an annex". **That is not an accuracy score**, because the fixes came from these
 documents. The annex list also shows passages that ask for nothing or concern only the winner, so it
-needs a person. The next score needs open tenders the rules have not seen, and each download needs
-the owner's approval.
+needs a person.
+
+**Ten more open tenders, 2026-12-26.** The next ten from the same random list, with the rules frozen
+at that point. An agent listed the documents of each tender before it saw the output.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 5 | 20 of 35 |
+| Works, standard declaration | 3 | 4 of 9 |
+| Standard declaration with a broken text layer | 1 | 0 of 6, stopped with `terms_not_found` |
+| Call-off under a framework agreement | 1 | 0 of 9, stopped with `terms_not_found` |
+| **All** | **10** | **24 of 59** |
+
+On the five standard declarations the three basic documents (ΕΕΕΣ, declaration, guarantee) were
+found every time, 15 of 15. Of the documents each buyer adds, 5 of 20 were. No wrong guarantee
+amount or validity was shown, but two guarantee amounts were left blank although the text gives
+them. This count splits the documents a buyer adds more finely than the earlier one, so the two
+totals should not be compared directly. A person has not checked it.
+
+Known faults, not fixed yet:
+
+- Two works declarations have spaces inside words, so the list of documents was not found. In both
+  the ΕΕΕΣ was then shown as "winner only", which is wrong and could mislead a bidder.
+- A technical annex is skipped when its title also names the budget.
+- Text stored with an old Greek font reads as other letters, and nothing says why it failed.
+- Papers named without a usual keyword are missed: CVs, equipment lists, training programmes.
 
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Ten open tenders have been compared by an agent; a person has not yet marked them.
+  counted. Twenty open tenders have been compared by an agent; a person has not yet marked them.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
