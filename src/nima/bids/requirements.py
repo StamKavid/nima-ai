@@ -1,18 +1,22 @@
 """What a tender asks a bidder for, quoted from the document with its page.
 
-The rules read the standard sections of the Greek declaration template. They do not read technical
-specifications, drawings or scanned pages; the result says which parts were not found or not read.
+The rules read the standard sections of the Greek declaration templates for goods and services and
+for works, every threat of exclusion, and the annex paragraphs that ask for a paper. They do not
+read drawings or scanned pages; the result says which parts were not found or not read.
 """
 
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from itertools import takewhile
 from typing import Literal
 
+from nima.bids.annexes import annex_blocks, asks_for_paper, declaration_form, threatens_exclusion
 from nima.bids.document import Document, TextLine, find_section, fold
 
-# submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. award: winner only.
-type Stage = Literal["submit", "hold", "award", "terms"]
+# submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
+# an annex, so a person says when. award: winner only.
+type Stage = Literal["submit", "hold", "annex", "award", "terms"]
 
 _PREFIX = r"(?:ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ\s*[-–]\s*)?"
 # key, Greek label, heading pattern on folded text, when its documents are due
@@ -21,13 +25,18 @@ _SECTION_RULES: tuple[tuple[str, str, str, Stage], ...] = (
     (
         "suitability",
         "Καταλληλότητα άσκησης επαγγελματικής δραστηριότητας",
-        r"ΚΑΤΑΛΛΗΛ\w+ ΑΣΚΗΣΗΣ",
+        r"ΚΑΤΑΛΛΗΛ\w+ (?:ΓΙΑ ΤΗΝ )?ΑΣΚΗΣΗ",
         "hold",
     ),
     ("financial", "Οικονομική επάρκεια", r"ΟΙΚΟΝΟΜΙΚΗ ΚΑΙ ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΗ", "hold"),
     ("technical", "Τεχνική ικανότητα", r"ΤΕΧΝΙΚΗ ΚΑΙ ΕΠΑΓΓΕΛΜΑΤΙΚΗ", "hold"),
     ("quality", "Πρότυπα ποιότητας και περιβάλλοντος", r"ΠΡΟΤΥΠΑ ΔΙΑΣΦΑΛΙΣΗΣ", "hold"),
-    ("participation", "Δικαιολογητικά συμμετοχής", r"ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ ΣΥΜΜΕΤΟΧΗΣ", "submit"),
+    (
+        "participation",
+        "Δικαιολογητικά συμμετοχής",
+        r"(?:Ο ΗΛΕΚΤΡΟΝΙΚΟΣ ΥΠΟΦΑΚΕΛΟΣ\s*«\s*)?ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ ΣΥΜΜΕΤΟΧΗΣ",
+        "submit",
+    ),
     (
         "technical_offer",
         "Τεχνική προσφορά",
@@ -37,10 +46,10 @@ _SECTION_RULES: tuple[tuple[str, str, str, Stage], ...] = (
     (
         "financial_offer",
         "Οικονομική προσφορά",
-        r"ΠΕΡΙΕΧΟΜΕΝΑ ΦΑΚΕΛΟΥ\s*«?\s*ΟΙΚΟΝΟΜΙΚΗ ΠΡΟΣΦΟΡΑ",
+        r"(?:ΠΕΡΙΕΧΟΜΕΝΑ ΦΑΚΕΛΟΥ|Ο ΗΛΕΚΤΡΟΝΙΚΟΣ ΥΠΟΦΑΚΕΛΟΣ)\s*«?\s*ΟΙΚΟΝΟΜΙΚΗ ΠΡΟΣΦΟΡΑ",
         "terms",
     ),
-    ("validity", "Χρόνος ισχύος προσφορών", r"ΧΡΟΝΟΣ ΙΣΧΥΟΣ ΤΩΝ ΠΡΟΣΦΟΡΩΝ", "terms"),
+    ("validity", "Χρόνος ισχύος προσφορών", r"ΧΡΟΝΟΣ ΙΣΧΥΟΣ (?:ΤΩΝ )?ΠΡΟΣΦΟΡΩΝ", "terms"),
     ("proof", "Αποδεικτικά μέσα", r"ΑΠΟΔΕΙΚΤΙΚΑ ΜΕΣΑ", "award"),
 )
 SECTIONS = tuple(
@@ -49,6 +58,8 @@ SECTIONS = tuple(
 )
 # Sections whose every paragraph the bidder answers.
 ANSWERED = ("suitability", "financial", "technical", "quality", "technical_offer")
+
+_TERMS = ("participation", "financial_offer", "validity")
 
 # key, Greek label, pattern on folded text
 DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
@@ -77,17 +88,36 @@ DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
         ("accounts", "Ισολογισμοί ή οικονομικές καταστάσεις", r"ΙΣΟΛΟΓΙΣΜ|ΟΙΚΟΝΟΜΙΚ\w+ ΚΑΤΑΣΤΑΣ"),
         ("criminal_record", "Απόσπασμα ποινικού μητρώου", r"ΠΟΙΝΙΚ\w+ ΜΗΤΡΩ"),
         ("tax_clearance", "Φορολογική ενημερότητα", r"ΦΟΡΟΛΟΓΙΚ\w+ (?:ΕΝΗΜΕΡΟΤΗΤ|ΥΠΟΧΡΕΩΣ)"),
-        ("social_clearance", "Ασφαλιστική ενημερότητα", r"ΑΣΦΑΛΙΣΤΙΚ\w+ ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ"),
+        (
+            "social_clearance",
+            "Ασφαλιστική ενημερότητα",
+            r"ΑΣΦΑΛΙΣΤΙΚ\w+ ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ|ΕΙΣΦΟΡ\w+ ΚΟΙΝΩΝΙΚΗΣ",
+        ),
         ("company_registry", "Πιστοποιητικά ΓΕΜΗ", r"\bΓ\.?\s?Ε\.?\s?ΜΗ\b"),
+        ("identity", "Αντίγραφο ταυτότητας ή διαβατηρίου", r"ΔΕΛΤΙΟΥ? ΤΑΥΤΟΤΗΤΑΣ|ΔΙΑΒΑΤΗΡΙ"),
+        ("solvency", "Πιστοποιητικό φερεγγυότητας", r"ΦΕΡΕΓΓΥΟΤΗΤ|ΠΙΣΤΟΠΟΙΗΤΙΚ[^.]{0,200}ΠΤΩΧΕΥΣ"),
         ("haccp", "Πιστοποιητικό HACCP", r"\bΗΑCCΡ\b"),
         ("ce_marking", "Σήμανση ή δήλωση CE", r"\bCΕ\b"),
     )
+)
+# Too broad for the standard sections, where the exact certificate is named.
+ANNEX_DOCUMENTS = (
+    (
+        "manufacturer",
+        "Δήλωση ή βεβαίωση κατασκευαστή",
+        re.compile(r"(?:ΔΗΛΩΣ|ΒΕΒΑΙΩΣ)[^.]{0,90}(?:ΚΑΤΑΣΚΕΥΑΣΤ|ΑΝΤΙΠΡΟΣΩΠ)"),
+    ),
+    ("certificate", "Άλλο πιστοποιητικό", re.compile(r"ΠΙΣΤΟΠΟΙΗΤΙΚ")),
+)
+_ON_REQUEST = re.compile(
+    r"ΕΦΟΣΟΝ [^.]{0,30}(?:ΑΠΑΙΤΗΘ|ΖΗΤΗΘ)|ΕΓΓΡΑΦΗ ΠΡΟΣΚΛΗΣ|ΔΥΝΑΤΑΙ[^.]{0,60}ΝΑ ΖΗΤΗΣ"
 )
 # "ISO 9001:2015, 14001:2015 και 45001:2018" names three standards; the years are not standards.
 _ISO = re.compile(
     r"ΙSΟ\s*(?:/\s*ΙΕC\s*)?(\d{4,5}(?:-\d+)?(?::\d{4})?(?:\s*(?:,|ΚΑΙ)\s*\d{4,5}(?:-\d+)?:\d{4})*)"
 )
 _STANDARD = re.compile(r"(?<![:\d-])\d{4,5}")
+MAX_LISTED = 8  # list items quoted after a passage that ends with a colon
 MAX_AMOUNTS = 4  # more than this in the guarantee section is a table of lots
 _EXCLUSION = re.compile(r"ΠΟΙΝΗ ΑΠΟ(?:ΚΛΕΙΣΜΟΥ|ΡΡΙΨΗΣ)|ΑΠΟΡΡΙΠΤΕΤΑΙ|ΑΠΑΡΑΔΕΚΤ")
 _NONE_REQUIRED = re.compile(r"ΔΕΝ (?:ΑΠΑΙΤ|ΖΗΤ|ΠΡΟΒΛΕΠ)\w*")
@@ -97,14 +127,16 @@ _SENTENCE = re.compile(r"[.;·]\s")
 _MARKER = re.compile(
     r"(?:[α-ωa-z]{1,4}|\d{1,2})[.)]\s|[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S|\d{1,2}(?:\.\d{1,2}){1,4}"
 )
-_EURO = re.compile(r"(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
+_EURO = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
 _EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
+_EURO_WORD = re.compile(r"ΕΥΡΩ\s*\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)\)")
 _PERCENT_OF = re.compile(r"%\s*[*×Χ]\s*[\d.,]+\s*(?:€|ΕΥΡΩ)")
+_SAMPLES = re.compile(r"\bΔΕΙΓΜΑΤ")
 _NUMBERS = "ΕΝΟΣ ΔΥΟ ΤΡΙΩΝ ΤΕΣΣΑΡΩΝ ΠΕΝΤΕ ΕΞΙ ΕΠΤΑ ΟΚΤΩ ΕΝΝΕΑ ΔΕΚΑ ΕΝΤΕΚΑ ΔΩΔΕΚΑ"
 _WORDS = {word: number for number, word in enumerate(_NUMBERS.split(), 1)}
 _PERIOD = re.compile(rf"(\d{{1,3}}|\b(?:{'|'.join(_WORDS)}))\s*\)?\s*(ΜΗΝ|ΗΜΕΡ)")
 PAST_WORK = re.compile(r"(?:ΕΚΤΕΛΕΣ|ΟΛΟΚΛΗΡΩΣ|ΥΛΟΠΟΙΗΣ)\w*[^.]{0,120}(?:ΣΥΜΒΑΣ|ΕΡΓ)")
-_STAGES: tuple[Stage, ...] = ("submit", "hold", "award")
+_STAGES: tuple[Stage, ...] = ("submit", "hold", "award", "annex")
 
 
 @dataclass(frozen=True)
@@ -142,6 +174,8 @@ class Reading:
     guarantee_quote: Quote | None
     validity: tuple[int, Literal["months", "days"]] | None
     validity_quote: Quote | None
+    exclusions: tuple[Quote, ...]  # every passage that threatens exclusion
+    annex: tuple[Quote, ...]  # annex passages that ask for a paper
 
 
 def paragraphs(lines: tuple[TextLine, ...]) -> tuple[Quote, ...]:
@@ -160,7 +194,7 @@ def paragraphs(lines: tuple[TextLine, ...]) -> tuple[Quote, ...]:
 def _amounts(text: str) -> tuple[Decimal, ...]:
     # "2% * 225.000 €" states the budget the guarantee is worked out from, not the guarantee.
     folded = _PERCENT_OF.sub("", fold(text))
-    found = [*_EURO.findall(folded), *_EURO_BEFORE.findall(folded)]
+    found = [*_EURO.findall(folded), *_EURO_BEFORE.findall(folded), *_EURO_WORD.findall(folded)]
     values = (Decimal(item.replace(".", "").replace(",", ".")) for item in found)
     return tuple(dict.fromkeys(value for value in values if value > 0))
 
@@ -171,8 +205,23 @@ def documents_in(text: str) -> dict[str, str]:
     sentences = _SENTENCE.split(fold(text))
     asked = ". ".join(s for s in sentences if not _NONE_REQUIRED.search(s))
     found = {key: label for key, label, pattern in DOCUMENTS if pattern.search(asked)}
+    if "samples" in found and all(_ON_REQUEST.search(s) for s in sentences if _SAMPLES.search(s)):
+        del found["samples"]
     numbers = [n for listed in _ISO.findall(asked) for n in _STANDARD.findall(listed)]
     return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in numbers}
+
+
+def _named(text: str, stage: Stage) -> dict[str, str]:
+    named = documents_in(text)
+    if stage != "annex":
+        return named
+    if "ΠΙΣΤΟΠΟΙ" not in fold(text):
+        # A specification names the standard a product follows, which is not a paper to submit.
+        named = {key: label for key, label in named.items() if not key.startswith("iso_")}
+    extra = {key: label for key, label, pattern in ANNEX_DOCUMENTS if pattern.search(fold(text))}
+    if named.keys() - {"declaration"}:
+        extra.pop("certificate", None)
+    return named | extra
 
 
 def _documents(
@@ -184,10 +233,11 @@ def _documents(
         found: dict[str, tuple[str, list[Quote]]] = {}
         for stage, quotes in sections.values():
             for quote in quotes if stage == wanted else ():
-                for key, label in documents_in(quote.text).items():
+                for key, label in _named(quote.text, stage).items():
                     found.setdefault(key, (label, []))[1].append(quote)
         for key, (label, where) in found.items():
-            result.setdefault(key, NeededDocument(key, label, wanted, tuple(where)))
+            quotes = tuple(dict.fromkeys(where))
+            result.setdefault(key, NeededDocument(key, label, wanted, quotes))
     return tuple(result.values())
 
 
@@ -202,6 +252,31 @@ def _guarantee_amounts(
     stated = tuple((v, q) for q, values in per_quote if len(values) == 1 for v in values)
     table = next(q for q, values in per_quote if values and (len(values) > 1 or not stated))
     return stated[:1], table.page
+
+
+def _with_list(quotes: tuple[Quote, ...], position: int) -> Quote:
+    """A passage that ends with a colon says little without what it introduces."""
+    quote = quotes[position]
+    if not quote.text.endswith(":"):
+        return quote
+    following = quotes[position + 1 : position + 1 + MAX_LISTED]
+    listed = tuple(takewhile(lambda item: _MARKER.match(item.text), following)) or following[:1]
+    return Quote(quote.page, " ".join(item.text for item in (quote, *listed)))
+
+
+def _annex_quotes(document: Document, after_page: int) -> tuple[Quote, ...]:
+    """Papers the annexes ask for; a line repeated for every lot is kept once."""
+    kept: dict[str, Quote] = {}
+    for block in annex_blocks(document, after_page):
+        title = block[0]
+        if declaration_form(title.text):
+            kept[title.text] = Quote(title.page, title.text)
+            continue
+        quotes = paragraphs(block)
+        for position, quote in enumerate(quotes):
+            if asks_for_paper(quote.text):
+                kept.setdefault(re.sub(r"\W+", "", quote.text), _with_list(quotes, position))
+    return tuple(kept.values())
 
 
 def _nothing_required(quotes: tuple[Quote, ...]) -> bool:
@@ -232,7 +307,7 @@ def read_requirements(document: Document) -> Reading:
             continue
         quotes = paragraphs(section.lines)
         found.append((key, section.number, section.page))
-        if _nothing_required(quotes):
+        if key in ANSWERED and _nothing_required(quotes):
             empty.append(key)
         bodies[key] = (stage, quotes)
 
@@ -242,6 +317,13 @@ def read_requirements(document: Document) -> Reading:
     guarantee = quotes_of("guarantee")
     amounts, table_page = _guarantee_amounts(guarantee)
     period = next(iter(quotes_of("validity")), None)
+    everything = paragraphs(document.lines)
+    threats = [n for n, quote in enumerate(everything) if threatens_exclusion(quote.text)]
+    # An annex can repeat a section heading, so the last of the bidding terms says where they end.
+    terms_end = max((page for key, _, page in found if key in _TERMS), default=0)
+    annex = _annex_quotes(document, terms_end) if terms_end else ()
+    bodies["exclusions"] = ("submit", tuple(everything[n] for n in threats))
+    bodies["annex"] = ("annex", annex)
     return Reading(
         pages=document.pages,
         unread_pages=document.unread_pages,
@@ -261,4 +343,6 @@ def read_requirements(document: Document) -> Reading:
         guarantee_quote=next(iter(guarantee), None),
         validity=_period(period),
         validity_quote=period,
+        exclusions=tuple(_with_list(everything, n) for n in threats),
+        annex=annex,
     )

@@ -9,6 +9,7 @@ from html import escape
 from importlib.resources import files
 from string import Template
 
+from nima.bids.annexes import threatens_exclusion
 from nima.bids.company import Company
 from nima.bids.document import fold
 from nima.bids.fetch import Tender
@@ -20,6 +21,7 @@ LABELS = {key: label for key, label, _, _ in SECTIONS}
 STAGES = {
     "submit": "Υποβάλλεται με την προσφορά",
     "hold": "Δηλώνεται στο ΕΕΕΣ· δείτε το απόσπασμα για το πότε υποβάλλεται",
+    "annex": "Αναφέρεται σε παράρτημα· ελέγξτε αν υποβάλλεται με την προσφορά",
     "award": "Ζητείται από τον προσωρινό ανάδοχο",
 }
 STATES = {
@@ -87,9 +89,9 @@ def _facts(tender: Tender, reading: Reading) -> str:
 
 def _limits(reading: Reading) -> str:
     items = [
-        "Δεν διαβάστηκαν οι τεχνικές προδιαγραφές και τα παραρτήματα. Ελέγξτε τα ξεχωριστά.",
-        "Η λίστα εγγράφων πιάνει τα συνηθισμένα έγγραφα. Ειδικές βεβαιώσεις, όπως άδεια "
-        "μεταπώλησης από κατασκευαστή, φαίνονται μόνο στις απαιτήσεις της ενότητας 5.",
+        "Από τα παραρτήματα αναζητήθηκαν μόνο σημεία που ζητούν έγγραφα. Οι τεχνικές "
+        "προδιαγραφές δεν ελέγχθηκαν. Διαβάστε τα ξεχωριστά.",
+        "Η λίστα εγγράφων πιάνει τα συνηθισμένα έγγραφα και μπορεί να της ξεφύγουν άλλα.",
         "Δεν ελέγχθηκε αν υπάρχουν διευκρινίσεις ή τροποποιήσεις μετά τη δημοσίευση.",
     ]
     if reading.not_found:
@@ -106,16 +108,25 @@ def _checklist(reading: Reading, checks: tuple[Check, ...]) -> str:
     for needed, check in zip(reading.documents, checks, strict=True):
         held = f"<br>{_t(check.held)}" if check.held else ""
         until = f", έως {check.valid_until:%d/%m/%Y}" if check.valid_until else ""
-        more = len(needed.quotes) - 1
+        # A person must see every condition that can reject the bid, not only the first mention.
+        first, *others = needed.quotes
+        shown = [first, *(quote for quote in others if threatens_exclusion(quote.text))]
+        more = len(needed.quotes) - len(shown)
         rows.append(
             f'<tr class="{check.state}"><td>{_t(needed.label)}</td>'
             f"<td>{STAGES[needed.stage]}</td>"
             f"<td><strong>{STATES[check.state]}</strong>{held}{until}</td>"
-            f"<td>{_quote(needed.quotes[0])}"
+            f"<td>{'<br>'.join(_quote(quote) for quote in shown)}"
             + (f" <small>και σε {more} ακόμη σημεία</small>" if more else "")
             + "</td></tr>"
         )
     return "".join(rows)
+
+
+def _passages(quotes: tuple[Quote, ...], none: str) -> str:
+    if not quotes:
+        return f"<p>{none}</p>"
+    return "<ul>" + "".join(f"<li>{_quote(quote)}</li>" for quote in quotes) + "</ul>"
 
 
 def _contracts(tender: Tender, company: Company) -> str:
@@ -199,6 +210,8 @@ def render(tender: Tender, reading: Reading, company: Company, checks: tuple[Che
         facts=_facts(tender, reading),
         limits=_limits(reading),
         checklist=_checklist(reading, checks),
+        exclusions=_passages(reading.exclusions, "Δεν βρέθηκε τέτοια διατύπωση."),
+        annex=_passages(reading.annex, "Δεν βρέθηκαν τέτοια σημεία. Ελέγξτε τα παραρτήματα."),
         name=_fact(company, "name", "ΕΠΩΝΥΜΙΑ"),
         tax_id=_fact(company, "tax_id", "ΑΦΜ"),
         tax_office=_fact(company, "tax_office", "ΔΟΥ"),

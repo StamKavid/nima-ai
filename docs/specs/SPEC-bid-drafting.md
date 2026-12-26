@@ -25,12 +25,18 @@ a solemn declaration, the technical offer table and the price table.
 
 1. Every requirement is a quotation from the declaration with its page number.
 2. A company fact that nobody supplied stays a visible blank. Prices are always blank.
-3. The draft lists what was not read: missing sections, pages without text, technical
-   specifications, appendices and later clarifications.
+3. The draft lists what was not read: missing sections, pages without text and later
+   clarifications. Annexes are searched only for passages that ask for a paper, and technical
+   specifications are not checked.
 4. "Not found" is never shown as "not required".
 5. The output is a new private file. An existing file is never overwritten.
-6. No AI model is used. Fixed rules read the standard sections of the declaration template.
+6. No AI model is used. Fixed rules read the standard sections of the declaration templates
+   for goods and services and for works.
 7. Nothing is submitted, sent or signed.
+8. Every passage that threatens exclusion is quoted, wherever it stands. The list of rejection
+   reasons that every declaration repeats is left out.
+9. A paper asked for only in an annex is marked as such, and a person decides whether it goes in
+   with the bid or is the winner's to deliver.
 
 ## Company profile
 
@@ -93,8 +99,15 @@ compared the output with the documents.
 
 On the four standard declarations the guarantee and the bid validity were right every time. The
 three missed documents are asked for only in the technical annex, which the rules do not read. One
-item was listed too early: samples that are due only if the buyer asks. No rule changed after this
-test, and a person has not yet checked the comparison.
+item was listed too early: samples that are due only if the buyer asks. A person has not yet checked
+the comparison.
+
+The rules were then extended to the annexes, the threats of exclusion and the works declaration. On
+the same tenders they now list 34 of the 35 documents (all but the EU notice), three of them marked
+"asked for in an annex". **That is not an accuracy score**, because the fixes came from these
+documents. The annex list also shows passages that ask for nothing or concern only the winner, so it
+needs a person. The next score needs open tenders the rules have not seen, and each download needs
+the owner's approval.
 
 ## Done when
 
@@ -104,6 +117,6 @@ test, and a person has not yet checked the comparison.
 
 ## Not in this slice
 
-Technical specifications, model-written text, a screen, saved tenders or alerts, clarifications,
+Checking technical specifications, model-written text, a screen, saved tenders or alerts, clarifications,
 the ΕΕΕΣ XML file, and any submission to ΕΣΗΔΗΣ. A model may read source text only after
 [SECURITY.md](../SECURITY.md) is updated and it is measured on Greek tasks.

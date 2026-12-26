@@ -17,6 +17,10 @@ TERMS_CHAPTER = 2
 
 _LOOKALIKES = str.maketrans("ABEZHIKMNOPTXY", "ΑΒΕΖΗΙΚΜΝΟΡΤΧΥ")
 _HEADING = re.compile(r"\s*(\d{1,2}(?:\.\d{1,2}){1,3})\.?\s*([^\s\d.].*)")
+# Works declarations number by article and letter: "Άρθρο 15: Εγγύηση", "22.Β. Καταλληλότητα".
+_ARTICLE = re.compile(r"\s*ΑΡΘΡΟ\s+(\d{1,2})\s*[:.–-]?\s*([^\s\d.:].*)")
+_LETTERED = re.compile(r"\s*(\d{1,2})\.\s?(ΣΤ|[Α-Ε])((?:\.\d{1,2})*)\.?\s+(\S.*)")
+_LETTERS = {"Α": 1, "Β": 2, "Γ": 3, "Δ": 4, "Ε": 5, "ΣΤ": 6}
 _LEADER = re.compile(r"\.{4,}|…{2,}")
 
 
@@ -73,18 +77,28 @@ def read_pdf(body: bytes) -> Document:
             document.close()
     except pdfium.PdfiumError:
         raise BidError("document_unreadable") from None
-    return from_pages([text.replace("\x00", "") for text in texts])
+    # PDFium marks a hyphen at the end of a line with U+0002.
+    return from_pages([text.replace("\x00", "").replace("\x02", "-") for text in texts])
 
 
 def _heading(text: str) -> tuple[tuple[int, ...], str] | None:
-    match = _HEADING.fullmatch(text)
-    if match is None or _LEADER.search(text):
+    if _LEADER.search(text):
         return None
-    title = match[2].strip()
+    folded = fold(text)
+    if match := _HEADING.fullmatch(text):
+        number, start = tuple(int(part) for part in match[1].split(".")), match.start(2)
+    elif match := _ARTICLE.fullmatch(folded):
+        number, start = (int(match[1]),), match.start(2)
+    elif match := _LETTERED.fullmatch(folded):
+        rest = (int(part) for part in match[3].split(".") if part)
+        number, start = (int(match[1]), _LETTERS[match[2]], *rest), match.start(4)
+    else:
+        return None
+    title = text[start:].strip()
     # "2.2.3 της παρούσας" is a reference inside a sentence, not a heading.
     if not (title[0].isupper() or title[0] == "«"):
         return None
-    return tuple(int(part) for part in match[1].split(".")), title
+    return number, title
 
 
 def find_section(document: Document, title: re.Pattern[str]) -> Section | None:
