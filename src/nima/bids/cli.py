@@ -113,6 +113,9 @@ def _draft(args: argparse.Namespace) -> dict[str, object]:
     with source_client() as client:
         tender = Source(client, args.archive_dir).tender(reference)
     reading = read_requirements(read_pdf(tender.document))
+    if not reading.found:
+        # An invitation in free form or a scan: an empty checklist would look like "nothing needed".
+        raise BidError("terms_not_found")
     checks = check_documents(reading, company, tender.notice)
     _save(args.output, render(tender, reading, company, checks))
     return {

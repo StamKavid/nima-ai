@@ -61,6 +61,9 @@ def _facts(tender: Tender, reading: Reading) -> str:
         count, unit = reading.validity
         validity = f"{count} {'μήνες' if unit == 'months' else 'ημέρες'}"
     amounts = ", ".join(money(value) for value, _ in reading.guarantee_amounts)
+    amounts = amounts or "δεν βρέθηκε ποσό σε ευρώ"
+    if reading.guarantee_table_page is not None:
+        amounts += f"<br>Ανά τμήμα: δείτε τον πίνακα στη σελ. {reading.guarantee_table_page}."
     rows = [
         ("Αναθέτουσα αρχή", _t(notice.buyer)),
         ("ΑΔΑΜ", _t(notice.reference)),
@@ -72,8 +75,7 @@ def _facts(tender: Tender, reading: Reading) -> str:
         ("CPV", "<br>".join(_t(f"{code} {label}") for code, label in notice.cpvs)),
         (
             "Εγγύηση συμμετοχής",
-            (amounts or "δεν βρέθηκε ποσό σε ευρώ")
-            + (f"<br>{_quote(reading.guarantee_quote)}" if reading.guarantee_quote else ""),
+            amounts + (f"<br>{_quote(reading.guarantee_quote)}" if reading.guarantee_quote else ""),
         ),
         (
             "Ισχύς προσφοράς",

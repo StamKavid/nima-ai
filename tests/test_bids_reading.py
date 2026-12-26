@@ -73,6 +73,23 @@ def test_not_required_for_one_thing_does_not_hide_another() -> None:
     assert [d.key for d in reading.documents] == ["iso_9001"]
 
 
+def test_one_iso_prefix_can_name_several_standards() -> None:
+    reading = read(
+        "2.2.7 Πρότυπα διασφάλισης ποιότητας\n"
+        "Απαιτούνται τα ISO 9001:2015, 14001:2015 και 20000-1:2018 και πιστοποιητικό HACCP."
+    )
+    assert [d.key for d in reading.documents] == ["haccp", "iso_9001", "iso_14001", "iso_20000"]
+
+
+def test_a_table_of_lots_is_pointed_to_and_not_read_as_guarantees() -> None:
+    table = "Α1 ΕΙΔΟΣ 10.000,00 € 200,00 €\nΑ2 ΕΙΔΟΣ 20.000,00 € 400,00 €"
+    stated = read(f"2.2.2 Εγγύηση συμμετοχής\nΠοσό 600,00 €.\n{table}")
+    assert [str(value) for value, _ in stated.guarantee_amounts] == ["600.00"]
+    assert stated.guarantee_table_page == 1
+    bare = read(f"2.2.2 Εγγύηση συμμετοχής\n{table}\nΑ3 30.000,00 €")
+    assert (bare.guarantee_amounts, bare.guarantee_table_page) == ((), 1)
+
+
 @pytest.mark.parametrize(
     ("clause", "amounts"),
     [

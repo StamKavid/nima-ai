@@ -79,10 +79,16 @@ DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
         ("tax_clearance", "Φορολογική ενημερότητα", r"ΦΟΡΟΛΟΓΙΚ\w+ (?:ΕΝΗΜΕΡΟΤΗΤ|ΥΠΟΧΡΕΩΣ)"),
         ("social_clearance", "Ασφαλιστική ενημερότητα", r"ΑΣΦΑΛΙΣΤΙΚ\w+ ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ"),
         ("company_registry", "Πιστοποιητικά ΓΕΜΗ", r"\bΓ\.?\s?Ε\.?\s?ΜΗ\b"),
+        ("haccp", "Πιστοποιητικό HACCP", r"\bΗΑCCΡ\b"),
         ("ce_marking", "Σήμανση ή δήλωση CE", r"\bCΕ\b"),
     )
 )
-_ISO = re.compile(r"ΙSΟ\s*(?:/\s*ΙΕC\s*)?(\d{4,5})")
+# "ISO 9001:2015, 14001:2015 και 45001:2018" names three standards; the years are not standards.
+_ISO = re.compile(
+    r"ΙSΟ\s*(?:/\s*ΙΕC\s*)?(\d{4,5}(?:-\d+)?(?::\d{4})?(?:\s*(?:,|ΚΑΙ)\s*\d{4,5}(?:-\d+)?:\d{4})*)"
+)
+_STANDARD = re.compile(r"(?<![:\d-])\d{4,5}")
+MAX_AMOUNTS = 4  # more than this in the guarantee section is a table of lots
 _EXCLUSION = re.compile(r"ΠΟΙΝΗ ΑΠΟ(?:ΚΛΕΙΣΜΟΥ|ΡΡΙΨΗΣ)|ΑΠΟΡΡΙΠΤΕΤΑΙ|ΑΠΑΡΑΔΕΚΤ")
 _NONE_REQUIRED = re.compile(r"ΔΕΝ (?:ΑΠΑΙΤ|ΖΗΤ|ΠΡΟΒΛΕΠ)\w*")
 _REQUIRED = re.compile(r"ΑΠΑΙΤ|ΠΡΕΠΕΙ|ΟΦΕΙΛ|ΥΠΟΒΑΛΛ|ΠΡΟΣΚΟΜΙΖ")
@@ -132,6 +138,7 @@ class Reading:
     requirements: tuple[Requirement, ...]
     documents: tuple[NeededDocument, ...]
     guarantee_amounts: tuple[tuple[Decimal, Quote], ...]
+    guarantee_table_page: int | None
     guarantee_quote: Quote | None
     validity: tuple[int, Literal["months", "days"]] | None
     validity_quote: Quote | None
@@ -164,7 +171,8 @@ def documents_in(text: str) -> dict[str, str]:
     sentences = _SENTENCE.split(fold(text))
     asked = ". ".join(s for s in sentences if not _NONE_REQUIRED.search(s))
     found = {key: label for key, label, pattern in DOCUMENTS if pattern.search(asked)}
-    return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in _ISO.findall(asked)}
+    numbers = [n for listed in _ISO.findall(asked) for n in _STANDARD.findall(listed)]
+    return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in numbers}
 
 
 def _documents(
@@ -181,6 +189,19 @@ def _documents(
         for key, (label, where) in found.items():
             result.setdefault(key, NeededDocument(key, label, wanted, tuple(where)))
     return tuple(result.values())
+
+
+def _guarantee_amounts(
+    quotes: tuple[Quote, ...],
+) -> tuple[tuple[tuple[Decimal, Quote], ...], int | None]:
+    """The stated amounts; a table of lots also holds budgets, so only its page is kept."""
+    found = tuple((value, quote) for quote in quotes for value in _amounts(quote.text))
+    if len({value for value, _ in found}) <= MAX_AMOUNTS:
+        return found, None
+    per_quote = [(quote, _amounts(quote.text)) for quote in quotes]
+    stated = tuple((v, q) for q, values in per_quote if len(values) == 1 for v in values)
+    table = next(q for q, values in per_quote if values and (len(values) > 1 or not stated))
+    return stated[:1], table.page
 
 
 def _nothing_required(quotes: tuple[Quote, ...]) -> bool:
@@ -219,6 +240,7 @@ def read_requirements(document: Document) -> Reading:
         return bodies[key][1] if key in bodies else ()
 
     guarantee = quotes_of("guarantee")
+    amounts, table_page = _guarantee_amounts(guarantee)
     period = next(iter(quotes_of("validity")), None)
     return Reading(
         pages=document.pages,
@@ -233,8 +255,9 @@ def read_requirements(document: Document) -> Reading:
             for quote in quotes_of(key)
         ),
         documents=_documents(bodies),
-        # One amount per lot is common; a percentage alone leaves this empty.
-        guarantee_amounts=tuple((value, q) for q in guarantee for value in _amounts(q.text)),
+        # A percentage alone leaves this empty.
+        guarantee_amounts=amounts,
+        guarantee_table_page=table_page,
         guarantee_quote=next(iter(guarantee), None),
         validity=_period(period),
         validity_quote=period,

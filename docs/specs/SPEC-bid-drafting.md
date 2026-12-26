@@ -67,10 +67,23 @@ The reading was done by the coding agent, so it is not a hand certification eith
 certificate (one of the three asks for a reseller letter) appears in the technical table but not in
 the checklist.
 
+**Unseen tenders, 2026-12-26.** The five GreekDocBench tenders were run before any rule changed,
+and an agent compared the output with the documents.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Standard declaration | 2 (one open, one negotiated) | 7 of 8 (HACCP certificate missed) |
+| Free-form invitation, one of them a scan | 3 (none open) | 0 of 12, reported as not found |
+
+It also listed 1 of 5 ISO standards when "ISO" was written once for all, and read a table of lots
+as 17 guarantee amounts. All three faults are fixed and tested. A document without the standard
+sections now stops with `terms_not_found` and writes no draft. Only one of the five was an open
+tender, so accuracy on the tenders `find` returns is still based on very few documents.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. The GreekDocBench tenders are the intended set.
+  counted, on at least ten open tenders. The GreekDocBench five have now been used.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice

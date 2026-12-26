@@ -140,21 +140,25 @@ def test_draft_quotes_the_tender_and_leaves_unknown_facts_blank(
     assert output.read_text() == html
 
 
+LOTS = "2.2.2 Εγγύηση συμμετοχής\nΑ1 10.000 € 200 €\nΑ2 20.000 € 400 €\nΑ3 30.000 € 600 €"
+
+
 def test_a_draft_says_what_it_could_not_read(
     kimdis: Callable[[Handler], None], ask: Callable[..., tuple[int, Any]], tmp_path: Path
 ) -> None:
     (tmp_path / "company.json").write_bytes(company(contracts=[], documents=[]))
     kimdis(
         answers(
-            pdf(("", "x")), finalSubmissionDate=None, totalCostWithoutVAT=None, objectDetails=None
+            pdf(("", LOTS)), finalSubmissionDate=None, totalCostWithoutVAT=None, objectDetails=None
         )
     )
     code, result = ask(*draft_args(tmp_path))
-    assert (code, result["unread_pages"], len(result["sections_not_found"])) == (0, 2, 10)
+    assert (code, result["unread_pages"], len(result["sections_not_found"])) == (0, 1, 9)
     html = (tmp_path / "bid.html").read_text()
     for text in ("Σελίδες χωρίς αναγνώσιμο κείμενο", "Δεν βρέθηκαν στο έγγραφο οι ενότητες"):
         assert text in html
     assert "[ΙΣΧΥΣ ΠΡΟΣΦΟΡΑΣ]" in html
+    assert "δείτε τον πίνακα στη σελ. 2" in html
     assert "ΣΥΜΠΛΗΡΩΣΤΕ συναφείς συμβάσεις" in html
 
 
@@ -162,6 +166,7 @@ def test_a_draft_says_what_it_could_not_read(
     ("handle", "failure"),
     [
         (answers(b"<html>not a document</html>"), "document_format"),
+        (answers(pdf(("Πρόσκληση σε ελεύθερη μορφή " * 3, ""))), "terms_not_found"),
         (answers(referenceNumber="26PROC000000009"), "notice_not_found"),
         (lambda _: httpx.Response(200, content=b"{}"), "source_response"),
         (lambda _: httpx.Response(403), "source_status"),
