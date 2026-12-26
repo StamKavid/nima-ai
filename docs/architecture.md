@@ -9,7 +9,7 @@ the accepted direction. The owner approved the revised
 [capability map](../CAPABILITIES.md) through merged #108 and the instruction to
 continue. The first [semantic provider](specs/SPEC-semantic-layer.md) and
 [analytics consumer](specs/SPEC-market-analytics.md) scopes now feed the proposed
-[implementation plan](../tasks/plan.md) and
+[implementation plan](history/plan-2026-12.md) and
 [pipeline quality validation](pipeline-quality-validation.md), following the
 owner's continuation after the conceptual pipeline review. The bounded semantic
 provider, cited CLI readout, replay/metadata and contract boundaries are now

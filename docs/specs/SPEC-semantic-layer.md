@@ -10,7 +10,7 @@ us to continue. This specification owns the first metric's meaning; the
 [market-analytics specification](SPEC-market-analytics.md) owns its readout.
 The owner merged [#109](https://github.com/StamKavid/nima-ai/pull/109) at `70e06d6`
 on 2026-11-16 and requested continuation after the conceptual quality/pipeline
-review. Its [implementation plan](../../tasks/plan.md) subsequently delivered the first
+review. Its [implementation plan](../history/plan-2026-12.md) subsequently delivered the first
 provider/readout; the original proposal wording below describes that slice's scope.
 
 ## Objective and scope
