@@ -10,6 +10,7 @@ Use the spec itself for its current status. The entries below provide navigation
 | [SPEC-buyer-dossier-api](SPEC-buyer-dossier-api.md) | Local read-only serving for verified saved buyer cohorts (V1-10) | Delivered #260 and extended by #263 |
 | [SPEC-u3-profile-compatibility](SPEC-u3-profile-compatibility.md) | Historical U3 verification across future review-status changes | Approved; legacy draft path implemented in candidate, delivery gates pending; no metric promotion |
 | [SPEC-release-v1.0](SPEC-release-v1.0.md) | v1.0 acceptance, R1-R10 and U1-U5 | Proposed release scope |
+| [SPEC-bid-drafting](SPEC-bid-drafting.md) | Find open tenders and draft a bid file from one declaration | Draft for owner review; first slice built, independent check open |
 | [SPEC-buyer-evidence-view](SPEC-buyer-evidence-view.md) | One private buyer/cohort-to-original view (market-analytics, V1-10/11 slice) | #245 on main; #246 open/ready with owner-reported readability UAT pass; independent usefulness study remains open |
 | [SPEC-buyer-participation-insight](SPEC-buyer-participation-insight.md) | First V1-09 U3 descriptive insight; certification, fitness and evidence gates | Delivered #242; certification and broader R6 remain open |
 | [SPEC-source-ingestion](SPEC-source-ingestion.md) | KIMDIS contract ingestion | Current; full acceptance open |

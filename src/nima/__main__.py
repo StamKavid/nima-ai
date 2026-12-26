@@ -95,6 +95,7 @@ def _parser(*, comparison: bool = False) -> argparse.ArgumentParser:
         type=Path,
         help="Private list of tax numbers confirmed as companies, shown to participants",
     )
+    commands.add_parser("bids", help="Find open tenders and draft a bid file")
     commands.add_parser("insights", help="Cited descriptions over freshly verified metric reports")
     commands.add_parser("metadata", help="Query reported market metadata offline")
     commands.add_parser("dataops", help="Selected-run health and explicit validation history")
@@ -433,6 +434,10 @@ def main(argv: list[str] | None = None) -> int:
         from nima.insights.cli import run as insights_run
 
         return insights_run(arguments[1:])
+    if arguments and arguments[0] == "bids":
+        from nima.bids.cli import run as bids_run
+
+        return bids_run(arguments[1:])
     if arguments and arguments[0] == "dataops":
         from nima.dataops.cli import run as dataops_run
 

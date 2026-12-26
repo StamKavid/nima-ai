@@ -12,6 +12,7 @@ Principles: [product](../docs/PRODUCT.md), [design](../docs/DESIGN.md),
 |---|---|---|---|
 | E1 | Hand-check the [50-record sample](../docs/verification/two-source-review-sample.md) | Owner or another reviewer | Every row has an outcome and each difference is explained |
 | E2 | Run [KIMDIS for seven days in a row](../docs/sources/kimdis-refresh.md#finite-observation-pilot), on one installed version from start to finish, and keep the original archives | Owner runs, agent prepares | Seven consecutive cycles are recorded |
+| B1 | Check [bid drafting](../docs/specs/SPEC-bid-drafting.md) on tenders its rules have not seen | Agent prepares, owner or another reviewer marks | Every required document is marked and the misses are counted |
 | M1 | Settle the other two Dependabot updates, `coverage` (#254) and `markdown` (#255) | Agent, owner merges | Both are merged or closed |
 | M2 | [Protect `main`](../docs/repository-settings.md#maindev-protection-prepared-not-enforced): require the CI checks and block force pushes | Owner (needs admin access) | GitHub reports rules that apply to `main` |
 

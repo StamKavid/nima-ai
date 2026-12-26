@@ -9,6 +9,13 @@
 - Installation: unmodified `skills/`, `references/`, `docs/`, and `agents/`.
 - The upstream repository's `AGENTS.md` is not installed as project policy.
 
+## pypdfium2 and PDFium
+
+- Source: https://github.com/pypdfium2-team/pypdfium2
+- License: BSD-3-Clause or Apache-2.0 for pypdfium2; PDFium and its bundled libraries carry their
+  own permissive licences, included in the installed package.
+- Use: reads text from tender PDFs. Installed as a dependency, not copied into this repository.
+
 ## Architecture reference
 
 https://github.com/neural-maze/substack-brain-course informed the proposed use of

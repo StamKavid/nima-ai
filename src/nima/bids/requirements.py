@@ -1,0 +1,241 @@
+"""What a tender asks a bidder for, quoted from the document with its page.
+
+The rules read the standard sections of the Greek declaration template. They do not read technical
+specifications, drawings or scanned pages; the result says which parts were not found or not read.
+"""
+
+import re
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Literal
+
+from nima.bids.document import Document, TextLine, find_section, fold
+
+# submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. award: winner only.
+type Stage = Literal["submit", "hold", "award", "terms"]
+
+_PREFIX = r"(?:ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ\s*[-–]\s*)?"
+# key, Greek label, heading pattern on folded text, when its documents are due
+_SECTION_RULES: tuple[tuple[str, str, str, Stage], ...] = (
+    ("guarantee", "Εγγύηση συμμετοχής", "ΕΓΓΥΗΣΗ ΣΥΜΜΕΤΟΧΗΣ", "terms"),
+    (
+        "suitability",
+        "Καταλληλότητα άσκησης επαγγελματικής δραστηριότητας",
+        r"ΚΑΤΑΛΛΗΛ\w+ ΑΣΚΗΣΗΣ",
+        "hold",
+    ),
+    ("financial", "Οικονομική επάρκεια", r"ΟΙΚΟΝΟΜΙΚΗ ΚΑΙ ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΗ", "hold"),
+    ("technical", "Τεχνική ικανότητα", r"ΤΕΧΝΙΚΗ ΚΑΙ ΕΠΑΓΓΕΛΜΑΤΙΚΗ", "hold"),
+    ("quality", "Πρότυπα ποιότητας και περιβάλλοντος", r"ΠΡΟΤΥΠΑ ΔΙΑΣΦΑΛΙΣΗΣ", "hold"),
+    ("participation", "Δικαιολογητικά συμμετοχής", r"ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ ΣΥΜΜΕΤΟΧΗΣ", "submit"),
+    (
+        "technical_offer",
+        "Τεχνική προσφορά",
+        r"(?:ΠΕΡΙΕΧΟΜΕΝΑ ΦΑΚΕΛΟΥ\s*«?\s*)?ΤΕΧΝΙΚΗ ΠΡΟΣΦΟΡΑ",
+        "submit",
+    ),
+    (
+        "financial_offer",
+        "Οικονομική προσφορά",
+        r"ΠΕΡΙΕΧΟΜΕΝΑ ΦΑΚΕΛΟΥ\s*«?\s*ΟΙΚΟΝΟΜΙΚΗ ΠΡΟΣΦΟΡΑ",
+        "terms",
+    ),
+    ("validity", "Χρόνος ισχύος προσφορών", r"ΧΡΟΝΟΣ ΙΣΧΥΟΣ ΤΩΝ ΠΡΟΣΦΟΡΩΝ", "terms"),
+    ("proof", "Αποδεικτικά μέσα", r"ΑΠΟΔΕΙΚΤΙΚΑ ΜΕΣΑ", "award"),
+)
+SECTIONS = tuple(
+    (key, label, re.compile(_PREFIX + pattern), stage)
+    for key, label, pattern, stage in _SECTION_RULES
+)
+# Sections whose every paragraph the bidder answers.
+ANSWERED = ("suitability", "financial", "technical", "quality", "technical_offer")
+
+# key, Greek label, pattern on folded text
+DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
+    (key, label, re.compile(pattern))
+    for key, label, pattern in (
+        ("espd", "ΕΕΕΣ (ESPD)", r"\bΕΕΕΣ\b|ΕΥΡΩΠΑΙΚΟ ΕΝΙΑΙΟ ΕΓΓΡΑΦΟ"),
+        (
+            "guarantee",
+            "Εγγυητική επιστολή συμμετοχής",
+            r"ΕΓΓΥΗΣ\w+ ΣΥΜΜΕΤΟΧΗΣ|ΕΓΓΥΗΤΙΚ\w+ ΕΠΙΣΤΟΛ\w+ ΣΥΜΜΕΤΟΧΗΣ",
+        ),
+        ("declaration", "Υπεύθυνη δήλωση", r"ΥΠΕΥΘΥΝ\w+ ΔΗΛΩΣ"),
+        (
+            "compliance",
+            "Πίνακες ή φύλλα συμμόρφωσης",
+            r"(?:ΠΙΝΑΚ|ΦΥΛΛ)\w+ (?:ΤΕΧΝΙΚΗΣ )?ΣΥΜΜΟΡΦΩΣΗΣ",
+        ),
+        ("samples", "Δείγματα", r"\bΔΕΙΓΜΑΤ"),
+        ("leaflets", "Τεχνικά φυλλάδια", r"ΦΥΛΛΑΔΙ|ΡRΟSΡΕCΤUS"),
+        ("chamber", "Βεβαίωση επιμελητηρίου ή μητρώου", r"ΕΠΙΜΕΛΗΤΗΡΙ|ΕΠΑΓΓΕΛΜΑΤΙΚ\w+ ΜΗΤΡΩ"),
+        (
+            "references",
+            "Κατάλογος συναφών συμβάσεων",
+            r"ΚΑΤΑΛΟΓ\w+[^.]{0,80}(?:ΣΥΜΒΑΣ|ΕΡΓΩΝ|ΠΑΡΑΔΟΣ)",
+        ),
+        ("accounts", "Ισολογισμοί ή οικονομικές καταστάσεις", r"ΙΣΟΛΟΓΙΣΜ|ΟΙΚΟΝΟΜΙΚ\w+ ΚΑΤΑΣΤΑΣ"),
+        ("criminal_record", "Απόσπασμα ποινικού μητρώου", r"ΠΟΙΝΙΚ\w+ ΜΗΤΡΩ"),
+        ("tax_clearance", "Φορολογική ενημερότητα", r"ΦΟΡΟΛΟΓΙΚ\w+ (?:ΕΝΗΜΕΡΟΤΗΤ|ΥΠΟΧΡΕΩΣ)"),
+        ("social_clearance", "Ασφαλιστική ενημερότητα", r"ΑΣΦΑΛΙΣΤΙΚ\w+ ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ"),
+        ("company_registry", "Πιστοποιητικά ΓΕΜΗ", r"\bΓ\.?\s?Ε\.?\s?ΜΗ\b"),
+        ("ce_marking", "Σήμανση ή δήλωση CE", r"\bCΕ\b"),
+    )
+)
+_ISO = re.compile(r"ΙSΟ\s*(?:/\s*ΙΕC\s*)?(\d{4,5})")
+_EXCLUSION = re.compile(r"ΠΟΙΝΗ ΑΠΟ(?:ΚΛΕΙΣΜΟΥ|ΡΡΙΨΗΣ)|ΑΠΟΡΡΙΠΤΕΤΑΙ|ΑΠΑΡΑΔΕΚΤ")
+_NONE_REQUIRED = re.compile(r"ΔΕΝ (?:ΑΠΑΙΤ|ΖΗΤ|ΠΡΟΒΛΕΠ)\w*")
+_REQUIRED = re.compile(r"ΑΠΑΙΤ|ΠΡΕΠΕΙ|ΟΦΕΙΛ|ΥΠΟΒΑΛΛ|ΠΡΟΣΚΟΜΙΖ")
+_LEFT_EMPTY = re.compile(r"\W*ΚΕΝΟ\W*")
+_SENTENCE = re.compile(r"[.;·]\s")
+_MARKER = re.compile(
+    r"(?:[α-ωa-z]{1,4}|\d{1,2})[.)]\s|[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S|\d{1,2}(?:\.\d{1,2}){1,4}"
+)
+_EURO = re.compile(r"(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
+_EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
+_PERCENT_OF = re.compile(r"%\s*[*×Χ]\s*[\d.,]+\s*(?:€|ΕΥΡΩ)")
+_NUMBERS = "ΕΝΟΣ ΔΥΟ ΤΡΙΩΝ ΤΕΣΣΑΡΩΝ ΠΕΝΤΕ ΕΞΙ ΕΠΤΑ ΟΚΤΩ ΕΝΝΕΑ ΔΕΚΑ ΕΝΤΕΚΑ ΔΩΔΕΚΑ"
+_WORDS = {word: number for number, word in enumerate(_NUMBERS.split(), 1)}
+_PERIOD = re.compile(rf"(\d{{1,3}}|\b(?:{'|'.join(_WORDS)}))\s*\)?\s*(ΜΗΝ|ΗΜΕΡ)")
+PAST_WORK = re.compile(r"(?:ΕΚΤΕΛΕΣ|ΟΛΟΚΛΗΡΩΣ|ΥΛΟΠΟΙΗΣ)\w*[^.]{0,120}(?:ΣΥΜΒΑΣ|ΕΡΓ)")
+_STAGES: tuple[Stage, ...] = ("submit", "hold", "award")
+
+
+@dataclass(frozen=True)
+class Quote:
+    page: int
+    text: str
+
+
+@dataclass(frozen=True)
+class Requirement:
+    section: str
+    quote: Quote
+    exclusion: bool
+
+
+@dataclass(frozen=True)
+class NeededDocument:
+    key: str
+    label: str
+    stage: Stage
+    quotes: tuple[Quote, ...]
+
+
+@dataclass(frozen=True)
+class Reading:
+    pages: int
+    unread_pages: tuple[int, ...]
+    found: tuple[tuple[str, str, int], ...]  # key, section number, page
+    not_found: tuple[str, ...]
+    nothing_required: tuple[str, ...]
+    requirements: tuple[Requirement, ...]
+    documents: tuple[NeededDocument, ...]
+    guarantee_amounts: tuple[tuple[Decimal, Quote], ...]
+    guarantee_quote: Quote | None
+    validity: tuple[int, Literal["months", "days"]] | None
+    validity_quote: Quote | None
+
+
+def paragraphs(lines: tuple[TextLine, ...]) -> tuple[Quote, ...]:
+    """Join wrapped lines; start again at a list marker or after a finished sentence."""
+    result: list[Quote] = []
+    for line in lines:
+        starts = not result or _MARKER.match(line.text) or result[-1].text.endswith((".", ":", ";"))
+        if starts:
+            result.append(Quote(line.page, line.text))
+        else:
+            previous = result[-1]
+            result[-1] = Quote(previous.page, f"{previous.text} {line.text}")
+    return tuple(result)
+
+
+def _amounts(text: str) -> tuple[Decimal, ...]:
+    # "2% * 225.000 €" states the budget the guarantee is worked out from, not the guarantee.
+    folded = _PERCENT_OF.sub("", fold(text))
+    found = [*_EURO.findall(folded), *_EURO_BEFORE.findall(folded)]
+    values = (Decimal(item.replace(".", "").replace(",", ".")) for item in found)
+    return tuple(dict.fromkeys(value for value in values if value > 0))
+
+
+def documents_in(text: str) -> dict[str, str]:
+    """Key and label of every known document a passage asks for."""
+    # "Not required" cancels its own sentence, not the one after it.
+    sentences = _SENTENCE.split(fold(text))
+    asked = ". ".join(s for s in sentences if not _NONE_REQUIRED.search(s))
+    found = {key: label for key, label, pattern in DOCUMENTS if pattern.search(asked)}
+    return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in _ISO.findall(asked)}
+
+
+def _documents(
+    sections: dict[str, tuple[Stage, tuple[Quote, ...]]],
+) -> tuple[NeededDocument, ...]:
+    """Each document once, at the earliest stage it is asked for."""
+    result: dict[str, NeededDocument] = {}
+    for wanted in _STAGES:
+        found: dict[str, tuple[str, list[Quote]]] = {}
+        for stage, quotes in sections.values():
+            for quote in quotes if stage == wanted else ():
+                for key, label in documents_in(quote.text).items():
+                    found.setdefault(key, (label, []))[1].append(quote)
+        for key, (label, where) in found.items():
+            result.setdefault(key, NeededDocument(key, label, wanted, tuple(where)))
+    return tuple(result.values())
+
+
+def _nothing_required(quotes: tuple[Quote, ...]) -> bool:
+    text = fold(" ".join(quote.text for quote in quotes))
+    if _LEFT_EMPTY.fullmatch(text):
+        return True
+    without, count = _NONE_REQUIRED.subn("", text)
+    return count > 0 and _REQUIRED.search(without) is None
+
+
+def _period(quote: Quote | None) -> tuple[int, Literal["months", "days"]] | None:
+    match = _PERIOD.search(fold(quote.text)) if quote else None
+    if match is None:
+        return None
+    count = int(match[1]) if match[1].isdecimal() else _WORDS[match[1]]
+    return count, "months" if match[2] == "ΜΗΝ" else "days"
+
+
+def read_requirements(document: Document) -> Reading:
+    found: list[tuple[str, str, int]] = []
+    missing: list[str] = []
+    empty: list[str] = []
+    bodies: dict[str, tuple[Stage, tuple[Quote, ...]]] = {}
+    for key, _, pattern, stage in SECTIONS:
+        section = find_section(document, pattern)
+        if section is None or not section.lines:
+            missing.append(key)
+            continue
+        quotes = paragraphs(section.lines)
+        found.append((key, section.number, section.page))
+        if _nothing_required(quotes):
+            empty.append(key)
+        bodies[key] = (stage, quotes)
+
+    def quotes_of(key: str) -> tuple[Quote, ...]:
+        return bodies[key][1] if key in bodies else ()
+
+    guarantee = quotes_of("guarantee")
+    period = next(iter(quotes_of("validity")), None)
+    return Reading(
+        pages=document.pages,
+        unread_pages=document.unread_pages,
+        found=tuple(found),
+        not_found=tuple(missing),
+        nothing_required=tuple(empty),
+        requirements=tuple(
+            Requirement(key, quote, _EXCLUSION.search(fold(quote.text)) is not None)
+            for key in ANSWERED
+            if key not in empty
+            for quote in quotes_of(key)
+        ),
+        documents=_documents(bodies),
+        # One amount per lot is common; a percentage alone leaves this empty.
+        guarantee_amounts=tuple((value, q) for q in guarantee for value in _amounts(q.text)),
+        guarantee_quote=next(iter(guarantee), None),
+        validity=_period(period),
+        validity_quote=period,
+    )
