@@ -22,7 +22,7 @@ async def _serve() -> None:
         concurrency_limit=1,
         entrypoint_type=EntrypointType.MODULE_PATH,
     )
-    # 3.9.2 defaults to [] (clear), while its update API rejects explicit null.
+    # Prefect defaults to [] (clear), while its update API rejects explicit null.
     # Omit this public Pydantic field from the SDK's exclude_unset update payload.
     coordinator.schedules = None
     coordinator.model_fields_set.discard("schedules")

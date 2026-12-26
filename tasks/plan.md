@@ -22,7 +22,7 @@ when v1.0 is real. Principles: [product](../docs/PRODUCT.md),
 
 | Order | Step | Who | Done when |
 |---|---|---|---|
-| E0 | Dependency audit | Agent | Done: `filelock` upgraded, dated `orjson` exception in `CONSTRAINTS.md`. Exit: Prefect 3.9.9 with FastAPI 0.165, review by 2027-01-25 |
+| E0 | Dependency audit | Agent | Done: `filelock` upgraded. Prefect 3.9.9 with FastAPI 0.165.2 removed `orjson` and its audit exception |
 | E1 | Hand-check the prepared [50-record sample](../docs/verification/two-source-review-sample.md) | Owner or another reviewer | Every row has an outcome and each difference is explained |
 | E2 | Start a fresh seven-day [scheduled KIMDIS run](../docs/sources/kimdis-refresh.md#finite-observation-pilot); the earlier one is assumed to have stopped after 2026-12-04 | Owner runs, agent prepares | Seven consecutive cycles are recorded |
 | E3 | Archive delivered sections of this file and `todo.md` under `docs/history/`, keeping every open item | Agent | An agent can read all active work in a few minutes |

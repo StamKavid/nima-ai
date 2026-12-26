@@ -84,6 +84,18 @@ policies. Keep the terminal open while the services are needed. Ctrl+C stops
 the services. Run the same command after restarting WSL to reuse the existing
 state. The launcher does not add a Windows startup task or change sleep settings.
 
+### Upgrade between pilots
+
+The launcher installs whatever the checkout locks, so pulling and restarting upgrades
+the pilot. Do not do either while a pilot is running, and do not pause one to upgrade:
+a finite pilot cannot be enabled again after its first tick.
+
+Prefect 3.9.9 migrates its local database on first start, and 3.9.2 then refuses to
+start on it. Before the first start on 3.9.9, stop the launcher and keep a private copy
+of `~/.local/state/nima-pilot/prefect` (or `prefect` under `NIMA_LOCAL_PILOT_STATE`).
+Going back means restoring that copy with the older checkout. The Compose stack has the
+same limit: its `prefect_control` volume holds the server database.
+
 ### Verify the first scheduled cycle
 
 1. Before the approved tick, confirm the runner is registered, the host will
@@ -209,7 +221,7 @@ it may be missed. Retain old evidence and report those limits.
 
 ## Stack, structure and style
 
-Retain Python 3.12, Prefect 3.9.2, PostgreSQL 17, HTTPX and Psycopg; no new package
+Retain Python 3.12, Prefect 3.9.9, PostgreSQL 17, HTTPX and Psycopg; no new package
 or service. Keep pure calendar/selection logic in `nima.refresh`,
 SQL policy/cycle state in `nima.storage.refresh`, and SDK/CLI integration separate.
 Add migration `src/nima/storage/migrations/0006.sql` and focused tests alongside
