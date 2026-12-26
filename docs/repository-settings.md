@@ -43,14 +43,13 @@ dispatch (see [O3g](specs/SPEC-operating-controls.md#o3g-ci-trigger-scope-and-qu
 
 `.github/rulesets/main-dev.json` is an importable ruleset covering both branches:
 
-- Pull requests, one independent approval, stale-approval dismissal and resolved threads.
+- Pull requests with no required approval, stale-approval dismissal and resolved threads.
 - Passing `quality`, `orchestration-compose` and `source-worker-egress`, with the
   branch up to date.
 - Blocked deletion and non-fast-forward pushes; no bypass actors.
 
-The existing project policy already specified one approval. A sole author cannot
-approve their own PR; an independent reviewer is required when this rule is enabled.
-Do not silently lower that requirement to get a merge through.
+The owner lowered the approval count from one to zero on 2026-12-26, because a sole
+author cannot approve their own PR. Raise it to one when a second maintainer joins.
 
 Historical GitHub responses blocked activation while the repository was private:
 

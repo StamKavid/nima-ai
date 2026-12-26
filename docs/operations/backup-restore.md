@@ -36,6 +36,18 @@ Success requires all of the following, recorded privately:
 An incomplete check yields an incomplete drill, not a successful restore. Keep
 human/source-authority and market-usefulness validation separate.
 
+## Recovery targets
+
+The owner set these on 2026-12-26:
+
+| Target | Limit | What it asks for |
+|---|---|---|
+| Data loss (RPO) | One day | A complete backup, database and originals together, at least once a day while data is changing |
+| Downtime (RTO) | One day | A verified restore in service within a day of the failure |
+
+They are targets, not proven results. No daily backup is scheduled, and the rehearsals below did
+not measure recovery time against them. How long to keep backups is still undecided.
+
 ## Prepare a private case
 
 Record exact source/destination identity, PostgreSQL/native-tool versions, approved

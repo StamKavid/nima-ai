@@ -22,6 +22,7 @@ Next steps for the "Now" items in the [plan](plan.md). Remove a step when it is 
 
 - [ ] Add `main` to a ruleset that requires the CI checks and blocks force pushes. The active
   `protect-main` ruleset targets no branch.
-- [ ] Decide on the approval rule first: the [prepared ruleset](../docs/repository-settings.md#maindev-protection-prepared-not-enforced)
-  needs one independent approval, and a sole author cannot approve their own pull request.
+- [x] Decide on the approval rule. The owner chose no required approval on 2026-12-26, because a
+  sole author cannot approve their own pull request. The
+  [prepared ruleset](../docs/repository-settings.md#maindev-protection-prepared-not-enforced) matches.
 - [ ] Confirm that GitHub reports rules for `main`.
