@@ -25,12 +25,18 @@ a solemn declaration, the technical offer table and the price table.
 
 1. Every requirement is a quotation from the declaration with its page number.
 2. A company fact that nobody supplied stays a visible blank. Prices are always blank.
-3. The draft lists what was not read: missing sections, pages without text, technical
-   specifications, appendices and later clarifications.
+3. The draft lists what was not read: missing sections, pages without text and later
+   clarifications. Annexes are searched only for passages that ask for a paper, and technical
+   specifications are not checked.
 4. "Not found" is never shown as "not required".
 5. The output is a new private file. An existing file is never overwritten.
-6. No AI model is used. Fixed rules read the standard sections of the declaration template.
+6. No AI model is used. Fixed rules read the standard sections of the declaration templates
+   for goods and services and for works.
 7. Nothing is submitted, sent or signed.
+8. Every passage that threatens exclusion is quoted, wherever it stands. The list of rejection
+   reasons that every declaration repeats is left out.
+9. A paper asked for only in an annex is marked as such, and a person decides whether it goes in
+   with the bid or is the winner's to deliver.
 
 ## Company profile
 
@@ -80,14 +86,65 @@ as 17 guarantee amounts. All three faults are fixed and tested. A document witho
 sections now stops with `terms_not_found` and writes no draft. Only one of the five was an open
 tender, so accuracy on the tenders `find` returns is still based on very few documents.
 
+**Ten open tenders, 2026-12-26.** Chosen by a fixed random rule from 126 open tenders outside
+health published in the previous days, one per buyer. The rules were frozen first and an agent
+compared the output with the documents.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 4 | 14 of 17 |
+| The buyer's own format | 1 | 5 of 8 |
+| Works, which use another standard declaration | 3 | 0 of 9, stopped with `terms_not_found` |
+| The attached file is not the declaration (a new deadline, an EU notice) | 2 | 0 of 1, stopped with `terms_not_found` |
+
+On the four standard declarations the guarantee and the bid validity were right every time. The
+three missed documents are asked for only in the technical annex, which the rules do not read. One
+item was listed too early: samples that are due only if the buyer asks. A person has not yet checked
+the comparison.
+
+The rules were then extended to the annexes, the threats of exclusion and the works declaration. On
+the same tenders they now list 34 of the 35 documents (all but the EU notice), three of them marked
+"asked for in an annex". **That is not an accuracy score**, because the fixes came from these
+documents. The annex list also shows passages that ask for nothing or concern only the winner, so it
+needs a person.
+
+**Ten more open tenders, 2026-12-26.** The next ten from the same random list, with the rules frozen
+at that point. An agent listed the documents of each tender before it saw the output.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 5 | 20 of 35 |
+| Works, standard declaration | 3 | 4 of 9 |
+| Standard declaration with a broken text layer | 1 | 0 of 6, stopped with `terms_not_found` |
+| Call-off under a framework agreement | 1 | 0 of 9, stopped with `terms_not_found` |
+| **All** | **10** | **24 of 59** |
+
+On the five standard declarations the three basic documents (ΕΕΕΣ, declaration, guarantee) were
+found every time, 15 of 15. Of the documents each buyer adds, 5 of 20 were. No wrong guarantee
+amount or validity was shown, but two guarantee amounts were left blank although the text gives
+them. This count splits the documents a buyer adds more finely than the earlier one, so the two
+totals should not be compared directly. A person has not checked it.
+
+Faults this showed, and what was done after the score:
+
+- Two works declarations have spaces inside words, so the list of documents was not found and the
+  ΕΕΕΣ was shown as "winner only". The spaces are now closed with the document's own words, and the
+  ΕΕΕΣ and the guarantee can no longer be listed as winner only.
+- A technical annex was skipped when its title also named the budget. It is now read.
+- Text stored with an old Greek font reads as other letters. The run now stops with
+  `document_letters`; such a file still cannot be read.
+- Papers named without a usual keyword are still missed: CVs, equipment lists, training programmes.
+
+These fixes came from the same tenders, so the score above stays the last fair one.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted, on at least ten open tenders. The GreekDocBench five have now been used.
+  counted. Twenty open tenders have been compared by an agent; a person has not yet marked them.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
 
-Technical specifications, model-written text, a screen, saved tenders or alerts, clarifications,
+Checking technical specifications, model-written text, a screen, saved tenders or alerts, clarifications,
 the ΕΕΕΣ XML file, and any submission to ΕΣΗΔΗΣ. A model may read source text only after
 [SECURITY.md](../SECURITY.md) is updated and it is measured on Greek tasks.

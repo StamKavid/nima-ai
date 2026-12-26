@@ -143,6 +143,22 @@ def test_draft_quotes_the_tender_and_leaves_unknown_facts_blank(
 LOTS = "2.2.2 Εγγύηση συμμετοχής\nΑ1 10.000 € 200 €\nΑ2 20.000 € 400 €\nΑ3 30.000 € 600 €"
 
 
+def test_a_draft_shows_what_can_reject_the_bid_and_what_the_annexes_ask(
+    kimdis: Callable[[Handler], None], ask: Callable[..., tuple[int, Any]], tmp_path: Path
+) -> None:
+    (tmp_path / "company.json").write_bytes(company())
+    threat = "Επί ποινή αποκλεισμού υποβάλλεται υπεύθυνη δήλωση επίσκεψης."
+    annex = "ΠΑΡΑΡΤΗΜΑ Ι\nΠροδιαγραφές\nΝα προσκομιστεί βεβαίωση του κατασκευαστή <α>."
+    kimdis(answers(pdf((*TERMS, threat, annex))))
+    code, result = ask(*draft_args(tmp_path))
+    assert (code, result["documents"]["manufacturer"]) == (0, "prepare")
+    html = (tmp_path / "bid.html").read_text()
+    # Once in the checklist row of the declaration and once in the list of threats.
+    assert html.count(f"<q>{threat}</q>") == 2
+    assert "Αναφέρεται σε παράρτημα" in html
+    assert "βεβαίωση του κατασκευαστή &lt;α&gt;." in html
+
+
 def test_a_draft_says_what_it_could_not_read(
     kimdis: Callable[[Handler], None], ask: Callable[..., tuple[int, Any]], tmp_path: Path
 ) -> None:
