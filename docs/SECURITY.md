@@ -90,8 +90,8 @@ reads source text. Update this page before any of those ships.
 | Gap | Today | Closes when |
 |---|---|---|
 | **Supplier names for participants** (E5) | A participant sees "Supplier 1" unless the operator has confirmed the number as a company's. That check is by hand | The owner agrees a rule for recognising a company, and it is built |
-| **Branch protection** (M2) | GitHub reported no rules for `main` or `dev` on 2026-12-26, so a failing check does not block a merge | GitHub reports rules that apply to `main` |
-| **Private vulnerability reports** | GitHub's private reporting is off (checked 2026-12-26), so a reporter has to ask in public first | The owner turns it on, and the reporting section above changes to match |
-| **Recovery targets** (M3) | Restores are proven for KIMDIS and Diavgeia evidence. Acceptable data loss, downtime and retention are not decided | The targets are written down and a restore meets them |
+| **Branch protection** (M2) | The owner agreed the rules on 2026-12-26: the three CI checks and no required approval. GitHub still reported none in force for `main` that day, so a failing check does not block a merge | GitHub reports rules that apply to `main` |
+| **Private vulnerability reports** | The owner agreed to turn on GitHub's private reporting. It was still off when checked on 2026-12-26, so a reporter has to ask in public first | It is on, and the reporting section above changes to match |
+| **Recovery targets** (M3) | The [targets](operations/backup-restore.md#recovery-targets) are one day of data loss and one day of downtime. Restores are proven for KIMDIS and Diavgeia evidence, but not timed against them, and no daily backup is scheduled. Retention is not decided | A restore on the intended host meets both targets, backups run at least daily, and retention is decided |
 
 IDs refer to the [delivery plan](../tasks/plan.md).

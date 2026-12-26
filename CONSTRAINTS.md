@@ -37,8 +37,9 @@ This supersedes the original private-hosting requirement; it changes no data,
 secret-handling or quality requirement. Original source evidence and databases
 remain outside Git.
 
-Intended GitHub controls remain PR-only changes to main/dev, one independent
-approval, required checks, resolved conversations and blocked force pushes/deletions.
+Intended GitHub controls remain PR-only changes to main/dev, required checks,
+resolved conversations and blocked force pushes/deletions. The owner dropped the
+independent approval on 2026-12-26 while there is a single maintainer.
 Read-only verification on 2026-11-14 found active ruleset `protect-main` (26812073)
 with an empty branch include list and only deletion/non-fast-forward rules.
 The effective-rules endpoints for main and dev both returned empty lists. Do not
