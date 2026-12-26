@@ -22,6 +22,46 @@ _ARTICLE = re.compile(r"\s*ΑΡΘΡΟ\s+(\d{1,2})\s*[:.–-]?\s*([^\s\d.:].*)")
 _LETTERED = re.compile(r"\s*(\d{1,2})\.\s?(ΣΤ|[Α-Ε])((?:\.\d{1,2})*)\.?\s+(\S.*)")
 _LETTERS = {"Α": 1, "Β": 2, "Γ": 3, "Δ": 4, "Ε": 5, "ΣΤ": 6}
 _LEADER = re.compile(r"\.{4,}|…{2,}")
+_WORDS = re.compile(r"[^\W\d_]+")
+_SPACED = re.compile(r"[^\W\d_]+(?: [^\W\d_]+)+")
+# A final sigma is never a word, so a page full of loose ones has spaces inside its words.
+_LOOSE_SIGMA = re.compile(r"(?<!\S)ς(?!\w)")
+MIN_LOOSE_SIGMAS = 20
+# Two of these side by side are two words, even if the text also runs them together somewhere.
+_SHORT_WORDS = frozenset(
+    {
+        "Η",
+        "Ο",
+        "ΟΙ",
+        "ΤΟ",
+        "ΤΑ",
+        "ΤΗ",
+        "ΤΗΝ",
+        "ΤΗΣ",
+        "ΤΟΝ",
+        "ΤΟΥ",
+        "ΤΟΥΣ",
+        "ΤΩΝ",
+        "ΤΙΣ",
+        "ΜΕ",
+        "ΣΕ",
+        "ΝΑ",
+        "ΘΑ",
+        "ΩΣ",
+        "ΚΑΙ",
+        "ΓΙΑ",
+        "ΑΠΟ",
+        "ΚΑΤΑ",
+        "ΔΕΝ",
+        "ΠΟΥ",
+        "ΟΤΙ",
+    }
+)
+MAX_PIECES = 4
+MIN_JOINED = 4
+# Some old Greek fonts are stored as other letters, which leaves final sigmas inside words.
+_INNER_SIGMA = re.compile(r"ς(?=[^\W\d_])")
+MAX_INNER_SIGMA_SHARE = 0.05  # of all words
 
 
 def fold(text: str) -> str:
@@ -51,6 +91,38 @@ class Section:
     lines: tuple[TextLine, ...]
 
 
+def rejoin(texts: list[str]) -> list[str]:
+    """Close spaces inside words, when the document has them, using its own unbroken words."""
+    if sum(len(_LOOSE_SIGMA.findall(text)) for text in texts) < MIN_LOOSE_SIGMAS:
+        return texts
+    known = {fold(word) for text in texts for word in _WORDS.findall(text)}
+
+    def joined(match: re.Match[str]) -> str:
+        pieces, result = match[0].split(" "), []
+        while pieces:
+            for size in range(min(MAX_PIECES, len(pieces)), 1, -1):
+                word = "".join(pieces[:size])
+                if _SHORT_WORDS.issuperset(map(fold, pieces[:size])):
+                    continue
+                if (len(word) >= MIN_JOINED and fold(word) in known) or (
+                    size == 2 and pieces[1] == "ς"
+                ):
+                    break
+            else:
+                size, word = 1, pieces[0]
+            result.append(word)
+            pieces = pieces[size:]
+        return " ".join(result)
+
+    return [_SPACED.sub(joined, text) for text in texts]
+
+
+def _wrong_letters(texts: list[str]) -> bool:
+    words = sum(len(_WORDS.findall(text)) for text in texts)
+    inner = sum(len(_INNER_SIGMA.findall(text)) for text in texts)
+    return inner > words * MAX_INNER_SIGMA_SHARE
+
+
 def from_pages(texts: list[str]) -> Document:
     """Drop headers and footers: lines that repeat, page numbers aside, on most pages."""
     split = [[line.strip() for line in text.splitlines() if line.strip()] for text in texts]
@@ -78,7 +150,10 @@ def read_pdf(body: bytes) -> Document:
     except pdfium.PdfiumError:
         raise BidError("document_unreadable") from None
     # PDFium marks a hyphen at the end of a line with U+0002.
-    return from_pages([text.replace("\x00", "").replace("\x02", "-") for text in texts])
+    texts = [text.replace("\x00", "").replace("\x02", "-") for text in texts]
+    if _wrong_letters(texts):
+        raise BidError("document_letters")
+    return from_pages(rejoin(texts))
 
 
 def _heading(text: str) -> tuple[tuple[int, ...], str] | None:

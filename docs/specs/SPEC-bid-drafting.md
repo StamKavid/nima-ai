@@ -125,13 +125,17 @@ amount or validity was shown, but two guarantee amounts were left blank although
 them. This count splits the documents a buyer adds more finely than the earlier one, so the two
 totals should not be compared directly. A person has not checked it.
 
-Known faults, not fixed yet:
+Faults this showed, and what was done after the score:
 
-- Two works declarations have spaces inside words, so the list of documents was not found. In both
-  the ΕΕΕΣ was then shown as "winner only", which is wrong and could mislead a bidder.
-- A technical annex is skipped when its title also names the budget.
-- Text stored with an old Greek font reads as other letters, and nothing says why it failed.
-- Papers named without a usual keyword are missed: CVs, equipment lists, training programmes.
+- Two works declarations have spaces inside words, so the list of documents was not found and the
+  ΕΕΕΣ was shown as "winner only". The spaces are now closed with the document's own words, and the
+  ΕΕΕΣ and the guarantee can no longer be listed as winner only.
+- A technical annex was skipped when its title also named the budget. It is now read.
+- Text stored with an old Greek font reads as other letters. The run now stops with
+  `document_letters`; such a file still cannot be read.
+- Papers named without a usual keyword are still missed: CVs, equipment lists, training programmes.
+
+These fixes came from the same tenders, so the score above stays the last fair one.
 
 ## Done when
 

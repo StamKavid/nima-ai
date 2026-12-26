@@ -34,7 +34,7 @@ _SECTION_RULES: tuple[tuple[str, str, str, Stage], ...] = (
     (
         "participation",
         "Δικαιολογητικά συμμετοχής",
-        r"(?:Ο ΗΛΕΚΤΡΟΝΙΚΟΣ ΥΠΟΦΑΚΕΛΟΣ\s*«\s*)?ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ ΣΥΜΜΕΤΟΧΗΣ",
+        r"(?:Ο ΗΛΕΚΤΡΟΝΙΚΟΣ ΥΠΟΦΑ ?ΚΕΛΟΣ\s*«\s*)?ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ ΣΥΜΜΕΤΟΧΗΣ",
         "submit",
     ),
     (
@@ -46,7 +46,7 @@ _SECTION_RULES: tuple[tuple[str, str, str, Stage], ...] = (
     (
         "financial_offer",
         "Οικονομική προσφορά",
-        r"(?:ΠΕΡΙΕΧΟΜΕΝΑ ΦΑΚΕΛΟΥ|Ο ΗΛΕΚΤΡΟΝΙΚΟΣ ΥΠΟΦΑΚΕΛΟΣ)\s*«?\s*ΟΙΚΟΝΟΜΙΚΗ ΠΡΟΣΦΟΡΑ",
+        r"(?:ΠΕΡΙΕΧΟΜΕΝΑ ΦΑΚΕΛΟΥ|Ο ΗΛΕΚΤΡΟΝΙΚΟΣ ΥΠΟΦΑ ?ΚΕΛΟΣ)\s*«?\s*ΟΙΚΟΝΟΜΙΚΗ ΠΡΟΣΦΟΡΑ",
         "terms",
     ),
     ("validity", "Χρόνος ισχύος προσφορών", r"ΧΡΟΝΟΣ ΙΣΧΥΟΣ (?:ΤΩΝ )?ΠΡΟΣΦΟΡΩΝ", "terms"),
@@ -117,6 +117,8 @@ _ISO = re.compile(
     r"ΙSΟ\s*(?:/\s*ΙΕC\s*)?(\d{4,5}(?:-\d+)?(?::\d{4})?(?:\s*(?:,|ΚΑΙ)\s*\d{4,5}(?:-\d+)?:\d{4})*)"
 )
 _STANDARD = re.compile(r"(?<![:\d-])\d{4,5}")
+# These always go in with the bid, wherever the text mentions them.
+_WITH_BID = frozenset({"espd", "guarantee"})
 MAX_LISTED = 8  # list items quoted after a passage that ends with a colon
 MAX_AMOUNTS = 4  # more than this in the guarantee section is a table of lots
 _EXCLUSION = re.compile(r"ΠΟΙΝΗ ΑΠΟ(?:ΚΛΕΙΣΜΟΥ|ΡΡΙΨΗΣ)|ΑΠΟΡΡΙΠΤΕΤΑΙ|ΑΠΑΡΑΔΕΚΤ")
@@ -237,8 +239,9 @@ def _documents(
                     found.setdefault(key, (label, []))[1].append(quote)
         for key, (label, where) in found.items():
             quotes = tuple(dict.fromkeys(where))
-            result.setdefault(key, NeededDocument(key, label, wanted, quotes))
-    return tuple(result.values())
+            stage = "submit" if key in _WITH_BID else wanted
+            result.setdefault(key, NeededDocument(key, label, stage, quotes))
+    return tuple(sorted(result.values(), key=lambda needed: _STAGES.index(needed.stage)))
 
 
 def _guarantee_amounts(
@@ -322,6 +325,10 @@ def read_requirements(document: Document) -> Reading:
     # An annex can repeat a section heading, so the last of the bidding terms says where they end.
     terms_end = max((page for key, _, page in found if key in _TERMS), default=0)
     annex = _annex_quotes(document, terms_end) if terms_end else ()
+    if "participation" in missing:
+        # The list of documents was not found, but its own section still asks for the guarantee.
+        asked = tuple(quote for quote in guarantee if "guarantee" in documents_in(quote.text))
+        bodies["guarantee_terms"] = ("submit", asked[:1])
     bodies["exclusions"] = ("submit", tuple(everything[n] for n in threats))
     bodies["annex"] = ("annex", annex)
     return Reading(

@@ -15,6 +15,8 @@ _FORMS = re.compile(
     r"\bΕΕΕΣ\b|ΕΥΡΩΠΑΙΚΟ ΕΝΙΑΙΟ|ΕΓΓΥΗΤΙΚ|ΕΓΓΥΗΣΗΣ|ΣΧΕΔΙΟ|ΣΥΜΦΩΝΗΤΙΚΟ|ΠΡΟΣΩΠΙΚΩΝ ΔΕΔΟΜΕΝΩΝ"
     r"|ΦΥΣΙΚΩΝ ΠΡΟΣΩΠΩΝ|ΑΚΕΡΑΙΟΤΗΤΑΣ|ΟΙΚΟΝΟΜΙΚΗΣ ΠΡΟΣΦΟΡΑΣ|ΠΡΟΥΠΟΛΟΓΙΣΜΟΣ"
 )
+# An annex that also holds the specifications is read whatever else its title names.
+_SPECIFICATIONS = re.compile(r"ΤΕΧΝΙΚ\w+ (?:ΠΡΟΔΙΑΓΡΑΦ|ΕΚΘΕΣ|ΠΕΡΙΓΡΑΦ)")
 # The ΕΕΕΣ form is often attached without an annex title of its own.
 _ESPD_FORM = re.compile(r"ΕΥΡΩΠΑΙΚΟ ΕΝΙΑΙΟ ΕΓΓΡΑΦΟ ΣΥΜΒΑΣΗΣ|ΜΕΡΟΣ Ι: ΠΛΗΡΟΦΟΡΙΕΣ")
 _DECLARATION_FORM = re.compile(r"ΥΠΕΥΘΥΝ\w*(?:/\w+)? ΔΗΛΩΣ|\bΥ\.\s?Δ\.")
@@ -64,7 +66,11 @@ def annex_blocks(document: Document, after_page: int) -> tuple[tuple[TextLine, .
             # A long title wraps, so its next line helps to say which annex this is.
             following = document.lines[number + 1 : number + 2]
             title = fold(" ".join(part.text for part in (line, *following)))
-            reading = _FORMS.search(title) is None or _DECLARATION_FORM.search(folded) is not None
+            reading = (
+                _FORMS.search(title) is None
+                or _DECLARATION_FORM.search(folded) is not None
+                or _SPECIFICATIONS.search(folded) is not None
+            )
             if reading:
                 blocks.append([])
         elif _ESPD_FORM.match(folded):
