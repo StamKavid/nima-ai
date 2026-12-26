@@ -25,8 +25,8 @@ No live source call, GEMI key, hosted model or empirical accuracy claim is neede
 The approved scope includes append-only identity tables, an explicit migration,
 a local decision-write command and a read-only private snapshot command. These
 are implemented; the specification itself executes no database/admin action.
-The approved sequence remains in [tasks/plan.md](../../tasks/plan.md) and
-[tasks/todo.md](../../tasks/todo.md); RI10/RI11 finish documentation/reconciliation.
+The approved sequence remains in [the archived plan](../history/plan-delivered.md) and
+[tasks](../history/todo-delivered.md); RI10/RI11 finish documentation/reconciliation.
 
 ## Review unit and stable identifiers
 

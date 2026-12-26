@@ -359,7 +359,8 @@ checks → pull request → review → merge → staged release.
 
 Read [AGENTS.md](AGENTS.md), [CONSTRAINTS.md](CONSTRAINTS.md), and
 [CONTRIBUTING.md](CONTRIBUTING.md). The capability map is in
-[CAPABILITIES.md](CAPABILITIES.md); task state lives in [tasks/todo.md](tasks/todo.md).
+[CAPABILITIES.md](CAPABILITIES.md); live work is in
+[tasks/plan.md](tasks/plan.md).
 
 The remote is [StamKavid/nima-ai](https://github.com/StamKavid/nima-ai).
 Preserve private visibility. A draft PR is a review checkpoint, not authorization

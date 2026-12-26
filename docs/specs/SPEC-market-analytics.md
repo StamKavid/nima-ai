@@ -10,7 +10,7 @@ contract in [SPEC-semantic-layer.md](SPEC-semantic-layer.md); that module owns
 metric meaning. These two narrow specifications form one data-to-readout slice.
 The owner merged [#109](https://github.com/StamKavid/nima-ai/pull/109) at `70e06d6`
 on 2026-11-16 and requested continuation. The subsequent
-[implementation plan](../../tasks/plan.md) subsequently delivered this bounded readout.
+[implementation plan](../history/plan-2026-12.md) subsequently delivered this bounded readout.
 Original proposal wording below describes its scope, not current delivery state.
 
 ## Objective and scope

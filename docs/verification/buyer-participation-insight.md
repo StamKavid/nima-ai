@@ -3,7 +3,7 @@
 Date: 2026-11-28. The implementation is delivered in #242 on main `0c03404`,
 with the identical reviewed `6bb7e14` tree, for the approved
 [I1–I3 contract](../specs/SPEC-buyer-participation-insight.md) and
-[BI1–BI4 plan](../../tasks/plan.md).
+[BI1–BI4 plan](../history/plan-2026-12.md).
 
 ## Result and scope
 

@@ -8,7 +8,7 @@ migrate/project/repair SQL, contact GEMI or recover missing originals from a sit
 The [metric contract](../semantics/participation.md) defines counts and exclusions.
 The owner-approved [consumer scope](../specs/SPEC-market-analytics.md) defines bounds.
 Delivery evidence and the current review checkpoint are in
-[tasks](../../tasks/todo.md). This runbook does not establish real-market coverage
+[tasks](../history/todo-2026-12.md). This runbook does not establish real-market coverage
 or an observed analyst-task benefit; that pilot remains separate.
 
 ## Prerequisites

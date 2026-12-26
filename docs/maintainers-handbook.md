@@ -152,7 +152,7 @@ roadmap card and after every merged series.
 | Licence stored as the publisher's own string | KIMDIS bytes must not change | Evidence export needs comparable licences |
 | GEMI has its own transport and manifest | Separate flow, tracked in the dependency baseline | GEMI moves onto the protocol |
 | `CONNECTOR_VERSION` duplicated in `ingestion/config.py` and `sources/kimdis.py` | A test pins them equal; removing one touches the baseline | The next change that edits either |
-| Delivered history was archived under `docs/history/` on 2026-11-20 | `tasks/plan.md`, `tasks/todo.md` and `docs/progress.md` now hold only active work | At each milestone exit, archive sections with no open item (see `docs/history/README.md`) |
+| Delivered history was archived under `docs/history/` on 2026-11-20 and 2026-12-26 | `tasks/plan.md` and `tasks/todo.md` now hold only live and parked work | At each milestone exit, archive sections with no open item (see `docs/history/README.md`) |
 | ~29 remote branches, many merged or stale | Deleting is outward-facing | Owner says "delete" (list first) |
 | `quality` CI job creeping toward its 20 min timeout | Parallel tests are a CI change needing a go-ahead | A run exceeds ~18 min |
 | Local Postgres 16 plus an uncommitted version shim | Environment only | Never commit the shim; rely on hosted 17 |
@@ -164,7 +164,8 @@ roadmap card and after every merged series.
 - Run the Diavgeia link census on the pilot database and share the JSON
   (`NIMA_DATABASE_URL="<read-only>" uv run python -m scripts.diavgeia_link_census --top 20`).
   I cannot: there is no pilot DB in the agent environment.
-- Apply migration 0013 to the pilot DB; run the off-host restore rehearsal.
+- Confirm that migration 0013 is on the pilot DB. The off-host restore rehearsals were done on
+  2026-12-04 ([record](operations/backup-restore.md#mac-off-host-rehearsal)).
 - Enable branch protection; delete stale remote branches (including `feature/diavgeia-link-census`).
 - Copy the original Diavgeia and prior-art pages (hashes in the dossier) to the private evidence
   archive; the agent scratchpad is ephemeral.

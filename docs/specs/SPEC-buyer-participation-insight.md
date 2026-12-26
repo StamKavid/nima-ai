@@ -3,7 +3,7 @@
 Status: **I1–I3 approved by the owner on 2026-11-28**. Module:
 `buyer-participation-insight`; first bounded V1-09 / R6 contract. #240 is merged
 at `15ae224`, with the identical reviewed `55e4c32` tree. The
-[implementation plan](../../tasks/plan.md) was approved by the owner's instruction
+[implementation plan](../history/plan-2026-12.md) was approved by the owner's instruction
 to begin implementation on 2026-11-28. BI1–BI4 are delivered in #242 at `0c03404`,
 with the identical reviewed `6bb7e14` tree;
 [verification](../verification/buyer-participation-insight.md) records actual

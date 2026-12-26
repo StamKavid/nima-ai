@@ -12,7 +12,7 @@ implementation are not approved by that map review alone. The first
 [semantic provider](../specs/SPEC-semantic-layer.md) and
 [analytics consumer](../specs/SPEC-market-analytics.md) scopes have advanced into
 planning after the owner's subsequent conceptual quality/pipeline review and
-instruction to continue. See the current [plan](../../tasks/plan.md) and
+instruction to continue. See the [plan at the time](../history/plan-2026-12.md) and
 [validation contract](../pipeline-quality-validation.md); implementation is pending.
 
 ## Date

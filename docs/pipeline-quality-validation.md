@@ -8,7 +8,7 @@ The isolated comparison is now executed: see the
 [measured report](history/experiments/pipeline-dbt.md) for versions, quality failures,
 license/security evidence, timings and the recommendation to defer adoption.
 This document retains the architecture/acceptance contract; current delivery is
-tracked in the [plan](../tasks/plan.md) and [tasks](../tasks/todo.md). No source is activated.
+tracked in the [plan](history/plan-2026-12.md) and [tasks](history/todo-2026-12.md). No source is activated.
 
 ## Architecture and ownership
 

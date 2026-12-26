@@ -92,7 +92,7 @@ Start with this one metric and an evidence-linked readout. Current module scopes
 The semantic layer is versioned code/SQL definitions plus a small glossary, not
 an ontology generator, LLM dependency or separate metrics server. The two specifications share one
 data-to-readout proof. After the conceptual quality/pipeline review, the owner
-approved the [implementation plan](tasks/plan.md) through merged #110 and the
+approved the [implementation plan](docs/history/plan-2026-12.md) through merged #110 and the
 [validation contract](docs/pipeline-quality-validation.md). Real-data
 reconciliation and an observed analyst task remain explicit product gates. No
 product success is inferred from synthetic tests or PR counts.
@@ -124,7 +124,7 @@ task observation remain pending; no verified legal-company result or measured
 usefulness is claimed. Source-derived results and credentials remain outside Git.
 The capture's allowance is exhausted; no source schedule or paused egress work starts.
 The definition remains draft; owner approval of code does not
-silently certify a metric. See [tasks](tasks/todo.md) and the PRs for local versus
+silently certify a metric. See [tasks](docs/history/todo-2026-12.md) and the PRs for local versus
 exact-head hosted evidence. No full semantic platform, live source-current view,
 field-level lineage, financial concentration or product validation is claimed.
 
