@@ -223,10 +223,35 @@ bid, and nothing was lost. Three of the eleven are in the tender the owner check
 documents are now listed. **That is not an accuracy score**, because the rule was written from these
 files.
 
+**Ten goods and services tenders, 2026-12-27, third set.** The next ten goods and services tenders
+from the same random list, leaving out works, studies and health. The rules were frozen after the fix
+above. An agent listed the documents of each tender before it saw the output.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 9 | 47 of 78 |
+| EU notice form, without the terms | 1 | 0 of 2, every section reported as not found |
+| **All** | **10** | **47 of 80** |
+
+**59%, against 24 of 51 (47%) on the six goods and services declarations of the first set.** The
+tenders differ, so part of the change can be chance. In the nine declarations:
+
+- The basic documents were found every time, 26 of 26. One tender asks for no guarantee, and none was
+  listed.
+- Of the documents a buyer adds, 21 of 52 were found.
+- Every bid validity was right. No wrong guarantee amount was shown, and one was left blank because
+  its section was not found.
+- Five missed documents are shown for a later stage, although the tender wants them with the bid.
+- Two documents that nobody asks for are listed: samples and a certificate, each from a passage about
+  something else.
+
+A document counts only when it has its own entry. Five of the missed ones can be read inside the
+quote of another document. No person has checked these ten lists.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Forty open tenders have been compared by an agent; a person has checked the list of one.
+  counted. Fifty open tenders have been compared by an agent; a person has checked the list of one.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
