@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Literal
 
 from nima.bids.company import Company
+from nima.bids.filed import FILED_KEYS
 from nima.bids.items import ITEM_KEYS
 from nima.bids.requirements import Reading
 from nima.sources.kimdis_notices import Notice
@@ -15,9 +16,13 @@ type State = Literal["ready", "expires", "missing", "prepare"]
 # A summary (Προκήρυξη) repeats its declaration and has no terms to answer.
 SUMMARY = "Προκήρυξη"
 # Written afresh for every bid, so never "missing".
-PER_BID = frozenset(
-    {"espd", "guarantee", "declaration", "compliance", "samples", "manufacturer", "certificate"}
-) | (ITEM_KEYS - {"permit"})
+PER_BID = (
+    frozenset(
+        {"espd", "guarantee", "declaration", "compliance", "samples", "manufacturer", "certificate"}
+    )
+    | FILED_KEYS
+    | (ITEM_KEYS - {"permit"})
+)
 
 
 @dataclass(frozen=True)

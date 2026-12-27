@@ -6,6 +6,7 @@ read drawings or scanned pages; the result says which parts were not found or no
 """
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from itertools import takewhile
@@ -13,11 +14,23 @@ from typing import Literal
 
 from nima.bids.annexes import annex_blocks, asks_for_paper, declaration_form, threatens_exclusion
 from nima.bids.document import Document, TextLine, find_section, fold
+from nima.bids.filed import (
+    demands,
+    introduces_filed_list,
+    introduces_list,
+    named_in_demand,
+    named_in_list,
+    paragraph_referred_to,
+    without_promise,
+)
 from nima.bids.items import paper_opening
 from nima.bids.timing import lists_bidder_papers, paragraphs_due_with_bid
 
 # submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
 # an annex, so a person says when. award: winner only.
+# list: each item names a paper, so its opening words can say which. demand: one sentence that wants
+# a paper filed with the bid.
+type Form = Literal["text", "list", "demand"]
 type Stage = Literal["submit", "hold", "annex", "award", "terms"]
 
 _PREFIX = r"(?:ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ\s*[-–]\s*)?"
@@ -58,6 +71,7 @@ SECTIONS = tuple(
     (key, label, re.compile(_PREFIX + pattern), stage)
     for key, label, pattern, stage in _SECTION_RULES
 )
+_AWARD_CRITERIA = re.compile(r"ΚΡΙΤΗΡΙ\w+ ΑΝΑΘΕΣΗΣ")
 LISTS = ("participation", "technical_offer")  # sections that list the papers of the bid
 # Sections whose every paragraph the bidder answers.
 ANSWERED = ("suitability", "financial", "technical", "quality", "technical_offer")
@@ -90,7 +104,7 @@ DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
         (
             "references",
             "Κατάλογος συναφών συμβάσεων",
-            r"ΚΑΤΑΛΟΓ\w+[^.]{0,120}(?:ΣΥΜΒΑΣ|ΕΡΓΩΝ|ΠΑΡΑΔΟΣ)",
+            r"ΚΑΤΑΛΟΓ\w+[^.]{0,120}(?:ΣΥΜΒΑΣ|ΕΡΓΩΝ|ΠΑΡΑΔΟΣ|ΠΕΛΑΤ)",
         ),
         ("accounts", "Ισολογισμοί ή οικονομικές καταστάσεις", r"ΙΣΟΛΟΓΙΣΜ|ΟΙΚΟΝΟΜΙΚ\w+ ΚΑΤΑΣΤΑΣ"),
         ("criminal_record", "Απόσπασμα ποινικού μητρώου", r"ΠΟΙΝΙΚ\w+ ΜΗΤΡΩ"),
@@ -184,7 +198,7 @@ class Asked:
     stage: Stage
     quotes: tuple[Quote, ...]
     timing: Quote | None = None
-    listed: bool = False  # a list of papers, so an item can name one by its opening words
+    form: Form = "text"
 
 
 @dataclass(frozen=True)
@@ -239,10 +253,17 @@ def documents_in(text: str) -> dict[str, str]:
     return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in numbers}
 
 
-def _named(text: str, stage: Stage, listed: bool) -> dict[str, str]:
+def _named(text: str, stage: Stage, form: Form) -> dict[str, str]:
+    if form == "demand":
+        text = without_promise(text)
     named = documents_in(text)
-    if stage != "annex":
-        return named | paper_opening(text, named) if listed else named
+    if form == "list":
+        named |= named_in_list(text)
+        return named | paper_opening(text, named)
+    if form == "demand":
+        named |= named_in_demand(text)
+    elif stage != "annex":
+        return named
     if "ΠΙΣΤΟΠΟΙ" not in fold(text):
         # A specification names the standard a product follows, which is not a paper to submit.
         named = {key: label for key, label in named.items() if not key.startswith("iso_")}
@@ -258,10 +279,11 @@ def _documents(asked: tuple[Asked, ...]) -> tuple[NeededDocument, ...]:
     for wanted in _STAGES:
         found: dict[str, tuple[str, Quote | None, list[Quote]]] = {}
         # Passages that set their own stage come first, so they need no other passage to show why.
-        passages = sorted(asked, key=lambda item: item.timing is not None)
+        # A single sentence only backs up what a section or a list already says.
+        passages = sorted(asked, key=lambda item: (item.form == "demand", item.timing is not None))
         for item in passages:
             for quote in item.quotes if item.stage == wanted else ():
-                for key, label in _named(quote.text, item.stage, item.listed).items():
+                for key, label in _named(quote.text, item.stage, item.form).items():
                     found.setdefault(key, (label, item.timing, []))[2].append(quote)
         for key, (label, timing, where) in found.items():
             quotes = tuple(dict.fromkeys(where))
@@ -327,18 +349,26 @@ def _listed(following: tuple[Quote, ...]) -> tuple[Quote, ...]:
     return tuple(items)
 
 
-def _annex_lists(document: Document, after_page: int) -> tuple[Asked, ...]:
-    """Lists in the annexes of the papers that bidders submit."""
-    result = []
-    for block in annex_blocks(document, after_page):
-        quotes = paragraphs(block)
-        for position, quote in enumerate(quotes):
-            if not lists_bidder_papers(quote.text):
-                continue
-            items = _listed(quotes[position + 1 :])
-            if items:
-                result.append(Asked("submit", items, quote))
-    return tuple(result)
+def _lists(quotes: tuple[Quote, ...], introduces: Callable[[str], bool]) -> tuple[Asked, ...]:
+    """The lists of papers to file with the bid, each after a passage that says so."""
+    found = (
+        (quote, _listed(quotes[n + 1 :]))
+        for n, quote in enumerate(quotes)
+        if introduces(quote.text)
+    )
+    return tuple(Asked("submit", items, quote, "list") for quote, items in found if items)
+
+
+def _filed_with_bid(document: Document, everything: tuple[Quote, ...], after: int) -> list[Asked]:
+    """What single sentences and lists outside the standard sections want filed with the bid."""
+    sentences = tuple(Quote(q.page, text) for q in everything for text in demands(q.text))
+    asked = [Asked("submit", sentences, form="demand"), *_lists(everything, introduces_filed_list)]
+    if criteria := find_section(document, _AWARD_CRITERIA):
+        asked += _lists(paragraphs(criteria.lines), introduces_list)
+    if after:
+        for block in annex_blocks(document, after):
+            asked += _lists(paragraphs(block), lists_bidder_papers)
+    return asked
 
 
 def _due_with_bid(proof: tuple[Quote, ...]) -> dict[str, Quote]:
@@ -401,13 +431,22 @@ def read_requirements(document: Document) -> Reading:
     bodies["annex"] = ("annex", annex)
     due = _due_with_bid(quotes_of("proof"))
     numbers = {key: number for key, number, _ in found}
-    asked = [Asked(stage, quotes, listed=key in LISTS) for key, (stage, quotes) in bodies.items()]
+    asked = [
+        Asked(stage, quotes, form="list" if key in LISTS else "text")
+        for key, (stage, quotes) in bodies.items()
+    ]
     asked += [
         Asked("submit", quotes, due[numbers[key]])
         for key, (stage, quotes) in bodies.items()
         if stage == "hold" and numbers[key] in due
     ]
-    asked += _annex_lists(document, terms_end) if terms_end else ()
+    referred = {paragraph_referred_to(quote.text): quote for quote in quotes_of("participation")}
+    asked += [
+        Asked("submit", quotes, referred[numbers[key]], "list")
+        for key, (stage, quotes) in bodies.items()
+        if stage == "hold" and numbers[key] in referred
+    ]
+    asked += _filed_with_bid(document, everything, terms_end)
     return Reading(
         pages=document.pages,
         unread_pages=document.unread_pages,

@@ -22,10 +22,10 @@ _MARKER = r"\s*(?:\(?(?:[Α-Ω]{1,4}|\d{1,2})[.)]|[•▪●➢✓\-–\u00ad\uf
 # After one of these the word is not what the item is: "α) περίληψη της έκθεσης", "ότι η αίτηση".
 _NOT_THE_PAPER = r"(?!(?:ΟΤΙ|ΝΑ|ΜΕ|ΣΕ|ΑΠΟ|ΓΙΑ|ΣΥΜΦΩΝΑ|ΤΗΣ|ΤΟΥ|ΤΩΝ)\b)"
 _OPENING = re.compile(
-    rf"{_MARKER}(?:{_NOT_THE_PAPER}[Α-Ω]+\s+){{0,4}}?"
+    rf"{_MARKER}(?:ΝΑ (?:ΚΑΤΑΤΕΘ|ΠΡΟΣΚΟΜΙΣΤ|ΥΠΟΒΛΗΘ)\w+ )?(?:{_NOT_THE_PAPER}[Α-Ω]+\s+){{0,4}}?"
     rf"(?:{'|'.join(f'(?P<{key}>{word})' for key, _, word in _KINDS)})"
 )
-_LABELS = {key: label for key, label, _ in _KINDS}
+KIND_LABELS = {key: label for key, label, _ in _KINDS}
 # A table of these is already named by its own rule.
 _NAMED_TABLES = frozenset({"compliance", "references"})
 
@@ -38,4 +38,4 @@ def paper_opening(text: str, named: dict[str, str]) -> dict[str, str]:
     key = match.lastgroup
     if key == "table" and named.keys() & _NAMED_TABLES:
         return {}
-    return {key: _LABELS[key]}
+    return {key: KIND_LABELS[key]}
