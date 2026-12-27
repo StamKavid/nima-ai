@@ -208,16 +208,25 @@ On the 56 tender files read so far, four changed: these three, and one from an e
 guarantee amount had been left blank for the same reason. **That is not an accuracy score**, and the
 23 of 31 does not move, because it counts documents to submit. Faults still open:
 
-- A compliance table with no title, an application letter, a manufacturer's certificate and a
-  technical description are not listed.
+- A compliance table with no title is not listed.
 - A short summary of a declaration gives no guarantee, although the text states it.
 
-A person has not checked it.
+The owner checked the list of documents of one of the ten tenders against its two pages of contents
+and found it right. A person has not checked the other nine.
+
+**Then fixed: papers without a usual name.** In the two sections that list the papers of the bid, an
+item is now listed when it opens with a kind of paper: an application, an attestation, a description,
+a report, a permit or a table. Every item of such a kind is quoted, because each is a paper of its
+own. The other items stay out: most of them are statements or headings, not papers. On the 56 tender
+files read so far, six changed. They list eleven more kinds of paper, all of them asked for with the
+bid, and nothing was lost. Three of the eleven are in the tender the owner checked, where all eight
+documents are now listed. **That is not an accuracy score**, because the rule was written from these
+files.
 
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Forty open tenders have been compared by an agent; a person has not yet marked them.
+  counted. Forty open tenders have been compared by an agent; a person has checked the list of one.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice

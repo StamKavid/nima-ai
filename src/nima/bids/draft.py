@@ -13,6 +13,7 @@ from nima.bids.annexes import threatens_exclusion
 from nima.bids.company import Company
 from nima.bids.document import fold
 from nima.bids.fetch import Tender
+from nima.bids.items import ITEM_KEYS
 from nima.bids.match import Check
 from nima.bids.requirements import PAST_WORK, SECTIONS, Quote, Reading, Requirement, documents_in
 
@@ -109,9 +110,13 @@ def _checklist(reading: Reading, checks: tuple[Check, ...]) -> str:
         held = f"<br>{_t(check.held)}" if check.held else ""
         until = f", έως {check.valid_until:%d/%m/%Y}" if check.valid_until else ""
         timing = f"<br>{_quote(needed.timing)}" if needed.timing else ""
-        # A person must see every condition that can reject the bid, not only the first mention.
+        # A person must see every condition that can reject the bid, not only the first mention, and
+        # every item of a kind such as "Περιγραφή", because each one is a paper of its own.
         first, *others = needed.quotes
-        shown = [first, *(quote for quote in others if threatens_exclusion(quote.text))]
+        shown = [
+            first,
+            *(q for q in others if needed.key in ITEM_KEYS or threatens_exclusion(q.text)),
+        ]
         more = len(needed.quotes) - len(shown)
         rows.append(
             f'<tr class="{check.state}"><td>{_t(needed.label)}</td>'

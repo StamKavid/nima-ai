@@ -13,6 +13,7 @@ from typing import Literal
 
 from nima.bids.annexes import annex_blocks, asks_for_paper, declaration_form, threatens_exclusion
 from nima.bids.document import Document, TextLine, find_section, fold
+from nima.bids.items import paper_opening
 from nima.bids.timing import lists_bidder_papers, paragraphs_due_with_bid
 
 # submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
@@ -57,6 +58,7 @@ SECTIONS = tuple(
     (key, label, re.compile(_PREFIX + pattern), stage)
     for key, label, pattern, stage in _SECTION_RULES
 )
+LISTS = ("participation", "technical_offer")  # sections that list the papers of the bid
 # Sections whose every paragraph the bidder answers.
 ANSWERED = ("suitability", "financial", "technical", "quality", "technical_offer")
 
@@ -177,6 +179,7 @@ class Asked:
     stage: Stage
     quotes: tuple[Quote, ...]
     timing: Quote | None = None
+    listed: bool = False  # a list of papers, so an item can name one by its opening words
 
 
 @dataclass(frozen=True)
@@ -231,10 +234,10 @@ def documents_in(text: str) -> dict[str, str]:
     return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in numbers}
 
 
-def _named(text: str, stage: Stage) -> dict[str, str]:
+def _named(text: str, stage: Stage, listed: bool) -> dict[str, str]:
     named = documents_in(text)
     if stage != "annex":
-        return named
+        return named | paper_opening(text, named) if listed else named
     if "ΠΙΣΤΟΠΟΙ" not in fold(text):
         # A specification names the standard a product follows, which is not a paper to submit.
         named = {key: label for key, label in named.items() if not key.startswith("iso_")}
@@ -253,7 +256,7 @@ def _documents(asked: tuple[Asked, ...]) -> tuple[NeededDocument, ...]:
         passages = sorted(asked, key=lambda item: item.timing is not None)
         for item in passages:
             for quote in item.quotes if item.stage == wanted else ():
-                for key, label in _named(quote.text, item.stage).items():
+                for key, label in _named(quote.text, item.stage, item.listed).items():
                     found.setdefault(key, (label, item.timing, []))[2].append(quote)
         for key, (label, timing, where) in found.items():
             quotes = tuple(dict.fromkeys(where))
@@ -377,7 +380,7 @@ def read_requirements(document: Document) -> Reading:
     bodies["annex"] = ("annex", annex)
     due = _due_with_bid(quotes_of("proof"))
     numbers = {key: number for key, number, _ in found}
-    asked = [Asked(stage, quotes) for stage, quotes in bodies.values()]
+    asked = [Asked(stage, quotes, listed=key in LISTS) for key, (stage, quotes) in bodies.items()]
     asked += [
         Asked("submit", quotes, due[numbers[key]])
         for key, (stage, quotes) in bodies.items()
