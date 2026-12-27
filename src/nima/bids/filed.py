@@ -22,7 +22,7 @@ _IN_LISTS: Rules = tuple(
         (
             "performance",
             "Βεβαιώσεις καλής εκτέλεσης",
-            r"(?:ΒΕΒΑΙΩΣ|ΠΙΣΤΟΠΟΙΗΤΙΚ)\w*[^.]{0,25} ΚΑΛΗΣ ΕΚΤΕΛΕΣΗΣ",
+            r"(?:ΒΕΒΑΙΩΣ|ΠΙΣΤΟΠΟΙΗΤΙΚ|ΑΠΟΔΕΙΚΤΙΚ)\w*[^.]{0,25} ΚΑΛΗΣ ΕΚΤΕΛΕΣΗΣ",
         ),
         ("training", "Πρόγραμμα εκπαίδευσης", r"ΠΡΟΓΡΑΜΜΑ\w* ΕΚΠΑΙΔΕΥΣ"),
         ("network", "Δίκτυο εξυπηρέτησης", r"ΔΙΚΤΥΟ\w* (?:ΕΞΥΠΗΡΕΤΗΣ|ΣΥΝΕΡΓΕΙ)"),
@@ -30,8 +30,10 @@ _IN_LISTS: Rules = tuple(
         (
             "organisation",
             "Πρόταση οργάνωσης και διοίκησης",
-            r"ΠΡΟΤΑΣ\w+[^.]{0,40}(?:ΔΙΟΙΚΗΣ|ΟΡΓΑΝΩΣ)",
+            r"ΠΡΟΤΑΣ\w+[^.]{0,40}(?:ΔΙΟΙΚΗΣ|ΟΡΓΑΝΩΣ)|ΜΕΘΟΔΟΛΟΓΙ\w+ ΔΙΟΙΚΗΣ",
         ),
+        ("origin", "Δήλωση χώρας παραγωγής", r"ΧΩΡΑΣ? (?:ΠΑΡΑΓΩΓΗΣ|ΚΑΤΑΓΩΓΗΣ|ΠΡΟΕΛΕΥΣΗΣ)"),
+        ("contracts", "Αντίγραφα συμβάσεων", r"ΑΝΤΙΓΡΑΦ\w+ (?:ΤΩΝ )?ΣΥΜΒΑΣ"),
         ("type_approval", "Έγκριση τύπου", r"ΕΓΚΡΙΣ\w+ (?:ΕΚ )?ΤΥΠΟΥ"),
     )
 )
@@ -39,15 +41,32 @@ _IN_DEMANDS: Rules = (
     *_IN_LISTS,
     ("authorisation", "Εξουσιοδότηση", re.compile(r"ΕΞΟΥΣΙΟΔΟΤΗΣ")),
     ("permit", KIND_LABELS["permit"], re.compile(r"\bΑΔΕΙ(?:ΑΣ?|ΕΣ)\b")),
-    ("report", KIND_LABELS["report"], re.compile(r"\bΕΚΘΕΣ(?:Η|ΗΣ|ΕΙΣ)\b|ΜΕΘΟΔΟΛΟΓΙΑ")),
+    ("report", KIND_LABELS["report"], re.compile(r"\bΕΚΘΕΣ(?:Η|ΗΣ|ΕΙΣ)\b")),
+    ("methodology", KIND_LABELS["methodology"], re.compile(r"ΜΕΘΟΔΟΛΟΓΙΑ(?![^.]{0,60}ΕΚΘΕΣ)")),
     (
         "description",
         KIND_LABELS["description"],
         re.compile(r"(?<!ΑΠΟ ΤΗΝ ΤΕΧΝΙΚΗ )\bΠΕΡΙΓΡΑΦ(?:ΗΣ?|ΕΣ)\b"),
     ),
 )
+# What goes in the folder of the price offer beside the price itself.
+_WITH_PRICE: Rules = tuple(
+    (key, label, re.compile(pattern))
+    for key, label, pattern in (
+        (
+            "cost_analysis",
+            "Ανάλυση οικονομικής προσφοράς (άρθρο 68 ν. 3863/2010)",
+            r"ΠΙΝΑΚ\w+ ΑΝΑΛΥΣ\w+ (?:ΤΗΣ )?ΟΙΚΟΝΟΜΙΚ|ΑΡΙΘΜΟΣ? (?:ΤΩΝ )?ΕΡΓΑΖΟΜΕΝΩΝ ΠΟΥ ΘΑ ΑΠΑΣΧΟΛΗΘ",
+        ),
+        (
+            "collective_agreement",
+            "Αντίγραφο συλλογικής σύμβασης εργασίας",
+            r"ΑΝΤΙΓΡΑΦ[^.]{0,40}ΣΥΛΛΟΓΙΚ\w+ ΣΥΜΒΑΣ|ΣΥΛΛΟΓΙΚ\w+ ΣΥΜΒΑΣ[^.]{0,90}ΑΝΤΙΓΡΑΦ",
+        ),
+    )
+)
 # Written or priced for one bid, so a company cannot hold them ready.
-FILED_KEYS = frozenset({"training", "organisation", "price_list"})
+FILED_KEYS = frozenset({"training", "organisation", "price_list", "origin", "cost_analysis"})
 
 # In a table the number of the next row ends the sentence: "με την τεχνική προσφορά 14 Νόμιμη".
 _SENTENCE = re.compile(r"(?<=[^\d\s])[.;·]\)?\s|(?<=προσφορά) \d{1,2} (?=[Α-ΩΆ-Ώ][α-ωά-ώ])")
@@ -60,7 +79,7 @@ _BID = (
     r"|ΣΤΟΝ (?:ΥΠΟ)?ΦΑΚΕΛΟ «?ΤΕΧΝΙΚΗ ΠΡΟΣΦΟΡΑ"
     r"|ΚΑΤΑ ΤΗΝ ΥΠΟΒΟΛΗ ΤΗΣ (?:ΤΕΧΝΙΚΗΣ )?ΠΡΟΣΦΟΡΑΣ)"
 )
-_FILE = r"(?:ΥΠΟΒΑΛ|ΥΠΟΒΛΗΘ|ΠΡΟΣΚΟΜΙ|ΚΑΤΑΘΕ|ΚΑΤΑΤΕΘ|ΕΠΙΣΥΝΑ|ΠΑΡΑΔΩΣ)"
+_FILE = r"(?:ΥΠΟΒΑΛ|ΥΠΟΒΛΗΘ|ΠΡΟΣΚΟΜΙ|ΚΑΤΑΘΕ|ΚΑΤΑΤ[ΕΙ]Θ|ΕΠΙΣΥΝΑ|ΠΑΡΑΔΩΣ)"
 _DEMAND = re.compile(
     rf"{_BID}[^.]{{0,120}}{_FILE}|{_FILE}[^.]{{0,120}}{_BID}"
     r"|ΤΕΧΝΙΚΗ ΠΡΟΣΦΟΡΑ (?:ΘΑ )?ΠΡΕΠΕΙ[^.]{0,30} ΝΑ (?:ΠΕΡΙΕΧΕΙ|ΠΕΡΙΛΑΜΒΑΝΕΙ)"
@@ -80,6 +99,14 @@ _REFERRED = re.compile(
     r"(?:ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ|ΕΓΓΡΑΦΑ)[^.;]{0,30}(?:ΑΝΑΦΕΡΟΝΤΑΙ|ΖΗΤΟΥΝΤΑΙ)[^.;]{0,20}"
     r"ΠΑΡΑΓΡΑΦΟΥ?Σ? (\d+(?:\.\d+)+)"
 )
+
+_CASES = re.compile(
+    r"ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ ΤΩΝ ΠΕΡΙΠΤΩΣΕΩΝ ((?:Β\.\d+[, ]*(?:ΚΑΙ )?)+)ΤΗΣ ΠΑΡΑΓΡΑΦΟΥ (\d+(?:\.\d+)+)"
+)
+_CASE = re.compile(r"Β\.\s?\d+")
+_FILES = re.compile(rf"\b{_FILE}")
+_INVITATION = re.compile(r"\W*ΠΡΟΣΚΛΗΣΗ\b")
+_OPENS_WITH_DECLARATION = re.compile(r"\W*(?:\w{1,3}[.)])?\W*ΥΠΕΥΘΥΝΗ ΔΗΛΩΣΗ")
 
 
 def demands(text: str) -> tuple[str, ...]:
@@ -113,6 +140,39 @@ def paragraph_referred_to(text: str) -> str | None:
     """The paragraph whose papers an item of the list of bid papers points to."""
     match = _REFERRED.search(fold(text))
     return match[1] if match else None
+
+
+def cases_referred_to(text: str) -> tuple[str, tuple[str, ...]] | None:
+    """The paragraph on proof and its cases that an item points to: "B.2 and B.6 of 2.2.9.2"."""
+    match = _CASES.search(fold(text))
+    return (match[2], tuple(map(_case, _CASE.findall(match[1])))) if match else None
+
+
+def case_opened_by(text: str) -> str | None:
+    """The case of the section on proof that starts with this passage."""
+    match = _CASE.match(fold(text).lstrip())
+    return _case(match[0]) if match else None
+
+
+def _case(found: str) -> str:
+    return found.replace(" ", "")
+
+
+def invites(title: str) -> bool:
+    """Whether a line of the first page calls the document an invitation, not a declaration."""
+    return _INVITATION.match(fold(title)) is not None
+
+
+def asked_without_sections(text: str) -> bool:
+    """Whether a passage of a short invitation, which has no standard sections, wants a paper."""
+    folded = fold(text)
+    if _OPENS_WITH_DECLARATION.match(folded):
+        return True
+    return _FILES.search(folded) is not None and "ΑΝΑΔΟΧΟ" not in folded
+
+
+def named_with_price(text: str) -> dict[str, str]:
+    return _named(text, _WITH_PRICE)
 
 
 def without_promise(text: str) -> str:

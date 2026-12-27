@@ -8,7 +8,7 @@ from typing import Literal
 
 from nima.bids.company import Company
 from nima.bids.filed import FILED_KEYS
-from nima.bids.items import ITEM_KEYS
+from nima.bids.items import HELD_KEYS, ITEM_KEYS
 from nima.bids.requirements import Reading
 from nima.sources.kimdis_notices import Notice
 
@@ -21,7 +21,7 @@ PER_BID = (
         {"espd", "guarantee", "declaration", "compliance", "samples", "manufacturer", "certificate"}
     )
     | FILED_KEYS
-    | (ITEM_KEYS - {"permit"})
+    | (ITEM_KEYS - HELD_KEYS)
 )
 
 

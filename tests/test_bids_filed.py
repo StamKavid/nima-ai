@@ -7,7 +7,7 @@ from nima.bids.document import from_pages
 from nima.bids.filed import demands, named_in_demand, named_in_list
 from nima.bids.items import paper_opening
 from nima.bids.match import PER_BID
-from nima.bids.requirements import NeededDocument, Quote, read_requirements
+from nima.bids.requirements import NeededDocument, Quote, documents_in, read_requirements
 from tests.bid_samples import TERMS
 
 
@@ -22,7 +22,8 @@ def needed(*pages: str) -> dict[str, NeededDocument]:
         ("Οι τιμοκατάλογοι προσκομίζονται κατά την υποβολή της προσφοράς.", "price_list"),
         ("Οι εξουσιοδοτήσεις θα υποβληθούν στην τεχνική προσφορά.", "authorisation"),
         ("Να υποβάλει στην προσφορά του πρόταση για το σχήμα διοίκησης.", "organisation"),
-        ("Η Τεχνική Προσφορά θα πρέπει να περιέχει τη μεθοδολογία εκτέλεσης.", "report"),
+        ("Η Τεχνική Προσφορά θα πρέπει να περιέχει τη μεθοδολογία εκτέλεσης.", "methodology"),
+        ("Στην προσφορά κατατίθεται μεθοδολογία σε τεχνική έκθεση.", "report"),
         ("Στην τεχνική προσφορά να περιλαμβάνονται περιγραφές του εξοπλισμού.", "description"),
         ("Στον Φάκελο «Τεχνική Προσφορά» υποβάλλεται η άδεια κυκλοφορίας.", "permit"),
         ("Να κατατεθεί με την προσφορά πιστοποιητικό έγκρισης τύπου.", "type_approval"),
@@ -90,6 +91,9 @@ def test_a_paragraph_the_list_of_bid_papers_points_to_is_due_with_the_bid() -> N
         ("• Αντίγραφο πτυχίου μηχανικού.", {"degree"}),
         ("• Δίκτυο εξυπηρέτησης.", {"network"}),
         ("• Πρόγραμμα εκπαίδευσης.", {"training"}),
+        ("7. Αποδεικτικά καλής εκτέλεσης των έργων.", {"performance"}),
+        ("β) τη χώρα παραγωγής του προϊόντος.", {"origin"}),
+        ("- Μεθοδολογία Διοίκησης του έργου.", {"organisation"}),
         ("• Εγγύηση καλής εκτέλεσης.", set()),
         ("• Υπεύθυνη δήλωση ότι τα βιογραφικά είναι ακριβή.", set()),
     ],
@@ -152,3 +156,78 @@ def test_an_attestation_with_a_name_of_its_own_is_listed_once() -> None:
     registered = "4. Βεβαίωση εγγραφής στο οικείο Επαγγελματικό Μητρώο"
     assert paper_opening(registered, {"chamber": "x"}) == {}
     assert paper_opening(registered, {}).keys() == {"attestation"}
+
+
+@pytest.mark.parametrize(
+    ("item", "key"),
+    [
+        ("2. Έντυπο Αναλυτικής Τεχνικής Προσφοράς", "form"),
+        ("Α) Μεθοδολογία", "methodology"),
+        ("4) Σχέδιο υλοποίησης της Φάσης 1", "plan"),
+        ("- Ομάδα έργου και προσόντα", "team"),
+        ("- Οργανόγραμμα και τρόπος λειτουργίας", "org_chart"),
+        ("4) Ασφαλιστήριο συμβόλαιο αστικής ευθύνης", "insurance"),
+        ("2) Γενικό ετήσιο κύκλο εργασιών τριών ετών", "turnover"),
+        ("5) Αντίγραφο της νόμιμης άδειας λειτουργίας", "permit"),
+    ],
+)
+def test_the_opening_words_of_an_item_name_its_kind(item: str, key: str) -> None:
+    assert paper_opening(item, {}).keys() == {key}
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "• Έντυπο οικονομικής προσφοράς",
+        "Β. Ελάχιστο Προσωπικό Η ομάδα έργου θα πρέπει να έχει 6 άτομα",
+        "- Μεθοδολογία Διοίκησης του έργου",
+    ],
+)
+def test_the_price_form_a_rule_and_a_named_paper_open_nothing(item: str) -> None:
+    assert paper_opening(item, {}) == {}
+
+
+def test_ohsas_is_listed_unless_its_successor_is_named_beside_it() -> None:
+    assert "iso_18001" in documents_in("Πιστοποιητικό OHSAS 18001:2007")
+    either = documents_in("OHSAS 18001:2007 ή ISO 45001:2018")
+    assert either.keys() == {"iso_45001"}
+
+
+def test_papers_filed_beside_the_price_go_in_with_the_bid() -> None:
+    found = needed(
+        "2.4.4 Περιεχόμενα Φακέλου «Οικονομική Προσφορά»\nΗ τιμή δίνεται σε ευρώ.\n"
+        "α) Τον αριθμό των εργαζομένων που θα απασχοληθούν.\n"
+        "Επισυνάπτεται αντίγραφο της συλλογικής σύμβασης εργασίας.\n2.4.5 Άλλο\nx"
+    )
+    assert {key: d.stage for key, d in found.items()} == {
+        "cost_analysis": "submit",
+        "collective_agreement": "submit",
+    }
+
+
+def test_cases_of_the_section_on_proof_that_the_bid_list_points_to() -> None:
+    pages = (
+        "2.2.9.2 Αποδεικτικά μέσα\nB. 2. Προσκομίζουν βεβαίωση επιμελητηρίου.\n"
+        "Β.3. Προσκομίζουν ισολογισμούς.\nΒ.6. Προσκομίζουν πιστοποιητικό ΓΕΜΗ.\n2.3 Άλλο\nx\n"
+        "2.4.3.2 Τεχνική προσφορά\nΥποβάλλονται:\n{}\n2.4.4 Άλλο\nx"
+    )
+    item = "5. Τα δικαιολογητικά των περιπτώσεων Β.2 και Β.6 της παραγράφου 2.2.9.2 της παρούσας."
+    found = needed(pages.format(item))
+    stages = {key: d.stage for key, d in found.items()}
+    assert stages == {"chamber": "submit", "company_registry": "submit", "accounts": "award"}
+    assert found["chamber"].timing == Quote(1, item)
+    other = needed(pages.format(item.replace("2.2.9.2", "2.2.9.1")))
+    assert other["chamber"].stage == "award"
+
+
+def test_a_short_invitation_lists_its_papers_for_a_person_to_date() -> None:
+    body = (
+        "{}\nΟ φάκελος περιέχει:\nα) Υπεύθυνη Δήλωση ότι:\n"
+        "Υποβάλλονται αντίγραφα των συμβάσεων και βεβαιώσεις καλής εκτέλεσης.\n"
+        "Ο ανάδοχος προσκομίζει άδεια λειτουργίας."
+    )
+    found = needed(body.format("ΠΡΟΣΚΛΗΣΗ"))
+    assert {key: d.stage for key, d in found.items()} == dict.fromkeys(
+        ("declaration", "contracts", "performance"), "annex"
+    )
+    assert needed(body.format("ΔΙΕΥΚΡΙΝΙΣΕΙΣ")) == {}
