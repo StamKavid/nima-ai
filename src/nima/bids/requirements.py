@@ -13,6 +13,7 @@ from typing import Literal
 
 from nima.bids.annexes import annex_blocks, asks_for_paper, declaration_form, threatens_exclusion
 from nima.bids.document import Document, TextLine, find_section, fold
+from nima.bids.timing import lists_bidder_papers, paragraphs_due_with_bid
 
 # submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
 # an annex, so a person says when. award: winner only.
@@ -79,11 +80,15 @@ DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
         ),
         ("samples", "Δείγματα", r"\bΔΕΙΓΜΑΤ"),
         ("leaflets", "Τεχνικά φυλλάδια", r"ΦΥΛΛΑΔΙ|ΡRΟSΡΕCΤUS"),
-        ("chamber", "Βεβαίωση επιμελητηρίου ή μητρώου", r"ΕΠΙΜΕΛΗΤΗΡΙ|ΕΠΑΓΓΕΛΜΑΤΙΚ\w+ ΜΗΤΡΩ"),
+        (
+            "chamber",
+            "Βεβαίωση επιμελητηρίου ή μητρώου",
+            r"ΕΠΙΜΕΛΗΤΗΡΙ|ΕΠΑΓΓΕΛΜΑΤΙΚ\w+ (?:Η ΕΜΠΟΡΙΚ\w+ )?ΜΗΤΡΩ",
+        ),
         (
             "references",
             "Κατάλογος συναφών συμβάσεων",
-            r"ΚΑΤΑΛΟΓ\w+[^.]{0,80}(?:ΣΥΜΒΑΣ|ΕΡΓΩΝ|ΠΑΡΑΔΟΣ)",
+            r"ΚΑΤΑΛΟΓ\w+[^.]{0,120}(?:ΣΥΜΒΑΣ|ΕΡΓΩΝ|ΠΑΡΑΔΟΣ)",
         ),
         ("accounts", "Ισολογισμοί ή οικονομικές καταστάσεις", r"ΙΣΟΛΟΓΙΣΜ|ΟΙΚΟΝΟΜΙΚ\w+ ΚΑΤΑΣΤΑΣ"),
         ("criminal_record", "Απόσπασμα ποινικού μητρώου", r"ΠΟΙΝΙΚ\w+ ΜΗΤΡΩ"),
@@ -129,6 +134,7 @@ _SENTENCE = re.compile(r"[.;·]\s")
 _MARKER = re.compile(
     r"(?:[α-ωa-z]{1,4}|\d{1,2})[.)]\s|[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S|\d{1,2}(?:\.\d{1,2}){1,4}"
 )
+_BULLET = re.compile(r"[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S")
 _EURO = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
 _EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
 _EURO_WORD = re.compile(r"ΕΥΡΩ\s*\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)\)")
@@ -160,6 +166,16 @@ class NeededDocument:
     label: str
     stage: Stage
     quotes: tuple[Quote, ...]
+    timing: Quote | None = None  # why it goes in with the bid, when that is said elsewhere
+
+
+@dataclass(frozen=True)
+class Asked:
+    """Passages that ask for papers at one stage, and the passage that sets it if not they."""
+
+    stage: Stage
+    quotes: tuple[Quote, ...]
+    timing: Quote | None = None
 
 
 @dataclass(frozen=True)
@@ -226,21 +242,21 @@ def _named(text: str, stage: Stage) -> dict[str, str]:
     return named | extra
 
 
-def _documents(
-    sections: dict[str, tuple[Stage, tuple[Quote, ...]]],
-) -> tuple[NeededDocument, ...]:
+def _documents(asked: tuple[Asked, ...]) -> tuple[NeededDocument, ...]:
     """Each document once, at the earliest stage it is asked for."""
     result: dict[str, NeededDocument] = {}
     for wanted in _STAGES:
-        found: dict[str, tuple[str, list[Quote]]] = {}
-        for stage, quotes in sections.values():
-            for quote in quotes if stage == wanted else ():
-                for key, label in _named(quote.text, stage).items():
-                    found.setdefault(key, (label, []))[1].append(quote)
-        for key, (label, where) in found.items():
+        found: dict[str, tuple[str, Quote | None, list[Quote]]] = {}
+        # Passages that set their own stage come first, so they need no other passage to show why.
+        passages = sorted(asked, key=lambda item: item.timing is not None)
+        for item in passages:
+            for quote in item.quotes if item.stage == wanted else ():
+                for key, label in _named(quote.text, item.stage).items():
+                    found.setdefault(key, (label, item.timing, []))[2].append(quote)
+        for key, (label, timing, where) in found.items():
             quotes = tuple(dict.fromkeys(where))
             stage = "submit" if key in _WITH_BID else wanted
-            result.setdefault(key, NeededDocument(key, label, stage, quotes))
+            result.setdefault(key, NeededDocument(key, label, stage, quotes, timing))
     return tuple(sorted(result.values(), key=lambda needed: _STAGES.index(needed.stage)))
 
 
@@ -283,6 +299,29 @@ def _annex_quotes(document: Document, after_page: int) -> tuple[Quote, ...]:
             if asks_for_paper(quote.text):
                 kept.setdefault(re.sub(r"\W+", "", quote.text), _with_list(quotes, position))
     return tuple(kept.values())
+
+
+def _annex_lists(document: Document, after_page: int) -> tuple[Asked, ...]:
+    """Lists in the annexes of the papers that bidders submit."""
+    result = []
+    for block in annex_blocks(document, after_page):
+        quotes = paragraphs(block)
+        for position, quote in enumerate(quotes):
+            if not lists_bidder_papers(quote.text):
+                continue
+            items = tuple(takewhile(lambda item: _BULLET.match(item.text), quotes[position + 1 :]))
+            if items:
+                result.append(Asked("submit", items, quote))
+    return tuple(result)
+
+
+def _due_with_bid(proof: tuple[Quote, ...]) -> dict[str, Quote]:
+    """Sections whose papers the section on proof wants with the bid, and where it says so."""
+    due: dict[str, Quote] = {}
+    for quote in proof:
+        for number in paragraphs_due_with_bid(quote.text):
+            due.setdefault(number, quote)
+    return due
 
 
 def _nothing_required(quotes: tuple[Quote, ...]) -> bool:
@@ -330,10 +369,19 @@ def read_requirements(document: Document) -> Reading:
     annex = _annex_quotes(document, terms_end) if terms_end else ()
     if "participation" in missing:
         # The list of documents was not found, but its own section still asks for the guarantee.
-        asked = tuple(quote for quote in guarantee if "guarantee" in documents_in(quote.text))
-        bodies["guarantee_terms"] = ("submit", asked[:1])
+        stated = tuple(quote for quote in guarantee if "guarantee" in documents_in(quote.text))
+        bodies["guarantee_terms"] = ("submit", stated[:1])
     bodies["exclusions"] = ("submit", tuple(everything[n] for n in threats))
     bodies["annex"] = ("annex", annex)
+    due = _due_with_bid(quotes_of("proof"))
+    numbers = {key: number for key, number, _ in found}
+    asked = [Asked(stage, quotes) for stage, quotes in bodies.values()]
+    asked += [
+        Asked("submit", quotes, due[numbers[key]])
+        for key, (stage, quotes) in bodies.items()
+        if stage == "hold" and numbers[key] in due
+    ]
+    asked += _annex_lists(document, terms_end) if terms_end else ()
     return Reading(
         pages=document.pages,
         unread_pages=document.unread_pages,
@@ -346,7 +394,7 @@ def read_requirements(document: Document) -> Reading:
             if key not in empty
             for quote in quotes_of(key)
         ),
-        documents=_documents(bodies),
+        documents=_documents(tuple(asked)),
         # A percentage alone leaves this empty.
         guarantee_amounts=amounts,
         guarantee_table_page=table_page,

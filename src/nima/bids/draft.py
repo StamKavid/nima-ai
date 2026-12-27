@@ -108,13 +108,14 @@ def _checklist(reading: Reading, checks: tuple[Check, ...]) -> str:
     for needed, check in zip(reading.documents, checks, strict=True):
         held = f"<br>{_t(check.held)}" if check.held else ""
         until = f", έως {check.valid_until:%d/%m/%Y}" if check.valid_until else ""
+        timing = f"<br>{_quote(needed.timing)}" if needed.timing else ""
         # A person must see every condition that can reject the bid, not only the first mention.
         first, *others = needed.quotes
         shown = [first, *(quote for quote in others if threatens_exclusion(quote.text))]
         more = len(needed.quotes) - len(shown)
         rows.append(
             f'<tr class="{check.state}"><td>{_t(needed.label)}</td>'
-            f"<td>{STAGES[needed.stage]}</td>"
+            f"<td>{STAGES[needed.stage]}{timing}</td>"
             f"<td><strong>{STATES[check.state]}</strong>{held}{until}</td>"
             f"<td>{'<br>'.join(_quote(quote) for quote in shown)}"
             + (f" <small>και σε {more} ακόμη σημεία</small>" if more else "")

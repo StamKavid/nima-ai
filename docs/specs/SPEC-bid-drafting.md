@@ -167,6 +167,18 @@ declarations:
 A document counts as found only when the quote shown is about that document. Two declarations that
 the output names, but backs with a passage about something else, are therefore counted as missed.
 
+**Then fixed: papers shown for a later stage.** The eleven above are now shown as due with the bid,
+with the passage that says so next to the one that describes the paper:
+
+- The section on proof can want the papers of a numbered paragraph "with the submission of the bid".
+  Its section then moves from "declared in the ΕΕΕΣ" to "goes in with the bid".
+- A bulleted list in an annex, after a passage saying that bidders submit papers, is due with the bid.
+- A list of past contracts is recognised in a longer sentence, and a trade register by its full name.
+
+On the 46 tender files read so far, only three changed: the two these faults came from, and one from
+the earlier run that now lists a contracts list it had missed. **That is not an accuracy score.** It
+needs tenders the rules have not seen.
+
 A person has not checked it.
 
 ## Done when
