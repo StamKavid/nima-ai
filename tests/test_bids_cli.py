@@ -159,6 +159,21 @@ def test_a_draft_shows_what_can_reject_the_bid_and_what_the_annexes_ask(
     assert "βεβαίωση του κατασκευαστή &lt;α&gt;." in html
 
 
+def test_a_draft_shows_where_the_tender_asks_for_a_paper_with_the_bid(
+    kimdis: Callable[[Handler], None], ask: Callable[..., tuple[int, Any]], tmp_path: Path
+) -> None:
+    (tmp_path / "company.json").write_bytes(company())
+    timing = "Προσκομίζουν κατά την υποβολή της προσφοράς τα έγγραφα της παραγράφου 2.2.4 <α>."
+    terms, proof = TERMS
+    changed = proof.replace("2.4.3.1", f"{timing}\n2.4.3.1", 1)
+    kimdis(answers(pdf((terms, changed))))
+    code, _ = ask(*draft_args(tmp_path))
+    assert code == 0
+    html = (tmp_path / "bid.html").read_text()
+    shown = timing.replace("<α>", "&lt;α&gt;")
+    assert f'Υποβάλλεται με την προσφορά<br><q>{shown}</q> <span class="page">σελ. 2' in html
+
+
 def test_a_draft_says_what_it_could_not_read(
     kimdis: Callable[[Handler], None], ask: Callable[..., tuple[int, Any]], tmp_path: Path
 ) -> None:

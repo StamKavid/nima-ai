@@ -8,7 +8,8 @@ import pytest
 from nima.bids import BidError, document
 from nima.bids.document import fold, from_pages, read_pdf, rejoin
 from nima.bids.letters import right_letter
-from nima.bids.requirements import Reading, read_requirements
+from nima.bids.requirements import Quote, Reading, documents_in, read_requirements
+from nima.bids.timing import paragraphs_due_with_bid
 from tests.bid_samples import TERMS, pdf
 
 
@@ -314,3 +315,60 @@ def test_the_sample_is_a_real_pdf() -> None:
         assert len(parsed) == 2
     finally:
         parsed.close()
+
+
+def test_papers_the_section_on_proof_wants_with_the_bid_are_not_left_for_later() -> None:
+    timing = "Β.4 Οι φορείς προσκομίζουν κατά την υποβολή της προσφοράς τα έγγραφα της {} 2.2.7."
+    terms, proof = TERMS
+    changed = proof.replace("2.4.3.1", f"{timing.format('παραγράφου')}\n2.4.3.1", 1)
+    documents = {d.key: d for d in read(terms, changed).documents}
+    assert {key: d.stage for key, d in documents.items() if key.startswith("iso")} == {
+        "iso_9001": "submit",
+        "iso_27001": "submit",
+        "iso_14001": "submit",
+    }
+    # The checklist shows both where the paper is described and where its timing is set.
+    assert documents["iso_9001"].quotes[0].page == 1
+    assert documents["iso_9001"].timing == Quote(2, timing.format("παραγράφου"))
+    assert (documents["chamber"].stage, documents["chamber"].timing) == ("hold", None)
+
+
+@pytest.mark.parametrize(
+    ("clause", "numbers"),
+    [
+        (
+            "Προσκομίζουν κατά την υποβολή της προσφοράς τα έγγραφα της παραγράφου 2.2.5. "
+            "Υποβάλλουν μαζί με την προσφορά όσα αναφέρονται στην παράγραφο 2.2.6.",
+            ("2.2.5", "2.2.6"),
+        ),
+        ("Για τις παραγράφους 2.2.5 και 2.2.6 προσκομίζουν βεβαίωση.", ()),
+        ("Κατά την υποβολή της προσφοράς υποβάλλουν ΕΕΕΣ για την παράγραφο 2.2.5.", ()),
+        ("Δεν προσκομίζουν κατά την υποβολή της προσφοράς τα της παραγράφου 2.2.5.", ()),
+        ("Ο ανάδοχος προσκομίζει ό,τι κατά την υποβολή της προσφοράς η παράγραφος 2.2.5.", ()),
+    ],
+)
+def test_only_a_plain_demand_moves_a_paragraph_to_the_bid(
+    clause: str, numbers: tuple[str, ...]
+) -> None:
+    assert paragraphs_due_with_bid(clause) == numbers
+
+
+def test_a_list_of_what_bidders_submit_in_an_annex_is_due_with_the_bid() -> None:
+    listed = (
+        "• Πιστοποιητικό ISO 9001:2015.\n"
+        "• Κατάλογο (ποσό, ημερομηνίες, παραλήπτες δημόσιους ή ιδιωτικούς) με τις συμβάσεις.\n"
+        "5. Τιμές και ISO 14001:2015."
+    )
+    bidders = "4.4 Οι οικονομικοί φορείς υποβάλλουν τα δικαιολογητικά της διακήρυξης."
+    winner = "4.4 Ο ανάδοχος και οι προσφέροντες υποβάλλουν δικαιολογητικά."
+    title = "ΠΑΡΑΡΤΗΜΑ Ι – Τεχνική περιγραφή"
+    documents = {d.key: d for d in read(*TERMS, f"{title}\n{bidders}\n{listed}").documents}
+    assert (documents["iso_9001"].stage, documents["references"].stage) == ("submit", "submit")
+    assert documents["iso_9001"].timing == Quote(3, bidders)
+    assert documents["iso_14001"].stage == "hold"
+    later = {d.key: d.stage for d in read(*TERMS, f"{title}\n{winner}\n{listed}").documents}
+    assert later["iso_9001"] == "hold"
+
+
+def test_a_trade_register_is_a_chamber_certificate() -> None:
+    assert "chamber" in documents_in("Πιστοποιητικό του επαγγελματικού ή εμπορικού μητρώου.")
