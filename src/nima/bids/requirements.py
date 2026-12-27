@@ -136,6 +136,7 @@ _MARKER = re.compile(
 )
 _BULLET = re.compile(r"[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S")
 _EURO = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
+_EURO_AFTER = re.compile(r"\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\)\s*(?:€|ΕΥΡΩ)")
 _EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
 _EURO_WORD = re.compile(r"ΕΥΡΩ\s*\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)\)")
 _PERCENT_OF = re.compile(r"%\s*[*×Χ]\s*[\d.,]+\s*(?:€|ΕΥΡΩ)")
@@ -212,7 +213,8 @@ def paragraphs(lines: tuple[TextLine, ...]) -> tuple[Quote, ...]:
 def _amounts(text: str) -> tuple[Decimal, ...]:
     # "2% * 225.000 €" states the budget the guarantee is worked out from, not the guarantee.
     folded = _PERCENT_OF.sub("", fold(text))
-    found = [*_EURO.findall(folded), *_EURO_BEFORE.findall(folded), *_EURO_WORD.findall(folded)]
+    patterns = (_EURO, _EURO_AFTER, _EURO_BEFORE, _EURO_WORD)
+    found = [item for pattern in patterns for item in pattern.findall(folded)]
     values = (Decimal(item.replace(".", "").replace(",", ".")) for item in found)
     return tuple(dict.fromkeys(value for value in values if value > 0))
 
