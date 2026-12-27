@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import pypdfium2 as pdfium  # type: ignore[import-untyped]
 
 from nima.bids import BidError
+from nima.bids.letters import reread
 
 MAX_PAGES = 1500
 # A page with less text than this is a scan or a drawing that has not been read.
@@ -145,6 +146,8 @@ def read_pdf(body: bytes) -> Document:
             if not 1 <= len(document) <= MAX_PAGES:
                 raise BidError("document_pages")
             texts = [page.get_textpage().get_text_bounded() for page in document]
+            if _wrong_letters(texts):
+                texts = reread(document)
         finally:
             document.close()
     except pdfium.PdfiumError:

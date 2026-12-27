@@ -1,6 +1,7 @@
 """An invented tender, notice and company for the bid tests; no real buyer or bidder is named."""
 
 import json
+from collections.abc import Mapping
 from typing import Any
 
 REFERENCE = "26PROC000000001"
@@ -90,23 +91,36 @@ def company(**changes: object) -> bytes:
     return json.dumps(profile | changes).encode()
 
 
-def pdf(texts: tuple[str, ...]) -> bytes:
-    """A small PDF whose Greek text is readable without embedding a font."""
+def pdf(
+    texts: tuple[str, ...],
+    font: str = "Arial",
+    stored: Mapping[str, str] | None = None,
+    widths: Mapping[str, int] | None = None,
+) -> bytes:
+    """A small PDF whose Greek text is readable without embedding a font.
+
+    `stored` gives the letters whose text differs from what is drawn; `widths` are per 1000.
+    """
+    stored = stored or {}
+    ranges = "".join(f"<{ord(a):04x}> <{ord(b):04x}> " for a, b in stored.items())
+    wrong = f"{len(stored)} beginbfchar {ranges}endbfchar ".encode() if stored else b""
+    drawn = " ".join(f"{ord(letter)}[{width}]" for letter, width in (widths or {}).items())
     cmap = (
         b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap "
         b"/CMapName /U def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> "
         b"endcodespacerange 1 beginbfrange <0000> <FFFF> <0000> endbfrange "
-        b"endcmap end end"
+        + wrong
+        + b"endcmap end end"
     )
     count = len(texts)
     kids = " ".join(f"{6 + 2 * number} 0 R" for number in range(count))
     objects = [
         b"<</Type/Catalog/Pages 2 0 R>>",
         f"<</Type/Pages/Count {count}/Kids[{kids}]>>".encode(),
-        b"<</Type/Font/Subtype/Type0/BaseFont/Arial/Encoding/Identity-H"
-        b"/DescendantFonts[4 0 R]/ToUnicode 5 0 R>>",
-        b"<</Type/Font/Subtype/CIDFontType2/BaseFont/Arial/DW 500"
-        b"/CIDSystemInfo<</Registry(Adobe)/Ordering(Identity)/Supplement 0>>>>",
+        f"<</Type/Font/Subtype/Type0/BaseFont/{font}/Encoding/Identity-H".encode()
+        + b"/DescendantFonts[4 0 R]/ToUnicode 5 0 R>>",
+        f"<</Type/Font/Subtype/CIDFontType2/BaseFont/{font}/DW 500/W[{drawn}]".encode()
+        + b"/CIDSystemInfo<</Registry(Adobe)/Ordering(Identity)/Supplement 0>>>>",
         b"<</Length %d>>stream\n%s\nendstream" % (len(cmap), cmap),
     ]
     for number, text in enumerate(texts):
