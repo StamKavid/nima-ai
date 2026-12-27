@@ -6,7 +6,7 @@ import pypdfium2 as pdfium  # type: ignore[import-untyped]
 import pytest
 
 from nima.bids import BidError, document
-from nima.bids.document import fold, from_pages, read_pdf
+from nima.bids.document import fold, from_pages, read_pdf, rejoin
 from nima.bids.requirements import Reading, read_requirements
 from tests.bid_samples import TERMS, pdf
 
@@ -73,6 +73,150 @@ def test_not_required_for_one_thing_does_not_hide_another() -> None:
     assert [d.key for d in reading.documents] == ["iso_9001"]
 
 
+WORKS = """Άρθρο 15: Εγγύηση συμμετοχής
+15.1 Απαιτείται εγγυητική επιστολή, που ανέρχεται σε είκοσι χιλιάδες Ευρώ (20.000,00).
+Άρθρο 16: Προκαταβολή
+Άρθρο 19: Χρόνος ισχύος προσφορών
+19.1 Η προσφορά δεσμεύει για διάστημα 10 μηνών. Δεν ζητείται παράταση.
+Άρθρο 20: Δημοσιότητα
+22.Β. Καταλληλότητα για την άσκηση της επαγγελματικής δραστηριότητας
+Απαιτείται εγγραφή στο επαγγελματικό μητρώο, όπως στο
+22.Γ απαίτηση.
+22.Γ. Οικονομική και χρηματοοικονομική επάρκεια
+Δεν απαιτείται.
+22.ΣΤ. Στήριξη
+Άρθρο 24 : Περιεχόμενο Φακέλου Προσφοράς
+24.2 Ο ηλεκτρονικός υποφάκελος «Δικαιολογητικά Συμμετοχής» πρέπει, επί ποινή αποκλεισμού,
+να περιέχει:
+α) το ΕΕΕΣ.
+β) την εγγύηση συμμετοχής.
+γ) Υπεύθυνη δήλωση επί ποινή αποκλεισμού ότι έγινε αυτοψία.
+24.3 Ο ηλεκτρονικός υποφάκελος «Οικονομική Προσφορά» περιέχει
+το αρχείο.
+24.4 Άλλα"""
+
+
+def test_the_works_template_is_read_by_article_and_letter() -> None:
+    reading = read(WORKS)
+    assert [(key, number) for key, number, _ in reading.found] == [
+        ("guarantee", "15"),
+        ("suitability", "22.2"),
+        ("financial", "22.3"),
+        ("participation", "24.2"),
+        ("financial_offer", "24.3"),
+        ("validity", "19"),
+    ]
+    assert [str(value) for value, _ in reading.guarantee_amounts] == ["20000.00"]
+    assert (reading.validity, reading.nothing_required) == ((10, "months"), ("financial",))
+    assert {d.key for d in reading.documents if d.stage == "submit"} == {
+        "espd",
+        "guarantee",
+        "declaration",
+    }
+
+
+SPACED = WORKS.replace("υποφάκελος", "υποφά κελος").replace("Συμμετοχής", "Συμμετοχή ς")
+
+
+def test_spaces_inside_words_are_closed_with_the_words_of_the_document() -> None:
+    filler = "Οι όροι συμμετοχή ς ισχύουν με το νόμο. Η συμμετοχή και μετο και εγγύηση.\n" * 20
+    page = f"{filler}{SPACED}\nΗ εγγύ ηση με το ποσό.\nΗ άγνω στη λέξη."
+    reading = read(*rejoin([page]))
+    assert ("participation", "24.2", 1) in reading.found
+    assert {d.key for d in reading.documents if d.stage == "submit"} == {
+        "espd",
+        "guarantee",
+        "declaration",
+    }
+    # Two short words stay apart, and a word seen nowhere else is left as it was.
+    assert rejoin([page])[0].endswith("Η εγγύηση με το ποσό.\nΗ άγνω στη λέξη.")
+    assert rejoin([SPACED]) == [SPACED]
+
+
+def test_what_always_goes_in_with_the_bid_is_never_for_the_winner_only() -> None:
+    reading = read(
+        "2.2.2 Εγγύηση συμμετοχής\nΚατατίθεται εγγυητική επιστολή συμμετοχής 500 €.\n"
+        "2.2.9.2 Αποδεικτικά μέσα\nΥποβάλλεται το ΕΕΕΣ.\nΠροσκομίζεται ποινικό μητρώο."
+    )
+    assert "participation" in reading.not_found
+    assert {d.key: d.stage for d in reading.documents} == {
+        "guarantee": "submit",
+        "espd": "submit",
+        "criminal_record": "award",
+    }
+
+
+def test_text_stored_as_other_letters_stops() -> None:
+    with pytest.raises(BidError, match="document_letters"):
+        read_pdf(pdf(("Τα ςτοιχεία και δικαιολογθτικά για τθν ςυμμετοχι των προςφερόντων " * 3,)))
+
+
+TERMS_END = "2.4.5 Χρόνος ισχύος των προσφορών\nΈξι (6) μήνες."
+
+
+def test_every_threat_of_exclusion_is_quoted_but_not_the_standing_text() -> None:
+    reading = read(
+        "2.4.1 Γενικοί όροι\nΥποβάλλεται επί ποινή αποκλεισμού υπεύθυνη δήλωση επίσκεψης.\n"
+        "Οι όροι που ρητώς έχουν καθοριστεί επί ποινή αποκλεισμού στην παρούσα.\n"
+        "Επί ποινή απαραδέκτου του ενδίκου βοηθήματος.\n"
+        "Με ποινή απόρριψης υποβάλλονται:\nα) δείγματα\nβ) φυλλάδια\nγ) πίνακες."
+    )
+    assert [quote.text for quote in reading.exclusions] == [
+        "2.4.1 Γενικοί όροι Υποβάλλεται επί ποινή αποκλεισμού υπεύθυνη δήλωση επίσκεψης.",
+        "Με ποινή απόρριψης υποβάλλονται: α) δείγματα β) φυλλάδια γ) πίνακες.",
+    ]
+    assert [(d.key, d.stage) for d in reading.documents] == [("declaration", "submit")]
+
+
+def test_annexes_are_searched_for_papers_and_forms_are_skipped() -> None:
+    reading = read(
+        TERMS_END,
+        "ΠΑΡΑΡΤΗΜΑ Ι – Τεχνικές προδιαγραφές\nΟ χάλυβας ακολουθεί το ISO 1461.\n"
+        "Είναι υποχρεωτική η προσκόμιση του πιστοποιητικού:\nΠιστοποιητικό σκυροδέματος.\n"
+        "Θα επισυναφθεί υπεύθυνη δήλωση του κατασκευαστή.\n"
+        "Θα επισυναφθεί υπεύθυνη δήλωση του κατασκευαστή.\n"
+        "Ο ανάδοχος προσκομίζει πιστοποιητικό με την παραλαβή.\n"
+        "Δεν απαιτούνται δείγματα.",
+        "ΠΑΡΑΡΤΗΜΑ ΙΙ – ΕΕΕΣ\nΝα προσκομιστεί βεβαίωση.",
+        "ΠΑΡΑΡΤΗΜΑ ΙΙΙ – Υπεύθυνη Δήλωση Γνώσης Συνθηκών\nΔηλώνω ότι.",
+        "ΠΑΡΑΡΤΗΜΑ IV – Πίνακες\nΕυρωπαϊκό Ενιαίο Έγγραφο Σύμβασης\nΝα υποβληθεί βεβαίωση.",
+    )
+    assert [(quote.page, quote.text) for quote in reading.annex] == [
+        (
+            2,
+            "Είναι υποχρεωτική η προσκόμιση του πιστοποιητικού: Πιστοποιητικό σκυροδέματος.",
+        ),
+        (2, "Θα επισυναφθεί υπεύθυνη δήλωση του κατασκευαστή."),
+        (4, "ΠΑΡΑΡΤΗΜΑ ΙΙΙ – Υπεύθυνη Δήλωση Γνώσης Συνθηκών"),
+    ]
+    assert {d.key: d.stage for d in reading.documents} == {
+        "certificate": "annex",
+        "declaration": "annex",
+        "manufacturer": "annex",
+    }
+
+
+def test_an_annex_with_specifications_is_read_even_if_it_holds_the_budget() -> None:
+    title = "ΠΑΡΑΡΤΗΜΑ Ι – Τεχνικές Προδιαγραφές, Ενδεικτικός Προϋπολογισμός"
+    asked = "\nΝα προσκομιστεί βεβαίωση του κατασκευαστή."
+    assert len(read(TERMS_END, title + asked).annex) == 1
+    assert read(TERMS_END, "ΠΑΡΑΡΤΗΜΑ Ι – Προϋπολογισμός" + asked).annex == ()
+
+
+def test_a_named_certificate_in_an_annex_is_not_also_an_unnamed_one() -> None:
+    reading = read(
+        TERMS_END, "ΠΑΡΑΡΤΗΜΑ Ι\nΠροδιαγραφές\nΝα κατατεθεί πιστοποιητικό ISO 22000:2018."
+    )
+    assert [d.key for d in reading.documents] == ["iso_22000"]
+
+
+def test_samples_due_only_when_asked_are_not_listed() -> None:
+    heading = "2.4.3.2 Τεχνική προσφορά\n"
+    later = read(heading + "Η αρχή καλεί για προσκόμιση δείγματος, εφόσον αυτό απαιτηθεί.")
+    assert later.documents == ()
+    assert [d.key for d in read(heading + "Υποβάλλονται δείγματα.").documents] == ["samples"]
+
+
 def test_one_iso_prefix_can_name_several_standards() -> None:
     reading = read(
         "2.2.7 Πρότυπα διασφάλισης ποιότητας\n"
@@ -94,6 +238,7 @@ def test_a_table_of_lots_is_pointed_to_and_not_read_as_guarantees() -> None:
     ("clause", "amounts"),
     [
         ("ήτοι ποσό (4.500 € ≤ 2% * 225.000 €).", ["4500"]),
+        ("ποσό (2.629.03 €) με λάθος στην υποδιαστολή.", []),
         ("ποσό € 1.250,50 για το τμήμα 1 και 300 ευρώ για το 2.", ["1250.50", "300"]),
         ("ποσοστό 2% της αξίας.", []),
     ],
