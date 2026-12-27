@@ -196,11 +196,18 @@ tender before it saw the output.
 documents (ΕΕΕΣ, declaration, guarantee), and half of this set are works declarations. In the seven
 declarations that could be read, the basic documents were found every time, 21 of 21. Of the
 documents a buyer adds, 2 of 6 were. No document was shown for the wrong stage, and no wrong guarantee
-amount or validity was shown. Faults still open:
+amount or validity was shown. Fixed after the score:
 
-- One guarantee amount and one bid validity are left blank although the text gives them.
-- In one works declaration the section on proof is not found, so no winner document is listed. The
-  output does say that the section was not found.
+- One guarantee amount was left blank because the text writes it as "(2.000,00) ευρώ".
+- One bid validity was left blank because the PDF lost the chapter number of its heading (".4.5" for
+  "2.4.5").
+- In one works declaration the section on proof was not found, so no winner document was listed. The
+  PDF puts tabs between the words of that heading.
+
+On the 56 tender files read so far, four changed: these three, and one from an earlier run whose
+guarantee amount had been left blank for the same reason. **That is not an accuracy score**, and the
+23 of 31 does not move, because it counts documents to submit. Faults still open:
+
 - A compliance table with no title, an application letter, a manufacturer's certificate and a
   technical description are not listed.
 - A short summary of a declaration gives no guarantee, although the text states it.

@@ -57,6 +57,15 @@ def test_contents_references_and_appendices_do_not_replace_the_section() -> None
     assert "validity" in reading.not_found
 
 
+def test_a_heading_that_lost_its_chapter_number_is_still_found() -> None:
+    reading = read(
+        "2.2.2 Εγγύηση συμμετοχής\nΠοσό 500 €.\n"
+        ".4.5 Χρόνος ισχύος των προσφορών\nισχύουν για πέντε (5) μήνες.\n2.4.6 Λόγοι\nx"
+    )
+    assert reading.validity == (5, "months")
+    assert reading.found == (("guarantee", "2.2.2", 1), ("validity", "2.4.5", 1))
+
+
 def test_an_unusual_heading_and_an_empty_section_are_recognised() -> None:
     reading = read("2.4.3.2 Περιεχόμενα Φακέλου «Τεχνική Προσφορά»\nΚενό\n2.4.4 Άλλο\nx")
     assert (reading.found, reading.nothing_required) == (
@@ -275,6 +284,8 @@ def test_a_table_of_lots_is_pointed_to_and_not_read_as_guarantees() -> None:
         ("ήτοι ποσό (4.500 € ≤ 2% * 225.000 €).", ["4500"]),
         ("ποσό (2.629.03 €) με λάθος στην υποδιαστολή.", []),
         ("ποσό € 1.250,50 για το τμήμα 1 και 300 ευρώ για το 2.", ["1250.50", "300"]),
+        ("ποσό των δύο χιλιάδων (2.000,00) ευρώ7.", ["2000.00"]),
+        ("εντός του άρθρου (15) ευρώ δεν ορίζονται.", []),
         ("ποσοστό 2% της αξίας.", []),
     ],
 )
@@ -294,6 +305,14 @@ def test_guarantee_amounts(clause: str, amounts: list[str]) -> None:
 )
 def test_validity(clause: str, expected: object) -> None:
     assert read(f"2.4.5 Χρόνος ισχύος των προσφορών\n{clause}").validity == expected
+
+
+def test_tabs_between_words_do_not_hide_a_heading(monkeypatch: pytest.MonkeyPatch) -> None:
+    lines = "Άρθρο\t23:\tΑποδεικτικά\tμέσα\tκριτηρίων\nαπόσπασμα του ποινικού μητρώου"
+    monkeypatch.setattr(pdfium.PdfTextPage, "get_text_bounded", lambda _: lines)
+    reading = read_requirements(read_pdf(pdf(TERMS[:1])))
+    assert reading.found == (("proof", "23", 1),)
+    assert [(d.key, d.stage) for d in reading.documents] == [("criminal_record", "award")]
 
 
 def test_repeated_headers_are_dropped() -> None:

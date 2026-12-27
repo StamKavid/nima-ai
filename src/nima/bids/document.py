@@ -18,11 +18,16 @@ TERMS_CHAPTER = 2
 
 _LOOKALIKES = str.maketrans("ABEZHIKMNOPTXY", "ΑΒΕΖΗΙΚΜΝΟΡΤΧΥ")
 _HEADING = re.compile(r"\s*(\d{1,2}(?:\.\d{1,2}){1,3})\.?\s*([^\s\d.].*)")
+# A PDF can lose the chapter number: ".4.5 Χρόνος ισχύος" for "2.4.5". Only the terms are searched
+# by title, so the chapter is taken to be theirs.
+_NO_CHAPTER = re.compile(r"^\s*(?=\.\d{1,2}\.\d{1,2}\.?\s)")
 # Works declarations number by article and letter: "Άρθρο 15: Εγγύηση", "22.Β. Καταλληλότητα".
 _ARTICLE = re.compile(r"\s*ΑΡΘΡΟ\s+(\d{1,2})\s*[:.–-]?\s*([^\s\d.:].*)")
 _LETTERED = re.compile(r"\s*(\d{1,2})\.\s?(ΣΤ|[Α-Ε])((?:\.\d{1,2})*)\.?\s+(\S.*)")
 _LETTERS = {"Α": 1, "Β": 2, "Γ": 3, "Δ": 4, "Ε": 5, "ΣΤ": 6}
 _LEADER = re.compile(r"\.{4,}|…{2,}")
+# PDFium marks a hyphen at the end of a line with U+0002, and some files put tabs between words.
+_CONTROLS = str.maketrans({"\x00": "", "\x02": "-", "\t": " "})
 _WORDS = re.compile(r"[^\W\d_]+")
 _SPACED = re.compile(r"[^\W\d_]+(?: [^\W\d_]+)+")
 # A final sigma is never a word, so a page full of loose ones has spaces inside its words.
@@ -152,8 +157,7 @@ def read_pdf(body: bytes) -> Document:
             document.close()
     except pdfium.PdfiumError:
         raise BidError("document_unreadable") from None
-    # PDFium marks a hyphen at the end of a line with U+0002.
-    texts = [text.replace("\x00", "").replace("\x02", "-") for text in texts]
+    texts = [text.translate(_CONTROLS) for text in texts]
     if _wrong_letters(texts):
         raise BidError("document_letters")
     return from_pages(rejoin(texts))
@@ -162,6 +166,7 @@ def read_pdf(body: bytes) -> Document:
 def _heading(text: str) -> tuple[tuple[int, ...], str] | None:
     if _LEADER.search(text):
         return None
+    text = _NO_CHAPTER.sub(str(TERMS_CHAPTER), text)
     folded = fold(text)
     if match := _HEADING.fullmatch(text):
         number, start = tuple(int(part) for part in match[1].split(".")), match.start(2)
