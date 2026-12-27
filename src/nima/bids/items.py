@@ -28,6 +28,7 @@ _OPENING = re.compile(
 KIND_LABELS = {key: label for key, label, _ in _KINDS}
 # A table of these is already named by its own rule.
 _NAMED_TABLES = frozenset({"compliance", "references"})
+_NAMED_ATTESTATIONS = frozenset({"chamber", "performance"})
 
 
 def paper_opening(text: str, named: dict[str, str]) -> dict[str, str]:
@@ -37,5 +38,7 @@ def paper_opening(text: str, named: dict[str, str]) -> dict[str, str]:
         return {}
     key = match.lastgroup
     if key == "table" and named.keys() & _NAMED_TABLES:
+        return {}
+    if key == "attestation" and named.keys() & _NAMED_ATTESTATIONS:
         return {}
     return {key: KIND_LABELS[key]}

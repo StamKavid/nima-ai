@@ -2,8 +2,10 @@
 
 import pytest
 
+from nima.bids.annexes import asks_for_paper
 from nima.bids.document import from_pages
 from nima.bids.filed import demands, named_in_demand, named_in_list
+from nima.bids.items import paper_opening
 from nima.bids.match import PER_BID
 from nima.bids.requirements import NeededDocument, Quote, read_requirements
 from tests.bid_samples import TERMS
@@ -107,3 +109,46 @@ def test_a_listed_item_can_open_with_the_demand() -> None:
 def test_a_paper_written_for_one_bid_is_prepared_not_missing() -> None:
     assert {"training", "organisation", "price_list"} <= PER_BID
     assert "cv" not in PER_BID
+
+
+def test_what_the_winner_files_is_not_due_with_the_bid() -> None:
+    note = (
+        "Οι φορείς μεριμνούν να έχουν πιστοποιητικά ασφαλιστικής και φορολογικής ενημερότητας "
+        "ώστε, εφόσον αναδειχθούν προσωρινοί ανάδοχοι, να τα υποβάλουν με τα λοιπά "
+        "δικαιολογητικά κατακύρωσης."
+    )
+    section = "2.4.3.1 Δικαιολογητικά Συμμετοχής\nπεριλαμβάνουν:\n{}\n2.4.4 Άλλο\nx"
+    assert needed(section.format(note)) == {}
+    asked = "γ) αποδεικτικό φορολογικής ενημερότητας."
+    assert needed(section.format(f"{asked}\n{note}"))["tax_clearance"].quotes == (Quote(1, asked),)
+
+
+def test_the_law_on_the_form_of_leaflets_does_not_ask_for_them() -> None:
+    section = "2.4.3.2 Τεχνική προσφορά\nΥποβάλλονται:\n{}\n2.4.4 Άλλο\nx"
+    law = "• τα τεχνικά φυλλάδια και άλλα έντυπα, εταιρικά ή μη, με ειδικό τεχνικό περιεχόμενο"
+    assert "leaflets" not in needed(section.format(law))
+    assert "leaflets" in needed(section.format("• τα τεχνικά φυλλάδια των ειδών"))
+
+
+def test_the_next_row_of_a_table_is_not_part_of_the_demand() -> None:
+    row = "Αντίγραφο υποβάλλεται και με την τεχνική προσφορά 14 Νόμιμη εκπροσώπηση ΓΕΜΗ"
+    assert demands(row) == ("Αντίγραφο υποβάλλεται και με την τεχνική προσφορά",)
+
+
+def test_the_contract_on_personal_data_files_nothing() -> None:
+    clause = (
+        "Ο Υπεύθυνος Επεξεργασίας παρέχει άδεια για όσους δηλώθηκαν στην προσφορά του "
+        "Εκτελούντος και ο κατάλογος επισυνάπτεται."
+    )
+    assert demands(clause) == ()
+
+
+def test_an_example_in_brackets_is_not_a_paper_to_submit() -> None:
+    assert not asks_for_paper("Πρόταση απαιτήσεων ανά είδος (π.χ. ISO 9001, σήμανση CE).")
+    assert asks_for_paper("Απαιτείται πιστοποιητικό ποιότητας (π.χ. ISO 9001).")
+
+
+def test_an_attestation_with_a_name_of_its_own_is_listed_once() -> None:
+    registered = "4. Βεβαίωση εγγραφής στο οικείο Επαγγελματικό Μητρώο"
+    assert paper_opening(registered, {"chamber": "x"}) == {}
+    assert paper_opening(registered, {}).keys() == {"attestation"}

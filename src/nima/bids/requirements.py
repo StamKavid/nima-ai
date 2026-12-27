@@ -149,6 +149,11 @@ MAX_AMOUNTS = 4  # more than this in the guarantee section is a table of lots
 _EXCLUSION = re.compile(r"ΠΟΙΝΗ ΑΠΟ(?:ΚΛΕΙΣΜΟΥ|ΡΡΙΨΗΣ)|ΑΠΟΡΡΙΠΤΕΤΑΙ|ΑΠΑΡΑΔΕΚΤ")
 _NONE_REQUIRED = re.compile(r"ΔΕΝ (?:ΑΠΑΙΤ|ΖΗΤ|ΠΡΟΒΛΕΠ)\w*")
 _REQUIRED = re.compile(r"ΑΠΑΙΤ|ΠΡΕΠΕΙ|ΟΦΕΙΛ|ΥΠΟΒΑΛΛ|ΠΡΟΣΚΟΜΙΖ")
+# What the winner files later, and the law on the form of leaflets: neither asks a bidder.
+_NOT_FROM_BIDDERS = re.compile(
+    r"ΑΝΑΔΟΧΟ[^.]{0,80}ΔΙΚΑΙΟΛΟΓΗΤΙΚ\w+ ΚΑΤΑΚΥΡΩΣΗΣ"
+    r"|ΦΥΛΛΑΔΙΑ ΚΑΙ ΑΛΛΑ ΕΝΤΥΠΑ, ΕΤΑΙΡΙΚΑ Η ΜΗ"
+)
 _LEFT_EMPTY = re.compile(r"\W*ΚΕΝΟ\W*")
 _SENTENCE = re.compile(r"[.;·]\s")
 _MARKER = re.compile(
@@ -245,7 +250,9 @@ def documents_in(text: str) -> dict[str, str]:
     """Key and label of every known document a passage asks for."""
     # "Not required" cancels its own sentence, not the one after it.
     sentences = _SENTENCE.split(fold(text))
-    asked = ". ".join(s for s in sentences if not _NONE_REQUIRED.search(s))
+    asked = ". ".join(
+        s for s in sentences if not (_NONE_REQUIRED.search(s) or _NOT_FROM_BIDDERS.search(s))
+    )
     found = {key: label for key, label, pattern in DOCUMENTS if pattern.search(asked)}
     if "samples" in found and all(_ON_REQUEST.search(s) for s in sentences if _SAMPLES.search(s)):
         del found["samples"]
