@@ -208,16 +208,58 @@ On the 56 tender files read so far, four changed: these three, and one from an e
 guarantee amount had been left blank for the same reason. **That is not an accuracy score**, and the
 23 of 31 does not move, because it counts documents to submit. Faults still open:
 
-- A compliance table with no title, an application letter, a manufacturer's certificate and a
-  technical description are not listed.
+- A compliance table with no title is not listed.
 - A short summary of a declaration gives no guarantee, although the text states it.
 
-A person has not checked it.
+The owner checked the list of documents of one of the ten tenders against its two pages of contents
+and found it right. A person has not checked the other nine.
+
+**Then fixed: papers without a usual name.** In the two sections that list the papers of the bid, an
+item is now listed when it opens with a kind of paper: an application, an attestation, a description,
+a report, a permit or a table. Every item of such a kind is quoted, because each is a paper of its
+own. The other items stay out: most of them are statements or headings, not papers. On the 56 tender
+files read so far, six changed. They list eleven more kinds of paper, all of them asked for with the
+bid, and nothing was lost. Three of the eleven are in the tender the owner checked, where all eight
+documents are now listed. **That is not an accuracy score**, because the rule was written from these
+files.
+
+**Ten goods and services tenders, 2026-12-27, third set.** The next ten goods and services tenders
+from the same random list, leaving out works, studies and health. The rules were frozen after the fix
+above. An agent listed the documents of each tender before it saw the output.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 9 | 47 of 78 |
+| EU notice form, without the terms | 1 | 0 of 2, every section reported as not found |
+| **All** | **10** | **47 of 80** |
+
+**59%, against 24 of 51 (47%) on the six goods and services declarations of the first set.** The
+tenders differ, so part of the change can be chance. In the nine declarations:
+
+- The basic documents were found every time, 26 of 26. One tender asks for no guarantee, and none was
+  listed.
+- Of the documents a buyer adds, 21 of 52 were found.
+- Every bid validity was right. No wrong guarantee amount was shown, and one was left blank because
+  its section was not found.
+- Five missed documents are shown for a later stage, although the tender wants them with the bid.
+- Two documents that nobody asks for are listed: samples and a certificate, each from a passage about
+  something else.
+
+A document counts only when it has its own entry. Five of the missed ones can be read inside the
+quote of another document. No person has checked these ten lists.
+
+**Then fixed: the five shown for a later stage.** A list in an annex is now due with the bid when the
+passage before it says that bidders file those papers with their bid. Its items can be numbered or
+lettered, and one item can run on into a paragraph of its own. Tax and social security clearance are
+both recognised when the text names them in one phrase. On the 66 tender files read so far, three
+changed: the ones these faults came from. The five are now due with the bid, and one more paper is
+listed. **That is not an accuracy score.** Still open: papers named only in the section on selection
+or award criteria, such as CVs, and the two that nobody asks for.
 
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Forty open tenders have been compared by an agent; a person has not yet marked them.
+  counted. Fifty open tenders have been compared by an agent; a person has checked the list of one.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice

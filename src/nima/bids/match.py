@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Literal
 
 from nima.bids.company import Company
+from nima.bids.items import ITEM_KEYS
 from nima.bids.requirements import Reading
 from nima.sources.kimdis_notices import Notice
 
@@ -16,7 +17,7 @@ SUMMARY = "Προκήρυξη"
 # Written afresh for every bid, so never "missing".
 PER_BID = frozenset(
     {"espd", "guarantee", "declaration", "compliance", "samples", "manufacturer", "certificate"}
-)
+) | (ITEM_KEYS - {"permit"})
 
 
 @dataclass(frozen=True)

@@ -7,6 +7,7 @@ import pytest
 
 from nima.bids import BidError, document
 from nima.bids.document import fold, from_pages, read_pdf, rejoin
+from nima.bids.items import paper_opening
 from nima.bids.letters import right_letter
 from nima.bids.requirements import Quote, Reading, documents_in, read_requirements
 from nima.bids.timing import paragraphs_due_with_bid
@@ -389,5 +390,84 @@ def test_a_list_of_what_bidders_submit_in_an_annex_is_due_with_the_bid() -> None
     assert later["iso_9001"] == "hold"
 
 
+@pytest.mark.parametrize(
+    ("intro", "listed", "stage"),
+    [
+        (
+            "Με την προσφορά οι οικονομικοί φορείς (υποψήφιοι Ανάδοχοι) θα πρέπει να καταθέσουν:",
+            "• Φυλλάδια.\nΗ εγγύηση καλύπτει βλάβες.\n• Πιστοποιητικό ISO 9001:2015.",
+            "submit",
+        ),
+        (
+            "Οι δικαιούμενοι συμμετοχής υποβάλλουν μαζί με την προσφορά τους και τα εξής:",
+            "α) Φυλλάδια.\nβ) Πιστοποιητικό ISO 9001:2015.",
+            "submit",
+        ),
+        (  # two paragraphs that are not items end the list
+            "Με την προσφορά τους οι προσφέροντες καταθέτουν:",
+            "• Φυλλάδια.\nΆλλο κείμενο.\nΚαι άλλο.\n• Πιστοποιητικό ISO 9001:2015.",
+            "hold",
+        ),
+        (  # another kind of marker starts something else
+            "Με την προσφορά τους οι προσφέροντες καταθέτουν:",
+            "• Φυλλάδια.\n4. Πιστοποιητικό ISO 9001:2015.",
+            "hold",
+        ),
+        ("Ο ανάδοχος με την προσφορά του καταθέτει:", "• Πιστοποιητικό ISO 9001:2015.", "hold"),
+        (
+            "Με την προσφορά τους οι προσφέροντες καταθέτουν:",
+            "Πιστοποιητικό ISO 9001:2015.",
+            "hold",
+        ),
+        ("Με την προσφορά τους οι προσφέροντες καταθέτουν:", "", "hold"),
+    ],
+)
+def test_a_list_filed_with_the_bid_is_due_with_the_bid(intro: str, listed: str, stage: str) -> None:
+    annex = f"ΠΑΡΑΡΤΗΜΑ Ι – Τεχνική περιγραφή.\n{intro}\n{listed}"
+    documents = {d.key: d for d in read(*TERMS, annex).documents}
+    assert documents["iso_9001"].stage == stage
+    assert (documents["iso_9001"].timing == Quote(3, intro)) == (stage == "submit")
+
+
+def test_tax_and_social_clearance_can_share_a_phrase() -> None:
+    both = {"tax_clearance", "social_clearance"}
+    assert documents_in("πιστοποιητικά φορολογικής και ασφαλιστικής ενημερότητας").keys() == both
+    assert documents_in("αποδεικτικά ασφαλιστικής και φορολογικής ενημερότητας").keys() == both
+
+
 def test_a_trade_register_is_a_chamber_certificate() -> None:
     assert "chamber" in documents_in("Πιστοποιητικό του επαγγελματικού ή εμπορικού μητρώου.")
+
+
+def test_a_listed_item_that_opens_with_a_paper_is_listed() -> None:
+    reading = read(
+        "2.4.3.1 Δικαιολογητικά Συμμετοχής\nπεριλαμβάνουν:\n"
+        "α) Αίτηση συμμετοχής σε μορφή επιστολής.\nβ) Το ΕΕΕΣ.\n"
+        "2.4.3.2 Τεχνική προσφορά\nΘα περιλαμβάνει:\n"
+        "(α) Βεβαίωση συνεργασίας με τον οίκο.\n"
+        "(β) Αναλυτική τεχνική περιγραφή των ειδών και τεχνικά φυλλάδια.\n"
+        "(γ) Σύντομη περιγραφή του ελέγχου.\n(δ) Πίνακας Συμμόρφωσης.\n"
+        "2.4.4 Άλλο\nx"
+    )
+    assert {d.key: (d.stage, len(d.quotes)) for d in reading.documents} == {
+        "application": ("submit", 1),
+        "espd": ("submit", 1),
+        "attestation": ("submit", 1),
+        "description": ("submit", 2),
+        "leaflets": ("submit", 1),
+        "compliance": ("submit", 1),
+    }
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "α) το τμήμα της σύμβασης που θα αναθέσουν σε τρίτους.",
+        "α) ότι η αίτηση είναι αληθής.",
+        "1) έλαβαν γνώση της έκθεσης.",
+        "Η περιγραφή των ειδών βρίσκεται στη μελέτη.",
+    ],
+)
+def test_a_statement_in_a_list_is_not_a_paper(item: str) -> None:
+    assert paper_opening(item, {}) == {}
+    assert read(f"2.4.3.2 Τεχνική προσφορά\n{item}\n2.4.4 Άλλο\nx").documents == ()

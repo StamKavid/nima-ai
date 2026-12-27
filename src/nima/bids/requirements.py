@@ -13,6 +13,7 @@ from typing import Literal
 
 from nima.bids.annexes import annex_blocks, asks_for_paper, declaration_form, threatens_exclusion
 from nima.bids.document import Document, TextLine, find_section, fold
+from nima.bids.items import paper_opening
 from nima.bids.timing import lists_bidder_papers, paragraphs_due_with_bid
 
 # submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
@@ -57,6 +58,7 @@ SECTIONS = tuple(
     (key, label, re.compile(_PREFIX + pattern), stage)
     for key, label, pattern, stage in _SECTION_RULES
 )
+LISTS = ("participation", "technical_offer")  # sections that list the papers of the bid
 # Sections whose every paragraph the bidder answers.
 ANSWERED = ("suitability", "financial", "technical", "quality", "technical_offer")
 
@@ -92,11 +94,15 @@ DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
         ),
         ("accounts", "Ισολογισμοί ή οικονομικές καταστάσεις", r"ΙΣΟΛΟΓΙΣΜ|ΟΙΚΟΝΟΜΙΚ\w+ ΚΑΤΑΣΤΑΣ"),
         ("criminal_record", "Απόσπασμα ποινικού μητρώου", r"ΠΟΙΝΙΚ\w+ ΜΗΤΡΩ"),
-        ("tax_clearance", "Φορολογική ενημερότητα", r"ΦΟΡΟΛΟΓΙΚ\w+ (?:ΕΝΗΜΕΡΟΤΗΤ|ΥΠΟΧΡΕΩΣ)"),
+        (
+            "tax_clearance",
+            "Φορολογική ενημερότητα",
+            r"ΦΟΡΟΛΟΓΙΚ\w+ (?:(?:ΚΑΙ ΑΣΦΑΛΙΣΤΙΚ\w+ )?ΕΝΗΜΕΡΟΤΗΤ|ΥΠΟΧΡΕΩΣ)",
+        ),
         (
             "social_clearance",
             "Ασφαλιστική ενημερότητα",
-            r"ΑΣΦΑΛΙΣΤΙΚ\w+ ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ|ΕΙΣΦΟΡ\w+ ΚΟΙΝΩΝΙΚΗΣ",
+            r"ΑΣΦΑΛΙΣΤΙΚ\w+ (?:ΚΑΙ ΦΟΡΟΛΟΓΙΚ\w+ )?ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ|ΕΙΣΦΟΡ\w+ ΚΟΙΝΩΝΙΚΗΣ",
         ),
         ("company_registry", "Πιστοποιητικά ΓΕΜΗ", r"\bΓ\.?\s?Ε\.?\s?ΜΗ\b"),
         ("identity", "Αντίγραφο ταυτότητας ή διαβατηρίου", r"ΔΕΛΤΙΟΥ? ΤΑΥΤΟΤΗΤΑΣ|ΔΙΑΒΑΤΗΡΙ"),
@@ -135,6 +141,7 @@ _MARKER = re.compile(
     r"(?:[α-ωa-z]{1,4}|\d{1,2})[.)]\s|[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S|\d{1,2}(?:\.\d{1,2}){1,4}"
 )
 _BULLET = re.compile(r"[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S")
+_NUMBERED = re.compile(r"(?:[α-ω]{1,3}|\d{1,2})[.)]\s")
 _EURO = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
 _EURO_AFTER = re.compile(r"\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\)\s*(?:€|ΕΥΡΩ)")
 _EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
@@ -177,6 +184,7 @@ class Asked:
     stage: Stage
     quotes: tuple[Quote, ...]
     timing: Quote | None = None
+    listed: bool = False  # a list of papers, so an item can name one by its opening words
 
 
 @dataclass(frozen=True)
@@ -231,10 +239,10 @@ def documents_in(text: str) -> dict[str, str]:
     return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in numbers}
 
 
-def _named(text: str, stage: Stage) -> dict[str, str]:
+def _named(text: str, stage: Stage, listed: bool) -> dict[str, str]:
     named = documents_in(text)
     if stage != "annex":
-        return named
+        return named | paper_opening(text, named) if listed else named
     if "ΠΙΣΤΟΠΟΙ" not in fold(text):
         # A specification names the standard a product follows, which is not a paper to submit.
         named = {key: label for key, label in named.items() if not key.startswith("iso_")}
@@ -253,7 +261,7 @@ def _documents(asked: tuple[Asked, ...]) -> tuple[NeededDocument, ...]:
         passages = sorted(asked, key=lambda item: item.timing is not None)
         for item in passages:
             for quote in item.quotes if item.stage == wanted else ():
-                for key, label in _named(quote.text, item.stage).items():
+                for key, label in _named(quote.text, item.stage, item.listed).items():
                     found.setdefault(key, (label, item.timing, []))[2].append(quote)
         for key, (label, timing, where) in found.items():
             quotes = tuple(dict.fromkeys(where))
@@ -303,6 +311,22 @@ def _annex_quotes(document: Document, after_page: int) -> tuple[Quote, ...]:
     return tuple(kept.values())
 
 
+def _listed(following: tuple[Quote, ...]) -> tuple[Quote, ...]:
+    """The items of the list that starts here; one can run on into a paragraph of its own."""
+    if not following:
+        return ()
+    marker = next((m for m in (_BULLET, _NUMBERED) if m.match(following[0].text)), None)
+    if marker is None:
+        return ()
+    items: list[Quote] = []
+    for quote, after in zip(following, (*following[1:], None), strict=True):
+        if marker.match(quote.text):
+            items.append(quote)
+        elif after is None or not marker.match(after.text):
+            break
+    return tuple(items)
+
+
 def _annex_lists(document: Document, after_page: int) -> tuple[Asked, ...]:
     """Lists in the annexes of the papers that bidders submit."""
     result = []
@@ -311,7 +335,7 @@ def _annex_lists(document: Document, after_page: int) -> tuple[Asked, ...]:
         for position, quote in enumerate(quotes):
             if not lists_bidder_papers(quote.text):
                 continue
-            items = tuple(takewhile(lambda item: _BULLET.match(item.text), quotes[position + 1 :]))
+            items = _listed(quotes[position + 1 :])
             if items:
                 result.append(Asked("submit", items, quote))
     return tuple(result)
@@ -377,7 +401,7 @@ def read_requirements(document: Document) -> Reading:
     bodies["annex"] = ("annex", annex)
     due = _due_with_bid(quotes_of("proof"))
     numbers = {key: number for key, number, _ in found}
-    asked = [Asked(stage, quotes) for stage, quotes in bodies.values()]
+    asked = [Asked(stage, quotes, listed=key in LISTS) for key, (stage, quotes) in bodies.items()]
     asked += [
         Asked("submit", quotes, due[numbers[key]])
         for key, (stage, quotes) in bodies.items()

@@ -174,6 +174,24 @@ def test_a_draft_shows_where_the_tender_asks_for_a_paper_with_the_bid(
     assert f'Υποβάλλεται με την προσφορά<br><q>{shown}</q> <span class="page">σελ. 2' in html
 
 
+def test_a_draft_quotes_every_paper_named_only_by_its_kind(
+    kimdis: Callable[[Handler], None], ask: Callable[..., tuple[int, Any]], tmp_path: Path
+) -> None:
+    (tmp_path / "company.json").write_bytes(company())
+    items = (
+        "2.4.3.2 Τεχνική προσφορά\n1) Περιγραφή της ομάδας.\n2) Περιγραφή του ελέγχου.\n3) Άδεια."
+    )
+    kimdis(answers(pdf((TERMS[0], items))))
+    code, result = ask(*draft_args(tmp_path))
+    documents = result["documents"]
+    assert (code, documents["description"], documents["permit"]) == (0, "prepare", "missing")
+    checklist = (tmp_path / "bid.html").read_text().split("Τεχνική ή άλλη περιγραφή", 1)[1]
+    row = checklist.split("</tr>", 1)[0]
+    assert "Περιγραφή της ομάδας." in row
+    assert "Περιγραφή του ελέγχου." in row
+    assert "ακόμη σημεία" not in row
+
+
 def test_a_draft_says_what_it_could_not_read(
     kimdis: Callable[[Handler], None], ask: Callable[..., tuple[int, Any]], tmp_path: Path
 ) -> None:
