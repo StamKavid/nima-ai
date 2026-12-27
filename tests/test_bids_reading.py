@@ -7,6 +7,7 @@ import pytest
 
 from nima.bids import BidError, document
 from nima.bids.document import fold, from_pages, read_pdf, rejoin
+from nima.bids.letters import right_letter
 from nima.bids.requirements import Reading, read_requirements
 from tests.bid_samples import TERMS, pdf
 
@@ -149,6 +150,39 @@ def test_what_always_goes_in_with_the_bid_is_never_for_the_winner_only() -> None
 def test_text_stored_as_other_letters_stops() -> None:
     with pytest.raises(BidError, match="document_letters"):
         read_pdf(pdf(("Τα ςτοιχεία και δικαιολογθτικά για τθν ςυμμετοχι των προςφερόντων " * 3,)))
+
+
+# What Word 2007 stores for each letter it draws in Calibri, and the widths that differ.
+STORED = {"ς": "σ", "σ": "ς", "έ": "ζ", "ζ": "η", "η": "θ", "ή": "ι", "θ": "κ", "ύ": "φ"}
+STORED |= {"ώ": "ϊ", "ϋ": "χ", "Η": "Θ", "Ι": "Λ", "Π": "Ρ", "Ρ": "\u03a2", "Έ": "Ζ"}
+WIDTHS = {"ι": 270, "ή": 540, "κ": 460, "θ": 530, "ύ": 540, "φ": 650, "ϊ": 340, "ώ": 700}
+WIDTHS |= {"Η": 620, "Θ": 660, "Ι": 250, "Λ": 570, "Π": 620, "Ρ": 520, "Έ": 640, "Σ": 460}
+WIDTHS |= {"Τ": 490, "Κ": 520, "Μ": 850, "Φ": 760}
+DRAWN = (
+    "Έγγραφα της σύμβασης, εφόσον ζητηθούν: κάθε φορέας δηλώνει την ευρωπαϊκή καταγωγή.\n"
+    "ΠΡΟΜΗΘΕΙΑ ΚΑΙ ΦΥΛΑΞΗ ΥΛΙΚΩΝ. Ο προϋπολογισμός και η χρήση."
+)
+
+
+def test_letters_word_2007_stored_wrongly_are_told_apart_by_their_width() -> None:
+    pages = (DRAWN,)
+    lines = read_pdf(pdf(pages, "ABCDEE+Calibri", STORED, WIDTHS)).lines
+    assert "\n".join(line.text for line in lines) == pages[0]
+    # The same fault in a font whose widths are not known still stops.
+    with pytest.raises(BidError, match="document_letters"):
+        read_pdf(pdf(pages, "Other", STORED, WIDTHS))
+
+
+def test_a_width_decides_only_between_letters_that_share_a_code() -> None:
+    assert [right_letter("κ", 0.46), right_letter("κ", 0.53)] == ["κ", "θ"]
+    assert [right_letter(letter, 0.5) for letter in "αζ"] == ["α", "έ"]
+
+
+def test_a_guarantee_stated_for_each_lot_in_its_own_sentence_is_kept_whole() -> None:
+    lots = "".join(f"\nΓια την ομάδα {n}: εγγύηση ποσού {n}.000,00 €." for n in range(1, 7))
+    reading = read(f"2.2.2 Εγγύηση συμμετοχής\nΚατατίθεται εγγύηση συμμετοχής.{lots}")
+    assert [int(value) for value, _ in reading.guarantee_amounts] == [n * 1000 for n in range(1, 7)]
+    assert reading.guarantee_table_page is None
 
 
 TERMS_END = "2.4.5 Χρόνος ισχύος των προσφορών\nΈξι (6) μήνες."

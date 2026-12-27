@@ -253,7 +253,10 @@ def _guarantee_amounts(
         return found, None
     per_quote = [(quote, _amounts(quote.text)) for quote in quotes]
     stated = tuple((v, q) for q, values in per_quote if len(values) == 1 for v in values)
-    table = next(q for q, values in per_quote if values and (len(values) > 1 or not stated))
+    if len(stated) == len(found):
+        # Each lot has a sentence of its own, so there is no table to point to.
+        return found, None
+    table = next(q for q, values in per_quote if len(values) > 1)
     return stated[:1], table.page
 
 

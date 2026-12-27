@@ -131,8 +131,13 @@ Faults this showed, and what was done after the score:
   ΕΕΕΣ was shown as "winner only". The spaces are now closed with the document's own words, and the
   ΕΕΕΣ and the guarantee can no longer be listed as winner only.
 - A technical annex was skipped when its title also named the budget. It is now read.
-- Text stored with an old Greek font reads as other letters. The run now stops with
-  `document_letters`; such a file still cannot be read.
+- One declaration was saved by Word 2007, which stores Calibri's Greek letters as their neighbours
+  ("τθσ" for "της") and gives some pairs, such as κ and θ, the same code. Each letter is still drawn
+  at its own width, so the text is now put right from the letter and its width. On that file, words
+  also seen in the other 35 tenders rose from 41% to 96%, and five of its six documents are listed.
+  Another font stored wrongly still stops with `document_letters`.
+- That file gives each lot's guarantee in its own sentence, which stopped the run once it could be
+  read. All the amounts are now kept.
 - Papers named without a usual keyword are still missed: CVs, equipment lists, training programmes.
 
 These fixes came from the same tenders, so the score above stays the last fair one.
