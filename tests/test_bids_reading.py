@@ -390,6 +390,51 @@ def test_a_list_of_what_bidders_submit_in_an_annex_is_due_with_the_bid() -> None
     assert later["iso_9001"] == "hold"
 
 
+@pytest.mark.parametrize(
+    ("intro", "listed", "stage"),
+    [
+        (
+            "Με την προσφορά οι οικονομικοί φορείς (υποψήφιοι Ανάδοχοι) θα πρέπει να καταθέσουν:",
+            "• Φυλλάδια.\nΗ εγγύηση καλύπτει βλάβες.\n• Πιστοποιητικό ISO 9001:2015.",
+            "submit",
+        ),
+        (
+            "Οι δικαιούμενοι συμμετοχής υποβάλλουν μαζί με την προσφορά τους και τα εξής:",
+            "α) Φυλλάδια.\nβ) Πιστοποιητικό ISO 9001:2015.",
+            "submit",
+        ),
+        (  # two paragraphs that are not items end the list
+            "Με την προσφορά τους οι προσφέροντες καταθέτουν:",
+            "• Φυλλάδια.\nΆλλο κείμενο.\nΚαι άλλο.\n• Πιστοποιητικό ISO 9001:2015.",
+            "hold",
+        ),
+        (  # another kind of marker starts something else
+            "Με την προσφορά τους οι προσφέροντες καταθέτουν:",
+            "• Φυλλάδια.\n4. Πιστοποιητικό ISO 9001:2015.",
+            "hold",
+        ),
+        ("Ο ανάδοχος με την προσφορά του καταθέτει:", "• Πιστοποιητικό ISO 9001:2015.", "hold"),
+        (
+            "Με την προσφορά τους οι προσφέροντες καταθέτουν:",
+            "Πιστοποιητικό ISO 9001:2015.",
+            "hold",
+        ),
+        ("Με την προσφορά τους οι προσφέροντες καταθέτουν:", "", "hold"),
+    ],
+)
+def test_a_list_filed_with_the_bid_is_due_with_the_bid(intro: str, listed: str, stage: str) -> None:
+    annex = f"ΠΑΡΑΡΤΗΜΑ Ι – Τεχνική περιγραφή.\n{intro}\n{listed}"
+    documents = {d.key: d for d in read(*TERMS, annex).documents}
+    assert documents["iso_9001"].stage == stage
+    assert (documents["iso_9001"].timing == Quote(3, intro)) == (stage == "submit")
+
+
+def test_tax_and_social_clearance_can_share_a_phrase() -> None:
+    both = {"tax_clearance", "social_clearance"}
+    assert documents_in("πιστοποιητικά φορολογικής και ασφαλιστικής ενημερότητας").keys() == both
+    assert documents_in("αποδεικτικά ασφαλιστικής και φορολογικής ενημερότητας").keys() == both
+
+
 def test_a_trade_register_is_a_chamber_certificate() -> None:
     assert "chamber" in documents_in("Πιστοποιητικό του επαγγελματικού ή εμπορικού μητρώου.")
 

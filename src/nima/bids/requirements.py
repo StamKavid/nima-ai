@@ -94,11 +94,15 @@ DOCUMENTS: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple(
         ),
         ("accounts", "Ισολογισμοί ή οικονομικές καταστάσεις", r"ΙΣΟΛΟΓΙΣΜ|ΟΙΚΟΝΟΜΙΚ\w+ ΚΑΤΑΣΤΑΣ"),
         ("criminal_record", "Απόσπασμα ποινικού μητρώου", r"ΠΟΙΝΙΚ\w+ ΜΗΤΡΩ"),
-        ("tax_clearance", "Φορολογική ενημερότητα", r"ΦΟΡΟΛΟΓΙΚ\w+ (?:ΕΝΗΜΕΡΟΤΗΤ|ΥΠΟΧΡΕΩΣ)"),
+        (
+            "tax_clearance",
+            "Φορολογική ενημερότητα",
+            r"ΦΟΡΟΛΟΓΙΚ\w+ (?:(?:ΚΑΙ ΑΣΦΑΛΙΣΤΙΚ\w+ )?ΕΝΗΜΕΡΟΤΗΤ|ΥΠΟΧΡΕΩΣ)",
+        ),
         (
             "social_clearance",
             "Ασφαλιστική ενημερότητα",
-            r"ΑΣΦΑΛΙΣΤΙΚ\w+ ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ|ΕΙΣΦΟΡ\w+ ΚΟΙΝΩΝΙΚΗΣ",
+            r"ΑΣΦΑΛΙΣΤΙΚ\w+ (?:ΚΑΙ ΦΟΡΟΛΟΓΙΚ\w+ )?ΕΝΗΜΕΡΟΤΗΤ|ΕΦΚΑ|ΕΙΣΦΟΡ\w+ ΚΟΙΝΩΝΙΚΗΣ",
         ),
         ("company_registry", "Πιστοποιητικά ΓΕΜΗ", r"\bΓ\.?\s?Ε\.?\s?ΜΗ\b"),
         ("identity", "Αντίγραφο ταυτότητας ή διαβατηρίου", r"ΔΕΛΤΙΟΥ? ΤΑΥΤΟΤΗΤΑΣ|ΔΙΑΒΑΤΗΡΙ"),
@@ -137,6 +141,7 @@ _MARKER = re.compile(
     r"(?:[α-ωa-z]{1,4}|\d{1,2})[.)]\s|[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S|\d{1,2}(?:\.\d{1,2}){1,4}"
 )
 _BULLET = re.compile(r"[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S")
+_NUMBERED = re.compile(r"(?:[α-ω]{1,3}|\d{1,2})[.)]\s")
 _EURO = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
 _EURO_AFTER = re.compile(r"\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\)\s*(?:€|ΕΥΡΩ)")
 _EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
@@ -306,6 +311,22 @@ def _annex_quotes(document: Document, after_page: int) -> tuple[Quote, ...]:
     return tuple(kept.values())
 
 
+def _listed(following: tuple[Quote, ...]) -> tuple[Quote, ...]:
+    """The items of the list that starts here; one can run on into a paragraph of its own."""
+    if not following:
+        return ()
+    marker = next((m for m in (_BULLET, _NUMBERED) if m.match(following[0].text)), None)
+    if marker is None:
+        return ()
+    items: list[Quote] = []
+    for quote, after in zip(following, (*following[1:], None), strict=True):
+        if marker.match(quote.text):
+            items.append(quote)
+        elif after is None or not marker.match(after.text):
+            break
+    return tuple(items)
+
+
 def _annex_lists(document: Document, after_page: int) -> tuple[Asked, ...]:
     """Lists in the annexes of the papers that bidders submit."""
     result = []
@@ -314,7 +335,7 @@ def _annex_lists(document: Document, after_page: int) -> tuple[Asked, ...]:
         for position, quote in enumerate(quotes):
             if not lists_bidder_papers(quote.text):
                 continue
-            items = tuple(takewhile(lambda item: _BULLET.match(item.text), quotes[position + 1 :]))
+            items = _listed(quotes[position + 1 :])
             if items:
                 result.append(Asked("submit", items, quote))
     return tuple(result)

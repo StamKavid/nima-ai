@@ -248,6 +248,14 @@ tenders differ, so part of the change can be chance. In the nine declarations:
 A document counts only when it has its own entry. Five of the missed ones can be read inside the
 quote of another document. No person has checked these ten lists.
 
+**Then fixed: the five shown for a later stage.** A list in an annex is now due with the bid when the
+passage before it says that bidders file those papers with their bid. Its items can be numbered or
+lettered, and one item can run on into a paragraph of its own. Tax and social security clearance are
+both recognised when the text names them in one phrase. On the 66 tender files read so far, three
+changed: the ones these faults came from. The five are now due with the bid, and one more paper is
+listed. **That is not an accuracy score.** Still open: papers named only in the section on selection
+or award criteria, such as CVs, and the two that nobody asks for.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are

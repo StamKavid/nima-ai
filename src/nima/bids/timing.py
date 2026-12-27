@@ -19,6 +19,14 @@ _BIDDERS_SUBMIT = re.compile(
     r"(?:ΟΙΚΟΝΟΜΙΚΟΙ ΦΟΡΕΙΣ|ΠΡΟΣΦΕΡΟΝΤΕΣ|ΥΠΟΨΗΦΙΟΙ)[^.]{0,60}"
     r"(?:ΥΠΟΒΑΛ|ΠΡΟΣΚΟΜΙ)\w+[^.]{0,40}(?:ΔΙΚΑΙΟΛΟΓΗΤΙΚΑ|ΠΙΣΤΟΠΟΙΗΤΙΚΑ|ΕΓΓΡΑΦΑ)"
 )
+# "With their bid the bidders have to file:", in either order, and nothing after it but the list.
+_BIDDER = r"(?:ΟΙΚΟΝΟΜΙΚΟΙ ΦΟΡΕΙΣ|ΠΡΟΣΦΕΡΟΝΤΕΣ|ΥΠΟΨΗΦΙΟΙ|ΣΥΜΜΕΤΕΧΟΝΤΕΣ|ΔΙΚΑΙΟΥΜΕΝΟΙ ΣΥΜΜΕΤΟΧΗΣ)"
+_WITH_THEIR_BID = r"ΜΕ ΤΗΝ (?:ΤΕΧΝΙΚΗ )?ΠΡΟΣΦΟΡΑ"
+_FILE = r"(?:ΥΠΟΒΑΛ|ΠΡΟΣΚΟΜΙ|ΚΑΤΑΘΕ)"
+_FILED_WITH_BID = re.compile(
+    rf"(?:{_WITH_THEIR_BID}[^.]{{0,40}}{_BIDDER}[^.]{{0,80}}{_FILE}"
+    rf"|{_BIDDER}[^.]{{0,80}}{_FILE}\w+[^.]{{0,20}}{_WITH_THEIR_BID})[^.]*:$"
+)
 
 
 def paragraphs_due_with_bid(text: str) -> tuple[str, ...]:
@@ -36,4 +44,5 @@ def paragraphs_due_with_bid(text: str) -> tuple[str, ...]:
 def lists_bidder_papers(text: str) -> bool:
     """Whether a passage says that bidders submit papers, so the list after it names them."""
     folded = fold(text)
-    return _BIDDERS_SUBMIT.search(folded) is not None and "ΑΝΑΔΟΧΟΣ" not in folded
+    submits = _BIDDERS_SUBMIT.search(folded) or _FILED_WITH_BID.search(folded)
+    return submits is not None and "ΑΝΑΔΟΧΟΣ" not in folded
