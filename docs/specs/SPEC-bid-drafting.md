@@ -140,12 +140,39 @@ Faults this showed, and what was done after the score:
   read. All the amounts are now kept.
 - Papers named without a usual keyword are still missed: CVs, equipment lists, training programmes.
 
-These fixes came from the same tenders, so the score above stays the last fair one.
+These fixes came from the same tenders, so they were scored again on new ones.
+
+**Ten more open tenders, 2026-12-27.** The next ten from the same random list, with the rules frozen
+after those fixes. An agent listed the documents of each tender before it saw the output.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 6 | 24 of 51 |
+| Works, standard declaration | 1 | 3 of 3 |
+| Invitation addressed to one bidder | 2 | 0 of 10, stopped with `terms_not_found` |
+| Answers to questions about an earlier declaration | 1 | nothing to find, stopped with `terms_not_found` |
+| **All** | **10** | **27 of 64** |
+
+**The share found did not improve:** 42%, against 41% the day before. Every guarantee amount and
+validity was right in the seven declarations, and the ΕΕΕΣ and the guarantee were always found. The
+reading faults fixed before this run did not come back. Of the 27 documents missed in the seven
+declarations:
+
+- Ten are shown, but only as something the bidder declares in the ΕΕΕΣ. The tender asks for the paper
+  itself with the bid, in the section on proof or in an annex.
+- One, a list of past contracts, is shown as winner only although the annex asks for it with the bid.
+- Sixteen are not listed as documents. Seven of these are in one tender that keeps its list in an
+  annex and under a heading the rules did not recognise.
+
+A document counts as found only when the quote shown is about that document. Two declarations that
+the output names, but backs with a passage about something else, are therefore counted as missed.
+
+A person has not checked it.
 
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Twenty open tenders have been compared by an agent; a person has not yet marked them.
+  counted. Thirty open tenders have been compared by an agent; a person has not yet marked them.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
