@@ -179,12 +179,38 @@ On the 46 tender files read so far, only three changed: the two these faults cam
 the earlier run that now lists a contracts list it had missed. **That is not an accuracy score.** It
 needs tenders the rules have not seen.
 
+**Ten more open tenders, 2026-12-27, second set.** The next ten from the same random list, leaving
+out two about hospitals, with the rules frozen after that fix. An agent listed the documents of each
+tender before it saw the output.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 3 | 11 of 15 |
+| Works, standard declaration | 4 | 12 of 12 |
+| Works declaration with Greek letters stored wrongly | 1 | 0 of 3, stopped with `document_letters` |
+| Two-page summary of a works declaration | 1 | 0 of 1 |
+| Deadline extension | 1 | nothing to find |
+| **All** | **10** | **23 of 31** |
+
+**The 74% is not comparable with the 42% before it.** Works declarations ask for only the three basic
+documents (ΕΕΕΣ, declaration, guarantee), and half of this set are works declarations. In the seven
+declarations that could be read, the basic documents were found every time, 21 of 21. Of the
+documents a buyer adds, 2 of 6 were. No document was shown for the wrong stage, and no wrong guarantee
+amount or validity was shown. Faults still open:
+
+- One guarantee amount and one bid validity are left blank although the text gives them.
+- In one works declaration the section on proof is not found, so no winner document is listed. The
+  output does say that the section was not found.
+- A compliance table with no title, an application letter, a manufacturer's certificate and a
+  technical description are not listed.
+- A short summary of a declaration gives no guarantee, although the text states it.
+
 A person has not checked it.
 
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Thirty open tenders have been compared by an agent; a person has not yet marked them.
+  counted. Forty open tenders have been compared by an agent; a person has not yet marked them.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
