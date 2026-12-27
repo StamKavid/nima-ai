@@ -271,10 +271,36 @@ have not seen can give one. Across all 66 tender files the change was read line 
 disappeared. Still open: papers described in other words, such as a country of production or a
 drinking-water certificate, the EU notice form, and the two that nobody asks for.
 
+**Ten goods and services tenders, 2026-12-27, fourth set.** The next ten from the same random list, on
+the same terms. The rules were frozen after the fix above. An agent listed the documents of each tender
+before it saw the output.
+
+| Kind | Tenders | Documents to submit found |
+|---|---|---|
+| Goods and services, standard declaration | 8 | 45 of 64 |
+| Short invitation, no standard sections | 1 | 0 of 3, every section reported as not found |
+| Notice of a change, names no document | 1 | 0 of 0 |
+| **All** | **10** | **45 of 67** |
+
+**67%, against 59% on the third set.** The rules from before the last fix, run on these same ten files,
+find 38 of 67 (57%). All seven documents gained are in one tender, so the size of the gain is uncertain.
+In the eight declarations:
+
+- The basic documents were found every time, 24 of 24.
+- Of the documents a buyer adds, 21 of 40 were found.
+- Every bid validity was right. Seven of eight guarantee amounts were right and none was wrong. The
+  other is set per lot, so the amount is blank and the page of the table is shown.
+- Two missed documents are shown for a later stage, although the tender wants them with the bid.
+- **Six documents that nobody asks for with the bid are listed, up from two on the third set.** Three of
+  them come from the last fix. Two more entries repeat a document that is already listed.
+
+The documents still missed are mostly described in the buyer's own words: a collective agreement, a
+financial analysis table, a methodology, an insurance policy. No person has checked these ten lists.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Fifty open tenders have been compared by an agent; a person has checked the list of one.
+  counted. Sixty open tenders have been compared by an agent; a person has checked the list of one.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
