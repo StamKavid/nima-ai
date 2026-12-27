@@ -253,8 +253,23 @@ passage before it says that bidders file those papers with their bid. Its items 
 lettered, and one item can run on into a paragraph of its own. Tax and social security clearance are
 both recognised when the text names them in one phrase. On the 66 tender files read so far, three
 changed: the ones these faults came from. The five are now due with the bid, and one more paper is
-listed. **That is not an accuracy score.** Still open: papers named only in the section on selection
-or award criteria, such as CVs, and the two that nobody asks for.
+listed. **That is not an accuracy score.**
+
+**Then fixed: papers wanted outside the standard list.** Buyers also ask for papers in the award
+criteria, in a specification or in an annex. `src/nima/bids/filed.py` now reads:
+
+- A sentence, anywhere, that files something with the bid, unless it is the template's own text on
+  joint bids, subcontractors or the form of papers.
+- A list that follows such a sentence, and a list in the award criteria that follows "will be filed:".
+- A paragraph that the list of bid papers points to, such as "the papers named in paragraph 2.2.6".
+- More kinds of paper: CVs, degrees, E3 tax forms, performance certificates, training programmes,
+  service networks, price lists, authorisations, management proposals and type approvals.
+
+Of the 27 papers on the ten lists that were still missed, 15 are now listed and 12 are not. The rules
+were written with those papers in view, so **that is not an accuracy score**; only tenders the rules
+have not seen can give one. Across all 66 tender files the change was read line by line: no paper
+disappeared. Still open: papers described in other words, such as a country of production or a
+drinking-water certificate, the EU notice form, and the two that nobody asks for.
 
 ## Done when
 
