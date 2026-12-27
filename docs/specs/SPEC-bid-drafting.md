@@ -297,6 +297,20 @@ In the eight declarations:
 The documents still missed are mostly described in the buyer's own words: a collective agreement, a
 financial analysis table, a methodology, an insurance policy. No person has checked these ten lists.
 
+**Then fixed: the six nobody asks for.** A document is no longer listed as due with the bid because of:
+
+- A note on what the winner files later with the award papers.
+- The law's own sentence on the form of leaflets.
+- The next row of a table that runs into a demand.
+- The contract on personal data, which speaks of what the bid already declared.
+- An example in brackets, such as "requirements for each kind (e.g. ISO, CE marking)".
+
+An attestation that a more exact rule names is listed once. Across the 76 tender files read so far, only
+the two tenders with these faults changed: the six are gone or back at their later stage, one repeat is
+gone, and no other document moved or disappeared. **That is not an accuracy score**, because the rules
+were written with those papers in view. Still open: a sentence that sends the reader to "the certificates
+above" is listed as a certificate of its own.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are

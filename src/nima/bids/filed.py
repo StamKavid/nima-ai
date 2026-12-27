@@ -49,7 +49,8 @@ _IN_DEMANDS: Rules = (
 # Written or priced for one bid, so a company cannot hold them ready.
 FILED_KEYS = frozenset({"training", "organisation", "price_list"})
 
-_SENTENCE = re.compile(r"(?<=[^\d\s])[.;·]\)?\s")
+# In a table the number of the next row ends the sentence: "με την τεχνική προσφορά 14 Νόμιμη".
+_SENTENCE = re.compile(r"(?<=[^\d\s])[.;·]\)?\s|(?<=προσφορά) \d{1,2} (?=[Α-ΩΆ-Ώ][α-ωά-ώ])")
 # PDF text runs a heading into the sentence below it. A capital article starts the sentence itself.
 _SUBJECT = re.compile(
     r"\s(?=Οι? (?:υποψήφι|ανάδοχο|προμηθευτ|προσφέρ|συμμετέχ|οικονομικ|δικαιούμεν|[ΥΑΠΣΟΔ])\w+)"
@@ -65,10 +66,11 @@ _DEMAND = re.compile(
     r"|ΤΕΧΝΙΚΗ ΠΡΟΣΦΟΡΑ (?:ΘΑ )?ΠΡΕΠΕΙ[^.]{0,30} ΝΑ (?:ΠΕΡΙΕΧΕΙ|ΠΕΡΙΛΑΜΒΑΝΕΙ)"
     r"|ΣΤΗΝ ΤΕΧΝΙΚΗ ΠΡΟΣΦΟΡΑ [^.]{0,30}ΠΕΡΙΛΑΜΒΑΝ[^.]{0,60}(?:ΠΕΡΙΓΡΑΦ|ΣΧΕΔΙ)"
 )
-# The template's own text on joint bids, subcontractors, borrowed capacity and the form of papers.
+# The template's own text on joint bids, subcontractors, borrowed capacity and the form of papers,
+# and the contract on personal data, which speaks of what the bid already declared.
 _STANDING = re.compile(
     r"\bΕΕΕΣ\b|\bΔΕΝ\b|ΠΕΡΙΠΤΩΣ|ΕΝΩΣΗΣ|ΥΠΕΡΓΟΛΑΒ|ΕΓΓΡΑΦΑ ΤΗΣ ΣΥΜΒΑΣΗΣ"
-    r"|ΣΥΜΜΟΡΦΩΣΗΣ ΣΥΜΦΩΝΑ|\bΑΝΑΔΟΧΟΥ\b"
+    r"|ΣΥΜΜΟΡΦΩΣΗΣ ΣΥΜΦΩΝΑ|\bΑΝΑΔΟΧΟΥ\b|ΥΠΕΥΘΥΝ\w+ ΕΠΕΞΕΡΓΑΣΙΑΣ|ΕΚΤΕΛΟΥΝΤ"
 )
 _LIST_DEMAND = re.compile(rf"(?:{_BID}[^.]*{_FILE}|{_FILE}[^.]*{_BID})[^.]*:$")
 _SHORT_DEMAND = re.compile(rf"{_FILE}\w+[^.]{{0,60}}:$")

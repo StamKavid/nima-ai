@@ -29,7 +29,8 @@ _ASKS = re.compile(
 _PAPER = re.compile(
     r"ΠΙΣΤΟΠΟΙΗΤΙΚ|ΒΕΒΑΙΩΣ|ΔΗΛΩΣ|ΦΥΛΛΑΔΙ|\bΔΕΙΓΜΑΤ|\bΔΕΙΓΜΑ\b|\bΑΔΕΙΑ[ΣΝ]?\b|\bΙSΟ\b"
 )
-_NOT_ASKED = re.compile(r"ΔΕΝ ΑΠΑΙΤ[^.;]*")
+# Not required, or only an example: "requirements for each kind (e.g. ISO, CE marking)".
+_NOT_ASKED = re.compile(r"ΔΕΝ ΑΠΑΙΤ[^.;]*|\(Π\.\s?Χ\.[^)]*\)")
 _AFTER_AWARD = re.compile(
     r"\bΑΝΑΔΟΧΟ|ΠΡΟΜΗΘΕΥΤΗΣ (?:ΘΑ|ΥΠΟΧΡΕ|ΟΦΕΙΛ)|ΠΑΡΑΛΑΒ|ΠΑΡΑΔΟΣ|ΤΙΜΟΛΟΓΙ|ΠΛΗΡΩΜ"
     r"|ΚΑΛΗΣ ΕΚΤΕΛΕΣΗΣ|ΔΗΛΩΣΗ (?:ΣΥΝΔΡΟΜΗΣ|ΣΥΜΜΕΤΟΧΗΣ)"
