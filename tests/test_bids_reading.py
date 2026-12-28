@@ -464,9 +464,10 @@ def test_a_listed_item_that_opens_with_a_paper_is_listed() -> None:
         "application": ("submit", 1),
         "espd": ("submit", 1),
         "attestation": ("submit", 1),
-        "description": ("submit", 2),
+        "description": ("submit", 1),
         "leaflets": ("submit", 1),
         "compliance": ("submit", 1),
+        "own_1": ("submit", 1),  # the second description is a paper of its own
     }
 
 
