@@ -40,6 +40,12 @@ _IN_LISTS: Rules = tuple(
 _IN_DEMANDS: Rules = (
     *_IN_LISTS,
     ("authorisation", "Εξουσιοδότηση", re.compile(r"ΕΞΟΥΣΙΟΔΟΤΗΣ")),
+    (
+        "approval",
+        "Έγκριση κατασκευαστή",
+        re.compile(r"ΕΓΚΡΙΣ\w+ ΚΑΤΑΣΚΕΥΑΣΤ|ΠΙΣΤΟΠΟΙΗΤΙΚΟΥ? ΕΓΚΡΙΣΗΣ(?! ΤΥΠΟΥ)"),
+    ),
+    ("form", KIND_LABELS["form"], re.compile(r"«ΕΝΤΥΠΟ")),
     ("permit", KIND_LABELS["permit"], re.compile(r"\bΑΔΕΙ(?:ΑΣ?|ΕΣ)\b")),
     ("report", KIND_LABELS["report"], re.compile(r"\bΕΚΘΕΣ(?:Η|ΗΣ|ΕΙΣ)\b")),
     ("methodology", KIND_LABELS["methodology"], re.compile(r"ΜΕΘΟΔΟΛΟΓΙΑ(?![^.]{0,60}ΕΚΘΕΣ)")),
@@ -91,6 +97,8 @@ _STANDING = re.compile(
     r"\bΕΕΕΣ\b|\bΔΕΝ\b|ΠΕΡΙΠΤΩΣ|ΕΝΩΣΗΣ|ΥΠΕΡΓΟΛΑΒ|ΕΓΓΡΑΦΑ ΤΗΣ ΣΥΜΒΑΣΗΣ"
     r"|ΣΥΜΜΟΡΦΩΣΗΣ ΣΥΜΦΩΝΑ|\bΑΝΑΔΟΧΟΥ\b|ΥΠΕΥΘΥΝ\w+ ΕΠΕΞΕΡΓΑΣΙΑΣ|ΕΚΤΕΛΟΥΝΤ"
 )
+# "If they have no station of their own, they file a list" still wants the list.
+_CONDITION = re.compile(r"ΕΦΟΣΟΝ ΔΕΝ [^.,]*,")
 _LIST_DEMAND = re.compile(rf"(?:{_BID}[^.]*{_FILE}|{_FILE}[^.]*{_BID})[^.]*:$")
 _SHORT_DEMAND = re.compile(rf"{_FILE}\w+[^.]{{0,60}}:$")
 _PROMISE = re.compile(r"(?<=ΥΠΕΥΘΥΝΗ ΔΗΛΩΣΗ),? (?:ΟΤΙ|ΜΕ ΤΗΝ ΟΠΟΙΑ|ΣΤΗΝ ΟΠΟΙΑ)\b.*", re.DOTALL)
@@ -114,7 +122,8 @@ def demands(text: str) -> tuple[str, ...]:
     return tuple(
         _without_heading(sentence)
         for sentence in _SENTENCE.split(text)
-        if _DEMAND.search(fold(sentence)) and not _STANDING.search(fold(sentence))
+        if _DEMAND.search(fold(sentence))
+        and not _STANDING.search(_CONDITION.sub("", fold(sentence)))
     )
 
 

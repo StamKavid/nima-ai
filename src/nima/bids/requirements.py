@@ -7,7 +7,7 @@ read drawings or scanned pages; the result says which parts were not found or no
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from itertools import takewhile
 from typing import Literal
@@ -29,6 +29,7 @@ from nima.bids.filed import (
     without_promise,
 )
 from nima.bids.items import paper_opening
+from nima.bids.listed import OWN_KEY, filed_items, own_label, same_paper, unnamed, wants_unnamed
 from nima.bids.timing import lists_bidder_papers, paragraphs_due_with_bid
 
 # submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
@@ -166,7 +167,7 @@ _MARKER = re.compile(
     r"(?:[α-ωa-z]{1,4}|\d{1,2})[.)]\s|[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S|\d{1,2}(?:\.\d{1,2}){1,4}"
 )
 _BULLET = re.compile(r"[•▪●➢✓\-–\u00ad\uf000-\uf0ff]\s*\S")
-_NUMBERED = re.compile(r"(?:[α-ω]{1,3}|\d{1,2})[.)]\s")
+_NUMBERED = re.compile(r"(?:[α-ω]{1,3}|\d{1,2})[.)]\s*(?=[^\W\d])")
 _EURO = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:€|ΕΥΡΩ)")
 _EURO_AFTER = re.compile(r"\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\)\s*(?:€|ΕΥΡΩ)")
 _EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
@@ -212,6 +213,7 @@ class Asked:
     quotes: tuple[Quote, ...]
     timing: Quote | None = None
     form: Form = "text"
+    whole: bool = False  # every paper in it is due with the bid, also one that no rule can name
 
 
 @dataclass(frozen=True)
@@ -313,6 +315,41 @@ def _documents(asked: tuple[Asked, ...]) -> tuple[NeededDocument, ...]:
     return tuple(sorted(result.values(), key=lambda needed: _STAGES.index(needed.stage)))
 
 
+def _own_quotes(item: Asked) -> tuple[Quote, ...]:
+    """Papers of a list or a demand that need an entry in the tender's own words."""
+
+    def names(text: str) -> dict[str, str]:
+        return _named(text, item.stage, item.form)
+
+    if not item.whole:
+        return ()
+    if item.form == "demand":
+        return tuple(q for q in item.quotes if not names(q.text) and wants_unnamed(q.text))
+    texts = tuple(quote.text for quote in item.quotes)
+    # A list found by the passage before it was introduced there.
+    items = filed_items(texts, introduced=item.timing is not None)
+    return tuple(item.quotes[found.position] for found in unnamed(items, names))
+
+
+def _with_own(asked: tuple[Asked, ...]) -> tuple[NeededDocument, ...]:
+    """The named documents, then what the tender wants with the bid that no rule could name."""
+    own: dict[str, tuple[Quote, Quote | None]] = {}
+    rest: list[Asked] = []
+    for item in asked:
+        quotes = _own_quotes(item)
+        for quote in quotes:
+            own.setdefault(same_paper(quote.text), (quote, item.timing))
+        kept = tuple(quote for quote in item.quotes if quote not in quotes)
+        rest.append(replace(item, quotes=kept))
+    named = _documents(tuple(rest))
+    split = sum(needed.stage == "submit" for needed in named)
+    unnamed_papers = tuple(
+        NeededDocument(f"{OWN_KEY}{n}", own_label(quote.text), "submit", (quote,), timing)
+        for n, (quote, timing) in enumerate(own.values(), 1)
+    )
+    return named[:split] + unnamed_papers + named[split:]
+
+
 def _guarantee_amounts(
     quotes: tuple[Quote, ...],
 ) -> tuple[tuple[tuple[Decimal, Quote], ...], int | None]:
@@ -381,13 +418,16 @@ def _lists(quotes: tuple[Quote, ...], introduces: Callable[[str], bool]) -> tupl
         for n, quote in enumerate(quotes)
         if introduces(quote.text)
     )
-    return tuple(Asked("submit", items, quote, "list") for quote, items in found if items)
+    return tuple(Asked("submit", items, quote, "list", True) for quote, items in found if items)
 
 
 def _filed_with_bid(document: Document, everything: tuple[Quote, ...], after: int) -> list[Asked]:
     """What single sentences and lists outside the standard sections want filed with the bid."""
     sentences = tuple(Quote(q.page, text) for q in everything for text in demands(q.text))
-    asked = [Asked("submit", sentences, form="demand"), *_lists(everything, introduces_filed_list)]
+    asked = [
+        Asked("submit", sentences, form="demand", whole=True),
+        *_lists(everything, introduces_filed_list),
+    ]
     if criteria := find_section(document, _AWARD_CRITERIA):
         asked += _lists(paragraphs(criteria.lines), introduces_list)
     if after:
@@ -475,7 +515,7 @@ def read_requirements(document: Document) -> Reading:
     due = _due_with_bid(quotes_of("proof"))
     numbers = {key: number for key, number, _ in found}
     asked = [
-        Asked(stage, quotes, form="list" if key in LISTS else "text")
+        Asked(stage, quotes, form="list" if key in LISTS else "text", whole=key in LISTS)
         for key, (stage, quotes) in bodies.items()
     ]
     asked += [
@@ -510,7 +550,7 @@ def read_requirements(document: Document) -> Reading:
             if key not in empty
             for quote in quotes_of(key)
         ),
-        documents=_documents(tuple(asked)),
+        documents=_with_own(tuple(asked)),
         # A percentage alone leaves this empty.
         guarantee_amounts=amounts,
         guarantee_table_page=table_page,

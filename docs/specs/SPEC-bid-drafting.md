@@ -356,6 +356,25 @@ makers' guarantees, methodologies and insurance policies. No person has checked 
 read as money. The amount is left blank and the page of the table is shown. None of the 76 older tender
 files changed, and nothing else changed in these ten.
 
+**Then changed: papers no rule names are kept in the tender's own words.** Rules for one kind of paper
+at a time did not carry over: the last three fair scores were 59%, 67% and 56%. Two general rules now
+sit behind the named ones, and still use no model:
+
+- When a passage says that the list after it goes in with the bid, every item of the list is a paper.
+  An item no rule names gets an entry titled with its own opening words. So does a second paper of the
+  same kind, such as the ISO 14001 of another maker.
+- A sentence that wants something filed with the bid gets an entry even when no rule can name it.
+
+What a bidder only states or declares, pointers to other paragraphs and the template's own sentences
+are left out. On the ten tenders of the fifth set 90 of 101 documents are now listed, and none is at the
+wrong stage. **That is not an accuracy score**, because the rules were written with these tenders in
+view. In the 76 older files, 18 entries are new and no document disappeared: 14 are asked for, three
+repeat a paper already listed and one is wrong. The draft shows these entries as "to prepare", because
+the company file cannot hold them.
+
+Of the 11 still missed, four stand in a table of contents, two are a second paper inside another
+paper's item, and five are asked for in plain sentences the rules do not recognise.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are

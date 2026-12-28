@@ -9,6 +9,7 @@ from typing import Literal
 from nima.bids.company import Company
 from nima.bids.filed import FILED_KEYS
 from nima.bids.items import HELD_KEYS, ITEM_KEYS
+from nima.bids.listed import OWN_KEY
 from nima.bids.requirements import Reading
 from nima.sources.kimdis_notices import Notice
 
@@ -66,7 +67,7 @@ def check_documents(reading: Reading, company: Company, notice: Notice) -> tuple
     deadline = notice.deadline.date() if notice.deadline else None
     result = []
     for needed in reading.documents:
-        if needed.key in PER_BID:
+        if needed.key in PER_BID or needed.key.startswith(OWN_KEY):
             result.append(Check(needed.key, "prepare", None, None))
             continue
         held = [document for document in company.documents if document.key == needed.key]
