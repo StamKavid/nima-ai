@@ -375,10 +375,40 @@ the company file cannot hold them.
 Of the 11 still missed, four stand in a table of contents, two are a second paper inside another
 paper's item, and five are asked for in plain sentences the rules do not recognise.
 
+**Ten goods and services tenders, 2026-12-28, sixth set.** Ten notices whose buyers were in no earlier
+set, drawn in a seeded order. The rules were frozen after the change above. An agent listed the
+documents of each tender before it saw the output.
+
+| Documents to submit | Found |
+|---|---|
+| The basic three: ESPD, declaration, guarantee | 28 of 30 |
+| Documents a buyer adds | 7 of 24 |
+| **All** | **35 of 54** |
+
+**65%, but the last change did not carry over.** The rules from before it find 34 of 54 on these same
+ten files, so it gained one document. The total is higher than on the fifth set (56%) because these
+tenders ask for fewer extra documents. On those extra documents the result is lower: 29% against 38%.
+
+- Ten of the 19 missed documents stand in a table of contents for the technical offer, in two tenders.
+- Five are in one tender that does not use the standard template. The ESPD and the declaration are among
+  them. Nima names ten chapters it could not find there.
+- Three are a technical offer asked for as a file, and one is a set of compliance tables.
+- One of the seven is a borderline match: a general certificate entry that also quotes another paper.
+- **One guarantee was wrong.** A table of two lots gave their budgets beside the right amounts. Seven
+  were right and two were blank.
+- Eight bid validities were right and two were blank.
+- Two documents that nobody asks for with the bid are listed. None is at the wrong stage.
+
+No person has checked these ten lists.
+
+**Then fixed: budgets read as guarantees.** When one amount in a passage is exactly 1% or 2% of another,
+the passage is a table with budgets. The amounts are left blank and the page is shown. Of the other 79
+tender files on disk, none changed.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Seventy open tenders have been compared by an agent; a person has checked the list of one.
+  counted. Eighty open tenders have been compared by an agent; a person has checked the list of one.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice

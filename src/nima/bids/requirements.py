@@ -153,6 +153,9 @@ _STANDARD = re.compile(r"(?<![:\d-])\d{4,5}")
 _WITH_BID = frozenset({"espd", "guarantee"})
 MAX_LISTED = 8  # list items quoted after a passage that ends with a colon
 MAX_AMOUNTS = 4  # more than this in the guarantee section is a table of lots
+# The usual shares of the budget a guarantee is set at; the law allows at most 2%.
+GUARANTEE_SHARES = (Decimal("0.01"), Decimal("0.02"))
+CENT = Decimal("0.01")
 _EXCLUSION = re.compile(r"ΠΟΙΝΗ ΑΠΟ(?:ΚΛΕΙΣΜΟΥ|ΡΡΙΨΗΣ)|ΑΠΟΡΡΙΠΤΕΤΑΙ|ΑΠΑΡΑΔΕΚΤ")
 _NONE_REQUIRED = re.compile(r"ΔΕΝ (?:ΑΠΑΙΤ|ΖΗΤ|ΠΡΟΒΛΕΠ)\w*")
 _REQUIRED = re.compile(r"ΑΠΑΙΤ|ΠΡΕΠΕΙ|ΟΦΕΙΛ|ΥΠΟΒΑΛΛ|ΠΡΟΣΚΟΜΙΖ")
@@ -350,6 +353,12 @@ def _with_own(asked: tuple[Asked, ...]) -> tuple[NeededDocument, ...]:
     return named[:split] + unnamed_papers + named[split:]
 
 
+def _holds_budgets(values: tuple[Decimal, ...]) -> bool:
+    """One amount is exactly the guarantee for another, so the other is a budget."""
+    guarantees = {(value * share).quantize(CENT) for value in values for share in GUARANTEE_SHARES}
+    return any(value.quantize(CENT) in guarantees for value in values)
+
+
 def _guarantee_amounts(
     quotes: tuple[Quote, ...],
 ) -> tuple[tuple[tuple[Decimal, Quote], ...], int | None]:
@@ -359,9 +368,10 @@ def _guarantee_amounts(
         # The column heading holds the euro sign, so the amounts below it carry none.
         headed = (quote.page for quote in quotes if _ROW_NUMBER.search(fold(quote.text)))
         return (), next(headed, None)
-    if len({value for value, _ in found}) <= MAX_AMOUNTS:
-        return found, None
     per_quote = [(quote, _amounts(quote.text)) for quote in quotes]
+    budgets = any(_holds_budgets(values) for _, values in per_quote)
+    if len({value for value, _ in found}) <= MAX_AMOUNTS and not budgets:
+        return found, None
     stated = tuple((v, q) for q, values in per_quote if len(values) == 1 for v in values)
     if len(stated) == len(found):
         # Each lot has a sentence of its own, so there is no table to point to.

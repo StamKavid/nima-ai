@@ -279,6 +279,14 @@ def test_a_table_of_lots_is_pointed_to_and_not_read_as_guarantees() -> None:
     assert (bare.guarantee_amounts, bare.guarantee_table_page) == ((), 1)
 
 
+def test_a_short_table_of_lots_does_not_give_budgets_as_guarantees() -> None:
+    table = "Τμήμα 1 ΕΙΔΟΣ 31.000,00 € 620,00 € Τμήμα 2 ΕΙΔΟΣ 89.967,00 € 1.799,34 €"
+    reading = read(f"2.2.2 Εγγύηση συμμετοχής\nΠοσοστό 2% της αξίας, ήτοι:\n{table}")
+    assert (reading.guarantee_amounts, reading.guarantee_table_page) == ((), 1)
+    lots = read("2.2.2 Εγγύηση συμμετοχής\nΠοσό 620,00 € για το τμήμα 1 και 1.799,34 € για το 2.")
+    assert [str(value) for value, _ in lots.guarantee_amounts] == ["620.00", "1799.34"]
+
+
 def test_a_row_number_under_a_euro_heading_is_not_a_guarantee() -> None:
     clause = (
         "2.2.2 Εγγύηση συμμετοχής\nΠοσό σύμφωνα με τον πίνακα\n"
