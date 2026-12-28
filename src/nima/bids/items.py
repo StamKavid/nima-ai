@@ -15,14 +15,24 @@ _KINDS = (
     ("description", "Τεχνική ή άλλη περιγραφή", "ΠΕΡΙΓΡΑΦ"),
     ("report", "Έκθεση", "ΕΚΘΕΣ"),
     ("permit", "Άδεια", "ΑΔΕΙΑ"),
+    ("form", "Έντυπο", "ΕΝΤΥΠΟ(?! ΟΙΚΟΝΟΜΙΚ)"),
+    ("methodology", "Μεθοδολογία", r"ΜΕΘΟΔΟΛΟΓΙ(?!\w+ ΔΙΟΙΚΗΣ)"),
+    ("plan", "Σχέδιο υλοποίησης ή χρονοδιάγραμμα", "ΣΧΕΔΙΟ ΥΛΟΠΟΙΗΣ|ΧΡΟΝΟΔΙΑΓΡΑΜΜ"),
+    ("team", "Ομάδα έργου", "ΟΜΑΔΑΣ? (?:ΤΟΥ )?ΕΡΓΟΥ(?! ΘΑ| ΠΡΕΠΕΙ)"),
+    ("org_chart", "Οργανόγραμμα", "ΟΡΓΑΝΟΓΡΑΜΜ"),
+    ("insurance", "Ασφαλιστήριο συμβόλαιο", "ΑΣΦΑΛΙΣΤΗΡΙ"),
+    ("turnover", "Στοιχεία κύκλου εργασιών", r"ΚΥΚΛΟΥ?Σ? ΕΡΓΑΣΙΩΝ"),
     ("table", "Πίνακας ή κατάλογος", "ΠΙΝΑΚ|ΚΑΤΑΛΟΓ|ΚΑΤΑΣΤΑΣ"),
 )
 ITEM_KEYS = frozenset(key for key, _, _ in _KINDS)
+# Held by the company between bids; the others are written for one bid.
+HELD_KEYS = frozenset({"permit", "insurance", "turnover"})
 _MARKER = r"\s*(?:\(?(?:[Α-Ω]{1,4}|\d{1,2})[.)]|[•▪●➢✓\-–\u00ad\uf000-\uf0ff])\s*"
 # After one of these the word is not what the item is: "α) περίληψη της έκθεσης", "ότι η αίτηση".
 _NOT_THE_PAPER = r"(?!(?:ΟΤΙ|ΝΑ|ΜΕ|ΣΕ|ΑΠΟ|ΓΙΑ|ΣΥΜΦΩΝΑ|ΤΗΣ|ΤΟΥ|ΤΩΝ)\b)"
 _OPENING = re.compile(
-    rf"{_MARKER}(?:ΝΑ (?:ΚΑΤΑΤΕΘ|ΠΡΟΣΚΟΜΙΣΤ|ΥΠΟΒΛΗΘ)\w+ )?(?:{_NOT_THE_PAPER}[Α-Ω]+\s+){{0,4}}?"
+    rf"{_MARKER}(?:ΝΑ (?:ΚΑΤΑΤΕΘ|ΠΡΟΣΚΟΜΙΣΤ|ΥΠΟΒΛΗΘ)\w+ )?(?:ΑΝΤΙΓΡΑΦΟ (?:ΤΗΣ|ΤΟΥ|ΤΩΝ) )?"
+    rf"(?:{_NOT_THE_PAPER}[Α-Ω]+\s+){{0,4}}?"
     rf"(?:{'|'.join(f'(?P<{key}>{word})' for key, _, word in _KINDS)})"
 )
 KIND_LABELS = {key: label for key, label, _ in _KINDS}

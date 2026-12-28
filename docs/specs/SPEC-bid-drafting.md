@@ -311,6 +311,21 @@ gone, and no other document moved or disappeared. **That is not an accuracy scor
 were written with those papers in view. Still open: a sentence that sends the reader to "the certificates
 above" is listed as a certificate of its own.
 
+**Then fixed: the 22 documents missed on the fourth set.** All 22 are now listed. The reader now takes:
+
+- More kinds of listed item: forms, methodologies, plans, project teams, organisation charts, insurance
+  policies, turnover, copies of licences and the country of production.
+- What goes in beside the price: the analysis of labour cost and the collective agreement.
+- Cases of the section on proof that the bid list points to, such as "B.2 and B.6 of 2.2.9.2".
+- OHSAS 18001, unless ISO 45001 is accepted beside it.
+- Short invitations without the standard sections. Their documents are listed for a person to say when
+  each is due.
+
+**That is not an accuracy score**, because the rules were written with these 22 in view. Across the 76
+tender files the change was read line by line: 21 files changed, 42 entries are new, two moved to the
+stage the tender states, and none disappeared. Nima's company file cannot record the new kinds yet, so an
+insurance policy or a collective agreement shows as missing even when the company has it.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are

@@ -15,11 +15,16 @@ from typing import Literal
 from nima.bids.annexes import annex_blocks, asks_for_paper, declaration_form, threatens_exclusion
 from nima.bids.document import Document, TextLine, find_section, fold
 from nima.bids.filed import (
+    asked_without_sections,
+    case_opened_by,
+    cases_referred_to,
     demands,
     introduces_filed_list,
     introduces_list,
+    invites,
     named_in_demand,
     named_in_list,
+    named_with_price,
     paragraph_referred_to,
     without_promise,
 )
@@ -29,8 +34,8 @@ from nima.bids.timing import lists_bidder_papers, paragraphs_due_with_bid
 # submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
 # an annex, so a person says when. award: winner only.
 # list: each item names a paper, so its opening words can say which. demand: one sentence that wants
-# a paper filed with the bid.
-type Form = Literal["text", "list", "demand"]
+# a paper filed with the bid. price: what goes in beside the price.
+type Form = Literal["text", "list", "demand", "price"]
 type Stage = Literal["submit", "hold", "annex", "award", "terms"]
 
 _PREFIX = r"(?:ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ\s*[-–]\s*)?"
@@ -141,6 +146,7 @@ _ON_REQUEST = re.compile(
 _ISO = re.compile(
     r"ΙSΟ\s*(?:/\s*ΙΕC\s*)?(\d{4,5}(?:-\d+)?(?::\d{4})?(?:\s*(?:,|ΚΑΙ)\s*\d{4,5}(?:-\d+)?:\d{4})*)"
 )
+_OHSAS = re.compile(r"ΟΗSΑS\s*18001")
 _STANDARD = re.compile(r"(?<![:\d-])\d{4,5}")
 # These always go in with the bid, wherever the text mentions them.
 _WITH_BID = frozenset({"espd", "guarantee"})
@@ -257,10 +263,16 @@ def documents_in(text: str) -> dict[str, str]:
     if "samples" in found and all(_ON_REQUEST.search(s) for s in sentences if _SAMPLES.search(s)):
         del found["samples"]
     numbers = [n for listed in _ISO.findall(asked) for n in _STANDARD.findall(listed)]
-    return found | {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in numbers}
+    found |= {f"iso_{n}": f"Πιστοποιητικό ISO {n}" for n in numbers}
+    # ISO 45001 replaced OHSAS 18001, so a text that names both takes either.
+    if _OHSAS.search(asked) and "iso_45001" not in found:
+        found["iso_18001"] = "Πιστοποιητικό OHSAS 18001"
+    return found
 
 
 def _named(text: str, stage: Stage, form: Form) -> dict[str, str]:
+    if form == "price":
+        return named_with_price(text)
     if form == "demand":
         text = without_promise(text)
     named = documents_in(text)
@@ -387,6 +399,24 @@ def _due_with_bid(proof: tuple[Quote, ...]) -> dict[str, Quote]:
     return due
 
 
+def _cases_with_bid(
+    listed: tuple[Quote, ...], proof: tuple[Quote, ...], number: str
+) -> list[Asked]:
+    """Cases of the section on proof that the list of bid papers points to."""
+    asked: list[Asked] = []
+    for item in listed:
+        referred = cases_referred_to(item.text)
+        if referred is None or referred[0] != number:
+            continue
+        case, wanted = None, []
+        for quote in proof:
+            case = case_opened_by(quote.text) or case
+            if case in referred[1]:
+                wanted.append(quote)
+        asked.append(Asked("submit", tuple(wanted), item))
+    return asked
+
+
 def _nothing_required(quotes: tuple[Quote, ...]) -> bool:
     text = fold(" ".join(quote.text for quote in quotes))
     if _LEFT_EMPTY.fullmatch(text):
@@ -453,6 +483,14 @@ def read_requirements(document: Document) -> Reading:
         for key, (stage, quotes) in bodies.items()
         if stage == "hold" and numbers[key] in referred
     ]
+    listed = tuple(quote for key in LISTS for quote in quotes_of(key))
+    asked += _cases_with_bid(listed, quotes_of("proof"), numbers.get("proof", ""))
+    asked.append(Asked("submit", quotes_of("financial_offer"), form="price"))
+    invitation = any(line.page == 1 and invites(line.text) for line in document.lines)
+    if invitation and all(key in missing for key in LISTS):
+        # A short invitation has no standard sections, so a person says when each paper is due.
+        short = tuple(quote for quote in everything if asked_without_sections(quote.text))
+        asked.append(Asked("annex", short, form="demand"))
     asked += _filed_with_bid(document, everything, terms_end)
     return Reading(
         pages=document.pages,
