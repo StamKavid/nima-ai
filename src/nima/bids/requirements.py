@@ -172,6 +172,8 @@ _EURO_AFTER = re.compile(r"\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\)\s*(?
 _EURO_BEFORE = re.compile(r"(?<!\d)(?<!\d )€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
 _EURO_WORD = re.compile(r"ΕΥΡΩ\s*\((\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)\)")
 _PERCENT_OF = re.compile(r"%\s*[*×Χ]\s*[\d.,]+\s*(?:€|ΕΥΡΩ)")
+# A table headed "α/α … Εγγύηση €": the number after the last heading is a row number.
+_ROW_NUMBER = re.compile(r"(\bΑ/Α\b.*€)\s*\d{1,2}(?![\d.,])")
 _SAMPLES = re.compile(r"\bΔΕΙΓΜΑΤ")
 _NUMBERS = "ΕΝΟΣ ΔΥΟ ΤΡΙΩΝ ΤΕΣΣΑΡΩΝ ΠΕΝΤΕ ΕΞΙ ΕΠΤΑ ΟΚΤΩ ΕΝΝΕΑ ΔΕΚΑ ΕΝΤΕΚΑ ΔΩΔΕΚΑ"
 _WORDS = {word: number for number, word in enumerate(_NUMBERS.split(), 1)}
@@ -245,7 +247,7 @@ def paragraphs(lines: tuple[TextLine, ...]) -> tuple[Quote, ...]:
 
 def _amounts(text: str) -> tuple[Decimal, ...]:
     # "2% * 225.000 €" states the budget the guarantee is worked out from, not the guarantee.
-    folded = _PERCENT_OF.sub("", fold(text))
+    folded = _ROW_NUMBER.sub(r"\1", _PERCENT_OF.sub("", fold(text)))
     patterns = (_EURO, _EURO_AFTER, _EURO_BEFORE, _EURO_WORD)
     found = [item for pattern in patterns for item in pattern.findall(folded)]
     values = (Decimal(item.replace(".", "").replace(",", ".")) for item in found)
@@ -316,6 +318,10 @@ def _guarantee_amounts(
 ) -> tuple[tuple[tuple[Decimal, Quote], ...], int | None]:
     """The stated amounts; a table of lots also holds budgets, so only its page is kept."""
     found = tuple((value, quote) for quote in quotes for value in _amounts(quote.text))
+    if not found:
+        # The column heading holds the euro sign, so the amounts below it carry none.
+        headed = (quote.page for quote in quotes if _ROW_NUMBER.search(fold(quote.text)))
+        return (), next(headed, None)
     if len({value for value, _ in found}) <= MAX_AMOUNTS:
         return found, None
     per_quote = [(quote, _amounts(quote.text)) for quote in quotes]
