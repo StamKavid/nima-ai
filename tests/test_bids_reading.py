@@ -279,6 +279,17 @@ def test_a_table_of_lots_is_pointed_to_and_not_read_as_guarantees() -> None:
     assert (bare.guarantee_amounts, bare.guarantee_table_page) == ((), 1)
 
 
+def test_a_row_number_under_a_euro_heading_is_not_a_guarantee() -> None:
+    clause = (
+        "2.2.2 Εγγύηση συμμετοχής\nΠοσό σύμφωνα με τον πίνακα\n"
+        "α/α ΟΜΑΔΑ Εγγύηση συμμετοχής € Ολογράφως €\n1 ΟΜΑΔΑ Α 30.079,28 Τριάντα χιλιάδες"
+    )
+    reading = read(clause)
+    assert (reading.guarantee_amounts, reading.guarantee_table_page) == ((), 1)
+    stated = read("2.2.2 Εγγύηση συμμετοχής\nΠοσό € 50 για κάθε τμήμα.")
+    assert [str(value) for value, _ in stated.guarantee_amounts] == ["50"]
+
+
 @pytest.mark.parametrize(
     ("clause", "amounts"),
     [

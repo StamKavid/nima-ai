@@ -326,10 +326,40 @@ tender files the change was read line by line: 21 files changed, 42 entries are 
 stage the tender states, and none disappeared. Nima's company file cannot record the new kinds yet, so an
 insurance policy or a collective agreement shows as missing even when the company has it.
 
+**Ten goods and services tenders, 2026-12-28, fifth set.** The next ten from the same random list, on
+the same terms. The rules were frozen after the fix above. An agent listed the documents of each tender
+before it saw the output. All ten are full declarations.
+
+| Documents to submit | Found |
+|---|---|
+| The basic three: ESPD, declaration, guarantee | 30 of 30 |
+| Documents a buyer adds | 27 of 71 |
+| **All** | **57 of 101** |
+
+**56%, against 67% on the fourth set.** The rules from before the last fix, run on these same ten files,
+find 53 of 101 (52%), so the fix gained four documents here and 22 on the tenders it was written for.
+One tender asks for 31 documents, mostly test certificates and makers' guarantees, and Nima found 14.
+Without it the result is 43 of 70 (61%).
+
+- **One guarantee amount was wrong.** The number of a table row was read as €1. The five sets of ten
+  before this one showed none.
+  Eight were right, and one was blank because the tender gives only a percentage.
+- Every bid validity was right.
+- Three missed documents are shown for a later stage, although the tender wants them with the bid.
+- Three documents that nobody asks for with the bid are listed, down from six. One entry is a repeat.
+- The agent's own list missed one document that Nima found. The list was locked, so it is not counted.
+
+The documents still missed are mostly items of long lists in the technical offer: test certificates,
+makers' guarantees, methodologies and insurance policies. No person has checked these ten lists.
+
+**Then fixed: the wrong guarantee amount.** A row number under a heading with a euro sign is no longer
+read as money. The amount is left blank and the page of the table is shown. None of the 76 older tender
+files changed, and nothing else changed in these ten.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Sixty open tenders have been compared by an agent; a person has checked the list of one.
+  counted. Seventy open tenders have been compared by an agent; a person has checked the list of one.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
