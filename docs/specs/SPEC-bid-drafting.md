@@ -405,6 +405,23 @@ No person has checked these ten lists.
 the passage is a table with budgets. The amounts are left blank and the page is shown. Of the other 79
 tender files on disk, none changed.
 
+**Then changed: the technical offer itself.** Three rules read what the bidder writes for it:
+
+- An annex that sets out the technical offer can hold a table of contents or a short list. Each chapter
+  is a paper of the bid. Four of the 80 tender files have one. A fifth describes its papers in long
+  paragraphs, which this rule does not read.
+- "Because the specifications do not fit the form of the system, they attach the technical offer" adds
+  the technical offer as a file of its own. The template's "if they do not fit" does not. Eight files
+  have a sentence of this kind.
+- An annex titled as a compliance table is due with the bid, also when no sentence says so.
+
+On the sixth set 49 of 54 documents are now listed. The five missed are all in the tender with its own
+format. **That is not an accuracy score**, because the rules were written with these tenders in view, and
+the change before this one gained 33 documents that way and one on new tenders. Across the 80 files the
+change was read line by line: 13 files changed, two compliance tables moved from "in an annex" to "with
+the bid", and no document disappeared. Every new entry quotes a passage that asks for it. In some tenders
+the technical offer now has its own entry beside the forms and descriptions it is made of.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are

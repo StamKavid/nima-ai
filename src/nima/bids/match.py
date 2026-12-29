@@ -19,7 +19,16 @@ SUMMARY = "Προκήρυξη"
 # Written afresh for every bid, so never "missing".
 PER_BID = (
     frozenset(
-        {"espd", "guarantee", "declaration", "compliance", "samples", "manufacturer", "certificate"}
+        {
+            "espd",
+            "guarantee",
+            "declaration",
+            "compliance",
+            "technical_offer",
+            "samples",
+            "manufacturer",
+            "certificate",
+        }
     )
     | FILED_KEYS
     | (ITEM_KEYS - HELD_KEYS)

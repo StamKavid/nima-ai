@@ -30,13 +30,22 @@ from nima.bids.filed import (
 )
 from nima.bids.items import paper_opening
 from nima.bids.listed import OWN_KEY, filed_items, own_label, same_paper, unnamed, wants_unnamed
+from nima.bids.offer import (
+    compliance_annexes,
+    contents_heading,
+    contents_rows,
+    file_of_its_own,
+    named_chapter,
+    offer_annexes,
+)
 from nima.bids.timing import lists_bidder_papers, paragraphs_due_with_bid
 
 # submit: goes in with the bid. hold: declared in the ΕΕΕΣ, shown when asked. annex: asked for in
 # an annex, so a person says when. award: winner only.
 # list: each item names a paper, so its opening words can say which. demand: one sentence that wants
-# a paper filed with the bid. price: what goes in beside the price.
-type Form = Literal["text", "list", "demand", "price"]
+# a paper filed with the bid. price: what goes in beside the price. row: a chapter of the technical
+# offer, without its number. offer: the technical offer as a file of its own.
+type Form = Literal["text", "list", "demand", "price", "row", "offer"]
 type Stage = Literal["submit", "hold", "annex", "award", "terms"]
 
 _PREFIX = r"(?:ΚΡΙΤΗΡΙΑ ΕΠΙΛΟΓΗΣ\s*[-–]\s*)?"
@@ -280,6 +289,11 @@ def documents_in(text: str) -> dict[str, str]:
 def _named(text: str, stage: Stage, form: Form) -> dict[str, str]:
     if form == "price":
         return named_with_price(text)
+    if form == "offer":
+        return {"technical_offer": "Τεχνική προσφορά σε δικό της αρχείο"}
+    if form == "row":
+        named = _named(f"1. {text}", stage, "list")
+        return named or named_chapter(text)
     if form == "demand":
         text = without_promise(text)
     named = documents_in(text)
@@ -326,6 +340,8 @@ def _own_quotes(item: Asked) -> tuple[Quote, ...]:
 
     if not item.whole:
         return ()
+    if item.form == "row":
+        return tuple(quote for quote in item.quotes if not names(quote.text))
     if item.form == "demand":
         return tuple(q for q in item.quotes if not names(q.text) and wants_unnamed(q.text))
     texts = tuple(quote.text for quote in item.quotes)
@@ -446,6 +462,18 @@ def _filed_with_bid(document: Document, everything: tuple[Quote, ...], after: in
     return asked
 
 
+def _technical_offer(document: Document, section: tuple[Quote, ...], after: int) -> list[Asked]:
+    """The technical offer itself: its file, its chapters and the compliance tables."""
+    files = tuple(quote for quote in section if file_of_its_own(quote.text))
+    titles = tuple(Quote(line.page, line.text) for line in compliance_annexes(document, after))
+    asked = [Asked("submit", files, form="offer"), Asked("submit", titles)]
+    for annex in offer_annexes(document, after):
+        rows = tuple(Quote(row.page, row.text) for row in contents_rows(annex))
+        asked.append(Asked("submit", rows, form="row", whole=True))
+        asked += _lists(paragraphs(annex), contents_heading)
+    return asked
+
+
 def _due_with_bid(proof: tuple[Quote, ...]) -> dict[str, Quote]:
     """Sections whose papers the section on proof wants with the bid, and where it says so."""
     due: dict[str, Quote] = {}
@@ -548,6 +576,8 @@ def read_requirements(document: Document) -> Reading:
         short = tuple(quote for quote in everything if asked_without_sections(quote.text))
         asked.append(Asked("annex", short, form="demand"))
     asked += _filed_with_bid(document, everything, terms_end)
+    if terms_end:
+        asked += _technical_offer(document, quotes_of("technical_offer"), terms_end)
     return Reading(
         pages=document.pages,
         unread_pages=document.unread_pages,
