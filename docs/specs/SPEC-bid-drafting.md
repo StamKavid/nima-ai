@@ -375,10 +375,57 @@ the company file cannot hold them.
 Of the 11 still missed, four stand in a table of contents, two are a second paper inside another
 paper's item, and five are asked for in plain sentences the rules do not recognise.
 
+**Ten goods and services tenders, 2026-12-28, sixth set.** Ten notices whose buyers were in no earlier
+set, drawn in a seeded order. The rules were frozen after the change above. An agent listed the
+documents of each tender before it saw the output.
+
+| Documents to submit | Found |
+|---|---|
+| The basic three: ESPD, declaration, guarantee | 28 of 30 |
+| Documents a buyer adds | 7 of 24 |
+| **All** | **35 of 54** |
+
+**65%, but the last change did not carry over.** The rules from before it find 34 of 54 on these same
+ten files, so it gained one document. The total is higher than on the fifth set (56%) because these
+tenders ask for fewer extra documents. On those extra documents the result is lower: 29% against 38%.
+
+- Ten of the 19 missed documents stand in a table of contents for the technical offer, in two tenders.
+- Five are in one tender that does not use the standard template. The ESPD and the declaration are among
+  them. Nima names ten chapters it could not find there.
+- Three are a technical offer asked for as a file, and one is a set of compliance tables.
+- One of the seven is a borderline match: a general certificate entry that also quotes another paper.
+- **One guarantee was wrong.** A table of two lots gave their budgets beside the right amounts. Seven
+  were right and two were blank.
+- Eight bid validities were right and two were blank.
+- Two documents that nobody asks for with the bid are listed. None is at the wrong stage.
+
+No person has checked these ten lists.
+
+**Then fixed: budgets read as guarantees.** When one amount in a passage is exactly 1% or 2% of another,
+the passage is a table with budgets. The amounts are left blank and the page is shown. Of the other 79
+tender files on disk, none changed.
+
+**Then changed: the technical offer itself.** Three rules read what the bidder writes for it:
+
+- An annex that sets out the technical offer can hold a table of contents or a short list. Each chapter
+  is a paper of the bid. Four of the 80 tender files have one. A fifth describes its papers in long
+  paragraphs, which this rule does not read.
+- "Because the specifications do not fit the form of the system, they attach the technical offer" adds
+  the technical offer as a file of its own. The template's "if they do not fit" does not. Eight files
+  have a sentence of this kind.
+- An annex titled as a compliance table is due with the bid, also when no sentence says so.
+
+On the sixth set 49 of 54 documents are now listed. The five missed are all in the tender with its own
+format. **That is not an accuracy score**, because the rules were written with these tenders in view, and
+the change before this one gained 33 documents that way and one on new tenders. Across the 80 files the
+change was read line by line: 13 files changed, two compliance tables moved from "in an annex" to "with
+the bid", and no document disappeared. Every new entry quotes a passage that asks for it. In some tenders
+the technical offer now has its own entry beside the forms and descriptions it is made of.
+
 ## Done when
 
 - A reviewer marks every required document on tenders the rules have not seen, and the misses are
-  counted. Seventy open tenders have been compared by an agent; a person has checked the list of one.
+  counted. Eighty open tenders have been compared by an agent; a person has checked the list of one.
 - One real bids lead compares a draft with their own file and says what was wrong or missing.
 
 ## Not in this slice
